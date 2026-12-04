@@ -115,11 +115,10 @@
     if (!filterId || typeof filterId !== "string") return false;
     var id = filterId.replace(/^\s+|\s+$/g, "");
     if (!id) return false;
-    if (id === "frame_photobooth_kr" || id === "frame_photobooth_retro" ||
-        id === "photobooth_frame" || id === "frame_gold_vip") {
+    if (id === "frame_gold_vip") {
       return true;
     }
-    var prefixes = ["frame_photobooth_", "photobooth_", "cf_", "mt_", "photo_effect_", "khung_", "pb_"];
+    var prefixes = ["cf_", "mt_", "photo_effect_", "khung_", "pb_"];
     for (var i = 0; i < prefixes.length; i++) {
       if (id.indexOf(prefixes[i]) === 0) return true;
     }
