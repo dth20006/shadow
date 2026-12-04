@@ -1,0 +1,519 @@
+{
+  "audit_metadata": {
+    "audited_at": "2026-12-04T14:43:00+07:00",
+    "workspace": "D:\\dth",
+    "audited_local_files": [
+      "D:\\dth\\dth_unlocked.js",
+      "D:\\dth\\dth_profile.js",
+      "D:\\dth\\dth.sgmodule",
+      "D:\\dth\\dth.module",
+      "D:\\dth\\dth.conf",
+      "D:\\dth\\dth_gold.js",
+      "D:\\dth\\dth_rc_request.js",
+      "D:\\dth\\dth_del_header.js",
+      "D:\\dth\\widget_frame_gemini.png",
+      "D:\\dth\\frame_photobooth_kr.png",
+      "D:\\dth\\frame_photobooth_retro.png"
+    ],
+    "reference_repos_checked": [
+      {
+        "repo": "loidz207/LocketGold_byLord",
+        "status": "ok",
+        "key_files": ["AIO_Lord07.sgmodule", "Locket_Lord07.sgmodule", "js/Locket_Unlocked.js", "js/Locket_unl.js"]
+      },
+      {
+        "repo": "Cuios-shop/locket_cuios_stable",
+        "status": "ok",
+        "key_files": ["locket_cuios_stable.sgmodule", "locket_cuios_no_widget.sgmodule", "scripts/locket.js", "test/locket.test.js", "README.md", "CHANGELOG.md"]
+      },
+      {
+        "repo": "fub0ln/phubon-locketgold",
+        "status": "ok",
+        "key_files": ["PhuBon.module", "phubon-full-1.4.js", "phubon-gold.js", "phubon-request.js"]
+      },
+      {
+        "repo": "haitran196hhh-ship-it/modul-locketgold-30-60s-tranhai",
+        "status": "ok",
+        "key_files": ["TrHai307_Locket_30s.sgmodule", "TrHai307_Locket_30s.conf", "locket_unlocked.js", "locket_vip.js"]
+      },
+      {
+        "repo": "andanh447/locketgold-tool",
+        "status": "ok",
+        "key_files": ["ALL_IN_ONE_ANDANH447.sgmodule", "locket-testV6.sgmodule", "Locket_Unlocked_andanh447js", "locket_andanh447.js", "locket_filter_unlock.js"]
+      },
+      {
+        "repo": "manhcuong2112003/Locket_by_Vincent",
+        "status": "404_replaced_by_manhcuong2112003/Vincenttrick",
+        "resolved_repo": "manhcuong2112003/Vincenttrick",
+        "key_files": ["locket.module", "combo.module", "locket_gold_30s.js", "worker.js"]
+      },
+      {
+        "repo": "duongduchoan/Locket_Module",
+        "status": "ok",
+        "key_files": ["modules/Locket_Gold.sgmodule", "Locket.conf", "js/Locket_Unlocked.js"]
+      },
+      {
+        "repo": "dtuandzxyz/locketgold-by-dinhtuan",
+        "status": "404_replaced_by_dtuandzxyz/locketgold_dinhtunz",
+        "resolved_repo": "dtuandzxyz/locketgold_dinhtunz",
+        "key_files": ["LocketGold-dinhtunz.conf", "LocketGold-dinhtunz/locketfix.js", "LocketGold-dinhtunz/locket_change_profile.js", "LocketGold-dinhtunz/locket_filter_resp.js"]
+      },
+      {
+        "repo": "nghhoag05-art/Locket-Custom-Personal-huyhoang",
+        "status": "ok",
+        "key_files": ["module/locket-custom-huyhoang.module", "scripts/forceGold4.3.js"]
+      },
+      {
+        "repo": "RealTrueHieu/locket-shadowrocket",
+        "status": "ok",
+        "key_files": ["Locket_Gold.sgmodule", "Locket_Gold_Stable.conf", "Locket_Unlocked.js", "Locket_Config_60s.js"]
+      }
+    ]
+  },
+  "asset_audit": {
+    "widget_frame_gemini.png": {
+      "exists_on_disk": true,
+      "git_tracked": true,
+      "remote_raw_url": "https://raw.githubusercontent.com/dth20006/shadow/main/widget_frame_gemini.png",
+      "remote_http_status": 200,
+      "size_bytes": 1350622,
+      "dimensions": "1024x1024",
+      "png_bit_depth": 8,
+      "png_color_type": "6 (RGBA)",
+      "center_transparent": true,
+      "center_50pct_max_alpha": 0,
+      "corner_pixel_rgba": [217, 219, 218, 0],
+      "edge_pixel_rgba": [242, 242, 242, 0],
+      "opaque_border_x_range_at_mid_y": "left=32..156, right=856..1004",
+      "issues": [
+        "File size is 1.35 MB (1,350,622 bytes) vs 150 KB in Cuios widget-gold.png and 18 KB in Vincent widget_rainbow.png, increasing WidgetKit download latency and memory pressure under iOS WidgetKit's 30 MB extension cap.",
+        "Outer margin (x=0..31, x=1005..1023) and corners are fully transparent instead of reaching canvas edge, causing the frame to sit inset inside the rounded iOS widget container."
+      ]
+    },
+    "frame_photobooth_kr.png": {
+      "exists_on_disk": true,
+      "git_tracked": true,
+      "remote_http_status": 200,
+      "size_bytes": 105567,
+      "dimensions": "1024x1024",
+      "png_color_type": "6 (RGBA)",
+      "center_transparent": true,
+      "opaque_border_x_range_at_mid_y": "left=0..139, right=885..1023",
+      "issues": []
+    },
+    "frame_photobooth_retro.png": {
+      "exists_on_disk": true,
+      "git_tracked": true,
+      "remote_http_status": 200,
+      "size_bytes": 59066,
+      "dimensions": "1024x1024",
+      "png_color_type": "6 (RGBA)",
+      "center_transparent": true,
+      "opaque_border_x_range_at_mid_y": "left=0..139, right=885..1023",
+      "issues": []
+    }
+  },
+  "current_bugs": {
+    "dth_unlocked.js": [
+      {
+        "id": "UNLOCKED_01",
+        "severity": "critical",
+        "location": "lines 439-463 (WIDGET_FRAME_CONFIGS) & line 313 (JSON_KEYS)",
+        "bug": "widget_frame_event (singular, the primary Firebase Remote Config key read by Locket iOS for the active widget frame) is omitted from WIDGET_FRAME_CONFIGS and JSON_KEYS. It only appears once inside FIREBASE_ENTRIES (line 24) as V4 and is never validated or merged via mergeEntry against server JSON.",
+        "impact": "When Firebase returns an existing widget_frame_event or NO_CHANGE/partial structure, dth_unlocked.js fails to cleanly merge or guarantee widget_frame_event."
+      },
+      {
+        "id": "UNLOCKED_02",
+        "severity": "high",
+        "location": "line 24 (FIREBASE_ENTRIES) vs line 51 (PATCH)",
+        "bug": "FIREBASE_ENTRIES sets \"custom_widget_frames\": \"true\", then PATCH line 51 overwrites top-level payload.entries[\"custom_widget_frames\"] to \"enabled\".",
+        "impact": "Top-level Remote Config boolean flags in Locket iOS expect string \"true\"/\"false\" (\"enabled\" belongs inside feature_gates JSON, as verified in Cuios-shop/locket_cuios_stable and Vincenttrick). Ambiguous string \"enabled\" on a boolean RC key can evaluate false in Swift Bool/string parsers."
+      },
+      {
+        "id": "UNLOCKED_03",
+        "severity": "medium",
+        "location": "lines 17-22 (V4, V6, V7, V8, V9)",
+        "bug": "V4/V9 (used for widget_frame_event, widget_frame, custom_widget_frame, holiday_widget_frame, custom_frame, widget_frame_config) include extra non-standard fields (id, name, title, frame_url, imageUrl, image_url, scale, scale_x, scale_y, offset_x, offset_y, is_stock, isStock) instead of matching the clean Locket widget_frame_event schema (uid, url, placement, use_local_time_zone, start_at, end_at) and lack displayName used in some pickers for V6/V8.",
+        "impact": "Inconsistent schema between native widget_frame_event and custom picker arrays; blind overwrite discards any new server metadata."
+      },
+      {
+        "id": "UNLOCKED_04",
+        "severity": "high",
+        "location": "lines 415-421, 574-582",
+        "bug": "Does not guard against non-2xx HTTP status ($response.status >= 400 or 304); unconditionally forces payload.state = \"UPDATE\" and templateVersion = nowMs; sets duplicate casing headers respHeaders[\"etag\"] and respHeaders[\"ETag\"] without deleting Content-Length or Last-Modified.",
+        "impact": "Modifying body without deleting Content-Length can cause HTTP framing truncation/corruption in Shadowrocket/CFNetwork; rewriting error payloads into UPDATE pollutes Remote Config cache."
+      },
+      {
+        "id": "UNLOCKED_05",
+        "severity": "low",
+        "location": "line 284",
+        "bug": "android_widget_frame_event_enabled is set to \"true\" while iOS WidgetKit extension may fail UA check if User-Agent does not contain 'Locket' (line 415 requires /Locket/i).",
+        "impact": "Verify LocketWidget extension User-Agent includes 'Locket'; otherwise Remote Config fetch from widget extension is bypassed."
+      }
+    ],
+    "dth_profile.js": [
+      {
+        "id": "PROFILE_01",
+        "severity": "critical",
+        "location": "lines 187-198, 351",
+        "bug": "When resp.body is empty (e.g., HTTP 204 No Content), non-JSON text, or binary data, JSON.parse fails and line 197 sets dataObj = Object.assign({}, profileData), returning a fabricated profile JSON as the HTTP response body for ANY matched URL.",
+        "impact": "Combined with the wildcard rule dth_user (^https?:\\/\\/.*api\\.locketcamera\\.com\\/.*), every empty/binary/plain-text response from api.locketcamera.com is replaced with fake profile JSON, breaking uploads, acks, and state sync."
+      },
+      {
+        "id": "PROFILE_02",
+        "severity": "critical",
+        "location": "line 305",
+        "bug": "Regex /(?:profile|user|account|me|changeProfileInfo)/i matches the substring 'me' inside 'moment' (getLatestMomentV2, postMomentV2, getMomentViews, deleteMoment), 'comments', 'time', etc.",
+        "impact": "Stamps top-level badge, is_gold, uid, user_id, unlocked_themes: true, success: true onto every moment/feed/comment response object."
+      },
+      {
+        "id": "PROFILE_03",
+        "severity": "critical",
+        "location": "lines 88-109, 131-133, 288-290, 323-325",
+        "bug": "Selected theme/widget_theme/camera_theme are only read from the current $request.body and are NEVER persisted to $persistentStore. Also does not extract widget_frame, widget_frame_id, frame_id, selected_widget_frame, widget_frame_uid, or app_icon.",
+        "impact": "When user selects a widget frame or theme in changeProfileInfo, subsequent fetchUserV2 / getAccountInfo calls have an empty $request.body, so the selected frame/theme is lost and reverts in the app & widget."
+      },
+      {
+        "id": "PROFILE_04",
+        "severity": "high",
+        "location": "lines 243-291 (injectGoldBadge)",
+        "bug": "isTarget matches keyStr === 'data' || keyStr === 'result' || keyStr === 'friend' || keyStr === 'friends' || 'uid' in node || 'user_id' in node without restricting to currentUserId.",
+        "impact": "Injects your Gold badge, 999999 AI credits, and even your selected reqTheme/reqWidgetTheme onto all friends' profiles and moment sub-objects."
+      },
+      {
+        "id": "PROFILE_05",
+        "severity": "high",
+        "location": "lines 124, 282, 318",
+        "bug": "Sets unlocked_themes: true (boolean) on profile/user objects, and on changeProfileInfo HTTP >= 400 fallback (lines 337-349) returns a flat dataObj instead of preserving the Firebase Cloud Function { result: ... } / { data: ... } wrapper and original submitted request fields.",
+        "impact": "If Locket Swift Decodable expects unlocked_themes as [String] or expects { result: { ... } } from changeProfileInfo, decoding fails or state reverts when selecting a widget frame/theme."
+      },
+      {
+        "id": "PROFILE_06",
+        "severity": "medium",
+        "location": "lines 140-178 (generateFilteredImage), lines 351 (headers)",
+        "bug": "generateFilteredImage handler echoes reqPayloadImg.image_url (unfiltered) and is never triggered because module scripts only target api.locketcamera.com (not cloudfunctions.net). Also never deletes Content-Length header when returning modified body, and mutates non-2xx responses on non-changeProfileInfo endpoints.",
+        "impact": "Content-Length mismatch when body grows; error responses on non-profile endpoints get mangled."
+      }
+    ],
+    "dth.sgmodule_dth.module_dth.conf": [
+      {
+        "id": "MODULE_01",
+        "severity": "critical",
+        "location": "dth.sgmodule:52, dth.module:51, dth.conf:46 (dth_user)",
+        "bug": "Wildcard script pattern ^https?:\\/\\/.*api\\.locketcamera\\.com\\/.* with requires-body=true, max-size=-1 intercepts 100% of api.locketcamera.com traffic (moments, chat, uploads, reactions, views, auth, friend sync).",
+        "impact": "High latency, breaks empty/non-JSON responses via dth_profile.js, and risks corrupting feed/moment/upload payloads."
+      },
+      {
+        "id": "MODULE_02",
+        "severity": "high",
+        "location": "dth.sgmodule:49,52; dth.module:48,51; dth.conf:45-46",
+        "bug": "dth_badge (^https?:\\/\\/.*api\\.locketcamera\\.com\\/changeProfileInfo.*) and dth_user (^https?:\\/\\/.*api\\.locketcamera\\.com\\/.*) both match changeProfileInfo and execute dth_profile.js twice on the same response.",
+        "impact": "Duplicate execution and unnecessary overhead on profile updates."
+      },
+      {
+        "id": "MODULE_03",
+        "severity": "high",
+        "location": "dth.sgmodule:55, dth.module:54, dth.conf:50 ([MITM])",
+        "bug": "MITM hostname includes *.locketcamera.com (intercepting CDN/WebSocket/chat subdomains unnecessarily) and us-central1-locket-4252a.cloudfunctions.net (no [Script] rule uses it).",
+        "impact": "Unnecessary TLS decryption on media CDNs and WebSocket connections can cause media loading failures, WebSocket drops, and battery drain."
+      },
+      {
+        "id": "MODULE_04",
+        "severity": "medium",
+        "location": "dth.sgmodule:19, dth.module:18, dth.conf:23 ([Rule])",
+        "bug": "Global UDP 443 block AND,((PROTOCOL,UDP),(DEST-PORT,443)),REJECT affects all apps on iOS instead of only Locket/RevenueCat/Firebase domains.",
+        "impact": "Degrades QUIC/HTTP3 across unrelated apps (Safari, YouTube, FaceTime/VoIP, iCloud) while VPN is active."
+      },
+      {
+        "id": "MODULE_05",
+        "severity": "low",
+        "location": "dth.sgmodule:37-52, dth.module:36-51, dth.conf:41-46",
+        "bug": "Script URLs still use ?v=10.5 cache-buster even after v10.6 commits; dth_del_header and dth_rc_request both fire on firebaseremoteconfig.googleapis.com/...:fetch.",
+        "impact": "Shadowrocket may serve cached v10.5 scripts; duplicate header-stripping pass on Firebase fetch."
+      }
+    ]
+  },
+  "widget_frames_working_schema": {
+    "swift_decodable_rules": [
+      "All Firebase Remote Config entries MUST have string values at the top level of payload.entries.",
+      "NEVER set widget_frames, widget_frame_event, widget_frames_map, custom_widget_frame, holiday_widget_frame, custom_frame, or widget_frame_config to \"enabled\" or \"true\" — Locket iOS Swift JSONDecoder decodes them as Array, Dictionary, or Struct and throws DecodingError.typeMismatch (app/widget crash).",
+      "Use JSON.stringify(...) for structured keys, string \"true\"/\"false\" for top-level boolean RC keys, and \"enabled\" ONLY inside feature_gates JSON (and custom_widget_frames inside feature_gates)."
+    ],
+    "key_type_matrix": {
+      "json_array_keys": {
+        "encoding": "JSON string of Array<WidgetFrame>",
+        "keys": [
+          "widget_frames",
+          "all_widget_frames",
+          "available_widget_frames",
+          "widget_frames_list",
+          "custom_widget_frame_list",
+          "custom_widget_frames_list",
+          "widget_frame_options",
+          "frames",
+          "holiday_widget_frames",
+          "widget_frame_events"
+        ]
+      },
+      "json_map_object_keys": {
+        "encoding": "JSON string of Record<uid, WidgetFrame>",
+        "keys": [
+          "widget_frames_map",
+          "custom_widget_frames_map"
+        ]
+      },
+      "json_single_object_keys": {
+        "encoding": "JSON string of single WidgetFrame object",
+        "primary_native_key": "widget_frame_event",
+        "keys": [
+          "widget_frame_event",
+          "widget_frame",
+          "custom_widget_frame",
+          "holiday_widget_frame",
+          "custom_frame",
+          "widget_frame_config"
+        ]
+      },
+      "string_boolean_keys": {
+        "encoding": "String \"true\" or \"false\"",
+        "keys": {
+          "custom_widget_frames": "true",
+          "custom_widget_frames_enabled": "true",
+          "customWidgetFramesEnabled": "true",
+          "widget_frames_enabled": "true",
+          "widget_frame_enabled": "true",
+          "widget_frame_event_enabled": "true",
+          "ios_widget_frame_event_enabled": "true",
+          "enable_widget_frame_event": "true",
+          "holiday_widget_frame_enabled": "true",
+          "holiday_widget_frames_enabled": "true",
+          "custom_widget_frame_upsell": "false",
+          "android_widget_frame_event_enabled": "true"
+        }
+      },
+      "string_scalar_keys": {
+        "widget_frame_event_max_images": "5",
+        "widget_sync_token_reload_mode": "clearTokenNever"
+      },
+      "nested_json_flags": {
+        "feature_gates": {
+          "custom_widget_frames": "enabled"
+        },
+        "upsell_features": {
+          "custom_widget_frames": true
+        }
+      }
+    },
+    "canonical_item_schemas": {
+      "native_widget_frame_event_minimal": {
+        "description": "Exact Locket iOS widget_frame_event schema verified by Cuios-shop/locket_cuios_stable, LocketGold_byLord, modul-locketgold-30-60s-tranhai, locket-shadowrocket, locketgold_dinhtunz.",
+        "example": {
+          "uid": "frame_gold_vip",
+          "url": "https://raw.githubusercontent.com/dth20006/shadow/main/widget_frame_gemini.png",
+          "placement": "below",
+          "use_local_time_zone": true,
+          "start_at": "2020-01-01T00:00:00",
+          "end_at": "2035-12-31T23:59:59"
+        },
+        "merge_strategy": "Parse existing payload.entries.widget_frame_event if present and merge fields via mergeEntry instead of blind overwrite; skip patching if server value is malformed non-object JSON."
+      },
+      "extended_picker_frame_item": {
+        "description": "Used in V6 (Array) and V8 (Map) for picker/custom list compatibility (verified in Vincenttrick).",
+        "example": {
+          "uid": "frame_gold_vip",
+          "id": "frame_gold_vip",
+          "name": "Gold VIP Frame 👑",
+          "title": "Gold VIP Frame 👑",
+          "displayName": "Gold VIP Frame 👑",
+          "url": "https://raw.githubusercontent.com/dth20006/shadow/main/widget_frame_gemini.png",
+          "frame_url": "https://raw.githubusercontent.com/dth20006/shadow/main/widget_frame_gemini.png",
+          "imageUrl": "https://raw.githubusercontent.com/dth20006/shadow/main/widget_frame_gemini.png",
+          "image_url": "https://raw.githubusercontent.com/dth20006/shadow/main/widget_frame_gemini.png",
+          "placement": "below",
+          "scale": 100,
+          "scale_x": 100,
+          "scale_y": 100,
+          "offset_x": 0,
+          "offset_y": 0,
+          "use_local_time_zone": true,
+          "is_stock": true,
+          "isStock": true,
+          "start_at": "2020-01-01T00:00:00",
+          "end_at": "2035-12-31T23:59:59"
+        }
+      }
+    },
+    "repo_comparison": {
+      "loidz207/LocketGold_byLord": {
+        "widget_frame_event": "JSON.stringify({ uid: 'midautumn_2026', url, use_local_time_zone: true, placement: 'below', start_at, end_at })",
+        "feature_gates.custom_widget_frames": "\"enabled\"",
+        "upsell_features.custom_widget_frames": true,
+        "other_keys": ["widget_frame_event_max_images: '5'", "android_widget_frame_event_enabled: 'true'"],
+        "api_locketcamera_mitm": false
+      },
+      "Cuios-shop/locket_cuios_stable": {
+        "widget_frame_event": "Opt-in mergeEntry of { uid, url (1024x1024 RGBA <160KB), placement: 'below', use_local_time_zone: true, start_at, end_at }; preserves unknown server fields; locket_cuios_no_widget.sgmodule skips widget patching entirely",
+        "feature_gates.custom_widget_frames": "\"enabled\"",
+        "top_level_flags": ["custom_widget_frames_enabled: 'true'"],
+        "api_locketcamera_mitm": false
+      },
+      "fub0ln/phubon-locketgold": {
+        "widget_frame_event": "Not overwritten (leaves server value)",
+        "feature_gates.custom_widget_frames": "\"enabled\"",
+        "upsell_features.custom_widget_frames": true,
+        "other_keys": ["widget_frame_event_max_images: '5'", "android_widget_frame_event_enabled: 'true'"],
+        "api_locketcamera_mitm": false
+      },
+      "haitran196hhh-ship-it/modul-locketgold-30-60s-tranhai": {
+        "widget_frame_event": "JSON.stringify({ uid: 'midautumn_2026', url, use_local_time_zone: true, placement: 'below', start_at, end_at })",
+        "feature_gates.custom_widget_frames": "\"enabled\"",
+        "upsell_features.custom_widget_frames": true,
+        "other_keys": ["widget_frame_event_max_images: '5'", "android_widget_frame_event_enabled: 'true'"],
+        "api_locketcamera_mitm": false
+      },
+      "andanh447/locketgold-tool": {
+        "widget_frame_event": "Sets widget_frame_event from __LOCKET_ACTIVE_WIDGET_FRAME__, plus string booleans custom_widget_frames, custom_widget_frames_enabled, widget_frames_enabled, widget_frame_enabled, widget_frame_event_enabled, ios_widget_frame_event_enabled",
+        "api_locketcamera_mitm": false
+      },
+      "manhcuong2112003/Vincenttrick": {
+        "widget_frames_list_keys": ["widget_frames", "all_widget_frames", "available_widget_frames", "widget_frames_list", "custom_widget_frame_list", "custom_widget_frames_list", "widget_frame_options", "holiday_widget_frames", "frames", "widget_frame_events"],
+        "widget_frames_map_keys": ["widget_frames_map", "custom_widget_frames_map"],
+        "single_object_keys": ["widget_frame_event", "holiday_widget_frame", "widget_frame", "custom_widget_frame", "custom_frame", "widget_frame_config"],
+        "top_level_flags": ["custom_widget_frames: 'true'", "custom_widget_frames_enabled: 'true'", "widget_frames_enabled: 'true'", "widget_frame_event_enabled: 'true'", "ios_widget_frame_event_enabled: 'true'", "holiday_widget_frame_enabled: 'true'", "holiday_widget_frames_enabled: 'true'"],
+        "api_locketcamera_mitm": "In MITM list on locket.module, but no wildcard script rule intercepting api.locketcamera.com/*"
+      },
+      "dtuandzxyz/locketgold_dinhtunz": {
+        "widget_frame_event": "JSON.stringify({ uid: 'custom_frame_event_2026', url, use_local_time_zone: true, placement: 'below', start_at, end_at })",
+        "extra_keys": ["custom_widget_frames: 'enabled'", "custom_widget_frames_enabled: 'true'", "widget_frames_config (JSON Object)", "widget_frame_styles (JSON Array)", "seasonal_frames_config (JSON Object)"],
+        "profile_sync": "Uses dedicated http-request script on ^https:\\/\\/api\\.locketcamera\\.com\\/changeProfileInfo"
+      }
+    }
+  },
+  "profile_sync_spec": {
+    "target_endpoints": [
+      "https://api.locketcamera.com/changeProfileInfo",
+      "https://api.locketcamera.com/fetchUserV2",
+      "https://api.locketcamera.com/fetchUser",
+      "https://api.locketcamera.com/getAccountInfo",
+      "https://api.locketcamera.com/getUserProfile"
+    ],
+    "endpoint_guard_regex": "^https:\\/\\/api\\.locketcamera\\.com\\/(?:changeProfileInfo|fetchUser(?:V2)?|getAccountInfo|getUserProfile)(?:\\/|\\?|$)",
+    "rules": [
+      {
+        "step": "1_safe_envelope",
+        "detail": "Wrap entire execution in try { ... } catch (err) { return $done({}); }. Never throw or hang."
+      },
+      {
+        "step": "2_jwt_self_identity",
+        "detail": "Extract user_id / uid / sub from Authorization: Bearer <jwt> header so mutations are scoped strictly to the authenticated user (never mutate friend profiles or moment items)."
+      },
+      {
+        "step": "3_request_phase_persistence",
+        "detail": "If running on http-request (typeof $response === 'undefined'), parse $request.body (JSON or form-urlencoded) on changeProfileInfo, extract theme, selected_theme, widget_theme, selected_widget_theme, camera_theme, selected_camera_theme, widget_frame, widget_frame_id, frame_id, selected_widget_frame, widget_frame_uid, app_icon, persist them in $persistentStore under a per-uid key (e.g. DTH_PROFILE_PREFS_<uid>), and return $done({}) so the real request reaches the server."
+      },
+      {
+        "step": "4_empty_and_binary_guard",
+        "detail": "On http-response, if !$response || typeof $response.body !== 'string' || $response.body.trim() === '', DO NOT construct fake profileData JSON — immediately return $done({}) unless status >= 400 specifically on changeProfileInfo. If JSON.parse($response.body) fails (non-JSON/binary/HTML), immediately return $done({})."
+      },
+      {
+        "step": "5_status_guard",
+        "detail": "For fetchUserV2 / getAccountInfo / getUserProfile, if status === 304 or status >= 400, return $done({}) without altering error/cache responses. Only convert HTTP 400/402/403 -> 200 on changeProfileInfo when server rejects Gold theme/frame selection."
+      },
+      {
+        "step": "6_changeProfileInfo_fallback",
+        "detail": "When changeProfileInfo returns status >= 400, reconstruct a clean success JSON { result: mergedUserObj, data: mergedUserObj, success: true } merging submitted $request.body fields + persisted widget_frame/theme preferences + Gold badge fields, and return status 200 with Content-Type: application/json; charset=utf-8 (delete Content-Length)."
+      },
+      {
+        "step": "7_strict_self_injection",
+        "detail": "Remove substring 'me' regex check on URL (which wrongly matched 'moment'). Inject Gold badge fields (badge: 'locket_gold', badge_tier: 'gold', show_badge: true, is_gold: true, has_badge: true, can_use_ai: true, can_use_filters: true, can_use_themes: true, can_use_widget_themes: true, theme_access: true, ai_credits: DTH_AI_CREDITS) and persisted widget_frame / widget_theme / theme / camera_theme ONLY onto nodes matching currentUserId or top-level self wrappers (result, data, user, profile, account, current_user) on the allowlisted profile endpoints. Omit unlocked_themes: true boolean to prevent [String] Decodable mismatch."
+      },
+      {
+        "step": "8_header_cleanup",
+        "detail": "Whenever returning a modified body on http-response, clone $response.headers and delete content-length / Content-Length so CFNetwork does not truncate or reject the rewritten JSON."
+      }
+    ]
+  },
+  "safe_module_rules": {
+    "critical_prohibition": "NEVER use ^https?:\\/\\/.*api\\.locketcamera\\.com\\/.* or any wildcard matching all endpoints of api.locketcamera.com.",
+    "mitm_hostnames": [
+      "api.revenuecat.com",
+      "rc-cdn.revenuecat.com",
+      "sdk.revenuecat.com",
+      "revenuecat.com",
+      "firebaseremoteconfig.googleapis.com",
+      "api.locketcamera.com"
+    ],
+    "mitm_removals_recommended": [
+      {
+        "hostname": "*.locketcamera.com",
+        "reason": "Unnecessarily decrypts CDN media and chat WebSockets; only api.locketcamera.com is needed."
+      },
+      {
+        "hostname": "us-central1-locket-4252a.cloudfunctions.net",
+        "reason": "No [Script] rule in dth.sgmodule/dth.module/dth.conf targets cloudfunctions.net."
+      }
+    ],
+    "header_rewrite_rules": [
+      "^https?:\\/\\/(?:api|rc-cdn|sdk)\\.revenuecat\\.com\\/v1\\/(?:receipts|subscribers\\/[^/?]+)\\/?(?:\\?.*)?$ header-del x-revenuecat-etag",
+      "^https?:\\/\\/(?:api|rc-cdn|sdk)\\.revenuecat\\.com\\/v1\\/(?:receipts|subscribers\\/[^/?]+)\\/?(?:\\?.*)?$ header-del if-none-match",
+      "^https?:\\/\\/(?:api|rc-cdn|sdk)\\.revenuecat\\.com\\/v1\\/(?:receipts|subscribers\\/[^/?]+)\\/?(?:\\?.*)?$ header-del if-modified-since",
+      "^https?:\\/\\/firebaseremoteconfig\\.googleapis\\.com\\/v1\\/projects\\/(?:locket-4252a|locket-camera|869942740286)\\/.+$ header-del if-none-match",
+      "^https?:\\/\\/firebaseremoteconfig\\.googleapis\\.com\\/v1\\/projects\\/(?:locket-4252a|locket-camera|869942740286)\\/.+$ header-del if-modified-since",
+      "^https?:\\/\\/firebaseremoteconfig\\.googleapis\\.com\\/v1\\/projects\\/(?:locket-4252a|locket-camera|869942740286)\\/.+$ header-del x-goog-if-none-match"
+    ],
+    "script_rules": [
+      {
+        "name": "dth_gold",
+        "type": "http-response",
+        "pattern": "^https?:\\/\\/(?:(?:api|rc-cdn|sdk)\\.revenuecat\\.com|revenuecat\\.com)\\/v1\\/(?:receipts|subscribers|product_entitlement_mapping|offerings)(?:[/?]|$)",
+        "requires_body": true,
+        "max_size": -1,
+        "timeout": 15
+      },
+      {
+        "name": "dth_del_header",
+        "type": "http-request",
+        "pattern": "^https?:\\/\\/(?:(?:api|rc-cdn|sdk)\\.revenuecat\\.com|revenuecat\\.com)\\/v1\\/(?:receipts|subscribers)(?:[/?]|$)",
+        "requires_body": false,
+        "timeout": 15
+      },
+      {
+        "name": "dth_rc_request",
+        "type": "http-request",
+        "pattern": "^https:\\/\\/firebaseremoteconfig\\.googleapis\\.com\\/v1\\/projects\\/(?:locket-4252a|locket-camera|869942740286)\\/namespaces\\/firebase:fetch\\/?(?:\\?.*)?$",
+        "requires_body": true,
+        "max_size": -1,
+        "timeout": 15
+      },
+      {
+        "name": "dth_unlocked",
+        "type": "http-response",
+        "pattern": "^https:\\/\\/firebaseremoteconfig\\.googleapis\\.com\\/v1\\/projects\\/(?:locket-4252a|locket-camera|869942740286)\\/namespaces\\/firebase:fetch\\/?(?:\\?.*)?$",
+        "requires_body": true,
+        "max_size": -1,
+        "timeout": 15
+      },
+      {
+        "name": "dth_profile_req",
+        "type": "http-request",
+        "pattern": "^https:\\/\\/api\\.locketcamera\\.com\\/changeProfileInfo\\/?(?:\\?.*)?$",
+        "requires_body": true,
+        "max_size": 1048576,
+        "timeout": 15
+      },
+      {
+        "name": "dth_profile_resp",
+        "type": "http-response",
+        "pattern": "^https:\\/\\/api\\.locketcamera\\.com\\/(?:changeProfileInfo|fetchUser(?:V2)?|getAccountInfo|getUserProfile)\\/?(?:\\?.*)?$",
+        "requires_body": true,
+        "max_size": 2097152,
+        "timeout": 30
+      }
+    ],
+    "domain_scoped_quic_rules": [
+      "AND,((DOMAIN,api.locketcamera.com),(PROTOCOL,UDP)),REJECT",
+      "AND,((DOMAIN,api.revenuecat.com),(PROTOCOL,UDP)),REJECT",
+      "AND,((DOMAIN,firebaseremoteconfig.googleapis.com),(PROTOCOL,UDP)),REJECT"
+    ]
+  }
+}

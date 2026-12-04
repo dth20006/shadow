@@ -1,44 +1,51 @@
-// dth206 - Request Header Optimizer v10.5 All-in-One Max
-// Xóa ETag / If-None-Match / If-Modified-Since / x-goog-if-none-match để ép RevenueCat và Firebase luôn trả về HTTP 200 kèm đầy đủ JSON
-// Bản quyền thuộc về dth206 | https://github.com/dth20006/shadow
+// dth206 - Request Header Cache Killer v10.7
+// Strip ETag / If-None-Match / Cache headers case-insensitively without duplicate keys
+// Author: dth206 | https://github.com/dth20006/shadow
 
 (function () {
   "use strict";
 
-  try {
-    var request = (typeof $request === "object" && $request) ? $request : {};
-    var headers = request.headers || {};
-    var modified = Object.assign({}, headers);
+  function finish(val) {
+    if (typeof $done === "function") {
+      return $done(val);
+    }
+    return val;
+  }
 
-    function setEmptyOrDelete(key) {
-      var lower = key.toLowerCase();
-      var found = false;
-      for (var k in modified) {
-        if (k.toLowerCase() === lower) {
-          modified[k] = "";
-          delete modified[k];
-          found = true;
-        }
+  function hasOwn(obj, key) {
+    return Object.prototype.hasOwnProperty.call(obj, key);
+  }
+
+  try {
+    var request = (typeof $request === "object" && $request !== null) ? $request : null;
+    if (!request) {
+      return finish({});
+    }
+
+    var headers = (request.headers && typeof request.headers === "object") ? request.headers : {};
+    var modified = {};
+    var stripMap = {
+      "if-none-match": true,
+      "x-goog-if-none-match": true,
+      "if-modified-since": true,
+      "x-revenuecat-etag": true,
+      "etag": true,
+      "cache-control": true,
+      "pragma": true,
+      "x-if-none-match": true
+    };
+
+    for (var k in headers) {
+      if (!hasOwn(headers, k)) continue;
+      if (!stripMap[String(k).toLowerCase()]) {
+        modified[k] = headers[k];
       }
     }
 
-    // Xóa toàn bộ các header gây cache 304
-    var targets = [
-      "x-revenuecat-etag",
-      "if-none-match",
-      "if-modified-since",
-      "x-goog-if-none-match"
-    ];
-
-    for (var i = 0; i < targets.length; i++) {
-      setEmptyOrDelete(targets[i]);
-    }
-
     modified["Cache-Control"] = "no-cache";
-    modified["Pragma"] = "no-cache";
 
-    return $done({ headers: modified });
+    return finish({ headers: modified });
   } catch (error) {
-    return $done({});
+    return finish({});
   }
 })();

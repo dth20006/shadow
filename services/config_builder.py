@@ -272,6 +272,24 @@ def _extract_js_string_var(source: str, var_name: str) -> Any | None:
         return None
 
 
+def _extract_js_var_json(source: str, var_name: str) -> Any | None:
+    """Extract a direct JSON object/array literal assigned to ``var NAME = ...;``."""
+    match = re.search(rf"\bvar\s+{re.escape(var_name)}\s*=\s*", source)
+    if not match:
+        return None
+    idx = match.end()
+    while idx < len(source) and source[idx] in " \t\r\n":
+        idx += 1
+    extracted = _extract_js_literal_at(source, idx)
+    if not extracted:
+        return None
+    raw_literal, _ = extracted
+    try:
+        return json.loads(raw_literal)
+    except json.JSONDecodeError:
+        return None
+
+
 def extract_base_config_from_js(base_js_path: Path | str | None = None) -> dict[str, Any]:
     """Read core VIP sections, camera filters, frames and popup config from ``dth_unlocked.js``."""
     path = Path(base_js_path) if base_js_path else DEFAULT_BASE_JS_PATH
@@ -310,23 +328,45 @@ def extract_base_config_from_js(base_js_path: Path | str | None = None) -> dict[
         }
 
     text = path.read_text(encoding="utf-8", errors="replace")
-    overlay_items = _extract_json_assignment(text, "overlay_items")
+    overlay_items = _extract_js_var_json(text, "OVERLAY_OBJ")
+    if not isinstance(overlay_items, list):
+        overlay_items = _extract_json_assignment(text, "overlay_items")
     if not isinstance(overlay_items, list):
         overlay_items = _extract_js_string_var(text, "V1") or []
 
     camera_filter_config = _extract_json_assignment(text, "camera_filter_config")
     if not isinstance(camera_filter_config, dict):
-        camera_filter_config = dict(DEFAULT_STRUCTURED_FALLBACKS["camera_filter_config"])
+        picker_ids = _extract_js_var_json(text, "PICKER_IDS")
+        remote_filters = _extract_js_var_json(text, "REMOTE_FILTERS")
+        sheet_groups = _extract_js_var_json(text, "SHEET_GROUPS_SNAKE")
+        if isinstance(picker_ids, list):
+            camera_filter_config = {
+                "allows_custom_filters": True,
+                "show_filter_button": True,
+                "sheet_enabled": True,
+                "open_sheet_immediately": False,
+                "picker_filters": picker_ids,
+                "sheet_filters": sheet_groups if isinstance(sheet_groups, list) else [],
+                "remote_filters": remote_filters if isinstance(remote_filters, list) else [],
+            }
+        else:
+            camera_filter_config = dict(DEFAULT_STRUCTURED_FALLBACKS["camera_filter_config"])
 
-    widget_frames = _extract_js_string_var(text, "V6")
+    widget_frames = _extract_js_var_json(text, "V6_OBJ")
+    if not isinstance(widget_frames, list):
+        widget_frames = _extract_js_string_var(text, "V6")
     if not isinstance(widget_frames, list):
         widget_frames = []
 
-    feature_gates = _extract_js_string_var(text, "V0")
+    feature_gates = _extract_js_var_json(text, "FEATURE_GATES_OBJ")
+    if not isinstance(feature_gates, dict):
+        feature_gates = _extract_js_string_var(text, "V0")
     if not isinstance(feature_gates, dict):
         feature_gates = {}
 
-    popup_config = _extract_json_assignment(text, "feature_discovery_popup_config")
+    popup_config = _extract_js_var_json(text, "POPUP_OBJ")
+    if not isinstance(popup_config, dict):
+        popup_config = _extract_json_assignment(text, "feature_discovery_popup_config")
     if not isinstance(popup_config, dict):
         popup_config = {}
 

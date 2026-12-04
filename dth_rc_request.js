@@ -1,37 +1,88 @@
-// dth206 - Firebase Remote Config Request Optimizer
-// Ban quyen thuoc ve dth206 | https://github.com/dth20006/shadow
+// dth206 - Firebase Remote Config Request Optimizer v10.7
+// Strips all cache/ETag headers case-insensitively and sets US region fields
+// Author: dth206 | https://github.com/dth20006/shadow
+
 (function () {
   "use strict";
+
+  function finish(val) {
+    if (typeof $done === "function") {
+      return $done(val);
+    }
+    return val;
+  }
+
+  function hasOwn(obj, key) {
+    return Object.prototype.hasOwnProperty.call(obj, key);
+  }
+
+  function isObject(val) {
+    return val !== null && typeof val === "object" && Object.prototype.toString.call(val) !== "[object Array]";
+  }
+
   try {
-    var req = typeof $request === "object" ? $request : {};
+    var req = (typeof $request === "object" && $request !== null) ? $request : null;
+    if (!req) {
+      return finish({});
+    }
+
     var url = String(req.url || "");
-    var target = /^https:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/(?:locket-4252a|locket-camera)\/namespaces\/firebase:fetch(?:\?|$)/;
+    var target = /^https?:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/[^/]+\/namespaces\/firebase:fetch(?:\?|$)/i;
+    if (!target.test(url)) {
+      return finish({});
+    }
 
-    if (!target.test(url)) return $done({});
-    if (req.method !== "POST") return $done({});
+    if (req.method && String(req.method).toUpperCase() !== "POST") {
+      return finish({});
+    }
 
-    var headers = Object.assign({}, req.headers || {});
-    var keys = Object.keys(headers);
-    for (var i = 0; i < keys.length; i++) {
-      if (keys[i].toLowerCase() === "if-none-match") {
-        delete headers[keys[i]];
+    var rawHeaders = (req.headers && typeof req.headers === "object") ? req.headers : {};
+    var headers = {};
+    var stripMap = {
+      "if-none-match": true,
+      "x-goog-if-none-match": true,
+      "if-modified-since": true,
+      "x-revenuecat-etag": true,
+      "etag": true,
+      "cache-control": true,
+      "pragma": true,
+      "x-if-none-match": true
+    };
+
+    for (var k in rawHeaders) {
+      if (!hasOwn(rawHeaders, k)) continue;
+      if (!stripMap[String(k).toLowerCase()]) {
+        headers[k] = rawHeaders[k];
       }
     }
 
-    var decoded;
-    try {
-      decoded = typeof req.body === "string" ? JSON.parse(req.body) : req.body;
-    } catch (e) {}
+    headers["Cache-Control"] = "no-cache";
 
-    if (decoded && typeof decoded === "object" && !Array.isArray(decoded)) {
-      var body = Object.assign({}, decoded);
-      body.country_code = "us";
-      body.time_zone = "America/New_York";
-      return $done({ body: JSON.stringify(body), headers: headers });
+    var decoded = null;
+    if (req.body && typeof JSON !== "undefined") {
+      try {
+        decoded = typeof req.body === "string" ? JSON.parse(req.body) : req.body;
+      } catch (e) {
+        decoded = null;
+      }
     }
 
-    return $done({ headers: headers });
+    if (isObject(decoded)) {
+      var body = {};
+      for (var bk in decoded) {
+        if (hasOwn(decoded, bk)) {
+          body[bk] = decoded[bk];
+        }
+      }
+      body.country_code = "US";
+      body.region_code = "US";
+      body.language_code = "en";
+      body.time_zone = "America/New_York";
+      return finish({ body: JSON.stringify(body), headers: headers });
+    }
+
+    return finish({ headers: headers });
   } catch (err) {
-    return $done({});
+    return finish({});
   }
 })();
