@@ -477,8 +477,14 @@ var DTH_AI_CREDITS = 999999;
     }
 
     // HTTP Response phase: strictly refuse non-200, empty body, or invalid JSON
-    var rawStatus = resp.status !== undefined ? resp.status : resp.statusCode;
-    var status = rawStatus !== undefined && rawStatus !== null ? Number(rawStatus) : 200;
+    var rawStatus = (resp.status !== undefined && resp.status !== null) ? resp.status : resp.statusCode;
+    var status = 200;
+    if (typeof rawStatus === "number" && !isNaN(rawStatus)) {
+      status = rawStatus;
+    } else if (typeof rawStatus === "string" && rawStatus) {
+      var sm = rawStatus.match(/\b(\d{3})\b/);
+      status = sm ? parseInt(sm[1], 10) : Number(rawStatus);
+    }
     if (status !== 200) {
       return finish({});
     }

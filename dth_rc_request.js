@@ -27,7 +27,7 @@
     }
 
     var url = String(req.url || "");
-    var target = /^https?:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/[^/]+\/namespaces\/firebase:fetch(?:\?|$)/i;
+    var target = /^https?:\/\/firebaseremoteconfig\.googleapis\.com(?::\d+)?\/v1\/projects\/[^/]+\/namespaces\/firebase:fetch(?:\?|$)/i;
     if (!target.test(url)) {
       return finish({});
     }
@@ -70,14 +70,18 @@
     if (isObject(decoded)) {
       var body = {};
       for (var bk in decoded) {
-        if (hasOwn(decoded, bk)) {
+        if (hasOwn(decoded, bk) && bk !== "region_code") {
           body[bk] = decoded[bk];
         }
       }
-      body.country_code = "US";
-      body.region_code = "US";
-      body.language_code = "en";
+      // Only set valid FetchRemoteConfigRequest Protobuf fields (region_code causes HTTP 400!)
+      body.country_code = "us";
       body.time_zone = "America/New_York";
+      for (var hk in headers) {
+        if (hasOwn(headers, hk) && String(hk).toLowerCase() === "content-length") {
+          delete headers[hk];
+        }
+      }
       return finish({ body: JSON.stringify(body), headers: headers });
     }
 

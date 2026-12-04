@@ -41,7 +41,7 @@ def _normalize_params(params: dict[str, Any] | None) -> dict[str, str]:
     popup_image = str(raw.get("popup_image") or f"{DEFAULT_BASE_URL}/welcome.jpg").strip()
     vip_caption = str(raw.get("vip_caption") or "locketgold ib ig dth206._").strip()
     module_name = str(raw.get("module_name") or "👑 Locket Gold All-In-One (dth206)").strip()
-    version = str(raw.get("version") or "10.9").strip()
+    version = str(raw.get("version") or "11.0").strip()
     return {
         "base_url": base_url,
         "gold_date": gold_date,
