@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Locket Custom Studio • dth206</title>
+  <style>
+    :root {
+      --bg: #0a0c10;
+      --surface: #131720;
+      --surface-2: #1b2130;
+      --surface-3: #232b3e;
+      --border: rgba(255, 255, 255, 0.1);
+      --border-gold: rgba(245, 183, 49, 0.45);
+      --text: #f3f6fb;
+      --muted: #a2adc2;
+      --gold: #f5b731;
+      --gold-hover: #ffca52;
+      --gold-ink: #12141a;
+      --ok: #34d399;
+      --danger: #f87171;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --font-display: "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-body: "SF Pro Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-mono: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(900px 420px at 85% -10%, rgba(245, 183, 49, 0.12), transparent 60%),
+        radial-gradient(700px 360px at 10% 0%, rgba(56, 189, 248, 0.08), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .shell {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px 20px 56px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .brand-eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(22px, 3vw, 28px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+      text-wrap: pretty;
+    }
+
+    .stat-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .stat-chip {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 112px;
+      padding: 10px 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .stat-chip .label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .stat-chip .value {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .stat-chip.ok .value {
+      color: var(--ok);
+    }
+
+    /* Main Grid */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .panel-full {
+      grid-column: 1 / -1;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .panel-head h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--surface-3);
+      color: var(--gold);
+      border: 1px solid var(--border-gold);
+    }
+
+    /* Forms */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-full {
+      grid-column: 1 / -1;
+    }
+
+    .field label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    input[type="text"],
+    input[type="url"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--gold);
+    }
+
+    .color-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    input[type="color"] {
+      width: 44px;
+      min-width: 44px;
+      height: 44px;
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      cursor: pointer;
+    }
+
+    .range-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--gold);
+    }
+
+    .range-val {
+      min-width: 48px;
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--gold);
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      min-height: 44px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:hover {
+      background: var(--surface-3);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--gold);
+      color: var(--gold-ink);
+      border-color: var(--gold);
+      font-weight: 700;
+    }
+
+    .btn-primary:hover {
+      background: var(--gold-hover);
+      border-color: var(--gold-hover);
+    }
+
+    .btn-danger {
+      min-height: 36px;
+      padding: 6px 12px;
+      font-size: 13px;
+      color: var(--danger);
+      border-color: rgba(248, 113, 113, 0.35);
+      background: rgba(248, 113, 113, 0.08);
+    }
+
+    .btn-danger:hover {
+      background: rgba(248, 113, 113, 0.18);
+    }
+
+    /* Previews */
+    .preview-stage {
+      padding: 20px;
+      border-radius: var(--radius-sm);
+      background: #0d1017;
+      border: 1px dashed rgba(255, 255, 255, 0.16);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .locket-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 15px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      max-width: 100%;
+      word-break: break-word;
+    }
+
+    .photobooth-stage {
+      position: relative;
+      width: 220px;
+      aspect-ratio: 1 / 1;
+      border-radius: 28px;
+      overflow: hidden;
+      background: var(--surface-2);
+      border: 2px solid var(--border-gold);
+    }
+
+    .photobooth-stage img.sample-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photobooth-tint {
+      position: absolute;
+      inset: 0;
+      mix-blend-mode: soft-light;
+      pointer-events: none;
+    }
+
+    .photobooth-frame-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+    }
+
+    /* Segment toggle */
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .segmented button {
+      min-height: 38px;
+      padding: 6px 14px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .segmented button.active {
+      background: var(--gold);
+      color: var(--gold-ink);
+    }
+
+    /* Saved lists */
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 300px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .item-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .item-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .item-sub {
+      font-size: 12px;
+      color: var(--muted);
+      font-family: var(--font-mono);
+      word-break: break-all;
+    }
+
+    .swatch {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    /* Code box */
+    .code-preview {
+      width: 100%;
+      min-height: 220px;
+      max-height: 340px;
+      padding: 14px;
+      border-radius: var(--radius-sm);
+      background: #080a0e;
+      border: 1px solid var(--border);
+      color: #d8e1f0;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.5;
+      overflow: auto;
+      white-space: pre;
+    }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-3);
+      border: 1px solid var(--border-gold);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 900px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar" data-screen-label="studio-header">
+      <div class="brand">
+        <span class="brand-eyebrow">LOCKET CUSTOM STUDIO • DTH206</span>
+        <h1>Trình Quản Trị Caption, PhotoBooth &amp; Remote Config</h1>
+        <p>Tạo Caption Gradient, Filter PhotoBooth &amp; Khung Widget chuẩn schema Locket, sinh JS JSCore sạch DOM và xuất cấu hình iOS 1 chạm.</p>
+      </div>
+      <div class="stat-strip" id="stat-strip">
+        <div class="stat-chip">
+          <span class="label">Caption gốc</span>
+          <span class="value" id="stat-base-captions">0</span>
+        </div>
+        <div class="stat-chip">
+          <span class="label">Caption riêng</span>
+          <span class="value" id="stat-custom-captions">0</span>
+        </div>
+        <div class="stat-chip">
+          <span class="label">Filter / Khung</span>
+          <span class="value" id="stat-custom-filters">0</span>
+        </div>
+        <div class="stat-chip ok">
+          <span class="label">Bộ lọc DOM</span>
+          <span class="value" id="stat-dom-guard">Sạch 100%</span>
+        </div>
+      </div>
+    </header>
+
+    <section class="workspace-grid">
+      <!-- PANEL 1: CUSTOM CAPTION -->
+      <article class="panel" data-screen-label="caption-builder">
+        <div class="panel-head">
+          <h2>1. Tạo Custom Caption (overlay_items)</h2>
+          <span class="badge">HEX + Gradient Live</span>
+        </div>
+
+        <div class="preview-stage">
+          <div class="locket-pill" id="caption-preview-pill">
+            <span id="preview-emoji">✨</span>
+            <span id="preview-text">Vibe hôm nay quá đỉnh</span>
+          </div>
+          <span class="item-sub" id="preview-caption-id">overlay_id: caption:vibe_hom_nay_qua_dinh</span>
+        </div>
+
+        <form id="caption-form" class="form-grid">
+          <div class="field field-full">
+            <label for="cap-text">Nội dung Caption</label>
+            <input id="cap-text" type="text" maxlength="120" value="Vibe hôm nay quá đỉnh" required />
+          </div>
+
+          <div class="field">
+            <label for="cap-emoji">Emoji Icon</label>
+            <input id="cap-emoji" type="text" maxlength="8" value="✨" />
+          </div>
+
+          <div class="field">
+            <label for="cap-section">Nhóm hiển thị (Section)</label>
+            <input id="cap-section" type="text" value="✨ Custom Studio • DTH206" />
+          </div>
+
+          <div class="field">
+            <label for="cap-text-hex">Màu chữ (HEX)</label>
+            <div class="color-row">
+              <input id="cap-text-picker" type="color" value="#ffffff" />
+              <input id="cap-text-hex" type="text" value="#FFFFFF" required />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="cap-bg1-hex">Màu nền Gradient 1</label>
+            <div class="color-row">
+              <input id="cap-bg1-picker" type="color" value="#f58529" />
+              <input id="cap-bg1-hex" type="text" value="#F58529" required />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="cap-bg2-hex">Màu nền Gradient 2</label>
+            <div class="color-row">
+              <input id="cap-bg2-picker" type="color" value="#dd2a7b" />
+              <input id="cap-bg2-hex" type="text" value="#DD2A7B" required />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="cap-preset-select">Nạp nhanh Preset tham khảo</label>
+            <select id="cap-preset-select">
+              <option value="">-- Chọn preset mẫu --</option>
+            </select>
+          </div>
+
+          <div class="field field-full btn-row">
+            <button type="submit" class="btn btn-primary">Lưu Custom Caption</button>
+          </div>
+        </form>
+
+        <div class="item-list" id="caption-list"></div>
+      </article>
+
+      <!-- PANEL 2: PHOTOBOOTH FILTER & WIDGET FRAME -->
+      <article class="panel" data-screen-label="filter-builder">
+        <div class="panel-head">
+          <h2>2. Filter PhotoBooth &amp; Khung Widget</h2>
+          <div class="segmented" role="tablist">
+            <button type="button" id="mode-camera-btn" class="active">Camera Filter</button>
+            <button type="button" id="mode-frame-btn">Khung PhotoBooth</button>
+          </div>
+        </div>
+
+        <div class="preview-stage">
+          <div class="photobooth-stage" id="photobooth-stage">
+            <img class="sample-photo" id="photobooth-sample-img" src="/welcome.jpg" alt="Xem trước PhotoBooth" onerror="this.style.display='none'" />
+            <div class="photobooth-tint" id="photobooth-tint"></div>
+            <img class="photobooth-frame-overlay hidden" id="photobooth-frame-img" alt="Khung Widget" />
+          </div>
+          <span class="item-sub" id="filter-preview-note">Preview CSS gần đúng tông màu Camera Filter</span>
+        </div>
+
+        <form id="filter-form" class="form-grid">
+          <div class="field">
+            <label for="flt-name">Tên Filter / Khung</label>
+            <input id="flt-name" type="text" value="Y2K Golden Film" required />
+          </div>
+
+          <div class="field">
+            <label for="flt-id">Mã ID (tự sinh nếu bỏ trống)</label>
+            <input id="flt-id" type="text" placeholder="vd: y2k_golden_film" />
+          </div>
+
+          <!-- Camera Filter fields -->
+          <div class="field camera-only">
+            <label for="flt-category">Nhóm Filter</label>
+            <select id="flt-category">
+              <option value="photobooth">PhotoBooth</option>
+              <option value="color">Color Lab</option>
+            </select>
+          </div>
+
+          <div class="field camera-only">
+            <label for="flt-tint-hex">Màu phủ (Color Tint HEX)</label>
+            <div class="color-row">
+              <input id="flt-tint-picker" type="color" value="#ffd166" />
+              <input id="flt-tint-hex" type="text" value="#FFD166" />
+            </div>
+          </div>
+
+          <div class="field camera-only">
+            <label for="flt-contrast">Độ tương phản (Contrast)</label>
+            <div class="range-row">
+              <input id="flt-contrast" type="range" min="0.6" max="1.8" step="0.02" value="1.12" />
+              <span class="range-val" id="flt-contrast-val">1.12</span>
+            </div>
+          </div>
+
+          <div class="field camera-only">
+            <label for="flt-saturation">Độ bão hòa (Saturation)</label>
+            <div class="range-row">
+              <input id="flt-saturation" type="range" min="0.2" max="2.0" step="0.02" value="1.20" />
+              <span class="range-val" id="flt-saturation-val">1.20</span>
+            </div>
+          </div>
+
+          <div class="field camera-only">
+            <label for="flt-warmth">Độ ấm (Warmth)</label>
+            <div class="range-row">
+              <input id="flt-warmth" type="range" min="-0.5" max="0.8" step="0.02" value="0.18" />
+              <span class="range-val" id="flt-warmth-val">0.18</span>
+            </div>
+          </div>
+
+          <div class="field camera-only">
+            <label for="flt-badge">Nhãn (Badge)</label>
+            <input id="flt-badge" type="text" value="NEW" maxlength="16" />
+          </div>
+
+          <div class="field field-full camera-only">
+            <label for="flt-preset-select">Nạp nhanh Filter Preset từ 7 Repo tham khảo</label>
+            <select id="flt-preset-select">
+              <option value="">-- Chọn Filter Preset (vncr29 / btuuuad) --</option>
+            </select>
+          </div>
+
+          <!-- Widget Frame fields -->
+          <div class="field field-full frame-only hidden">
+            <label for="frm-url">URL ảnh PNG Khung PhotoBooth</label>
+            <input id="frm-url" type="url" value="https://raw.githubusercontent.com/dth20006/shadow/main/frame_photobooth_kr.png" />
+          </div>
+
+          <div class="field frame-only hidden">
+            <label for="frm-placement">Vị trí lớp khung (Placement)</label>
+            <select id="frm-placement">
+              <option value="below">below (Nền dưới ảnh)</option>
+              <option value="above">above (Phủ trên ảnh)</option>
+            </select>
+          </div>
+
+          <div class="field frame-only hidden">
+            <label for="frm-scale">Tỉ lệ khung (Scale %)</label>
+            <input id="frm-scale" type="number" min="50" max="200" value="100" />
+          </div>
+
+          <div class="field field-full btn-row">
+            <button type="submit" class="btn btn-primary" id="filter-submit-btn">Thêm Camera Filter</button>
+          </div>
+        </form>
+
+        <div class="item-list" id="filter-list"></div>
+      </article>
+
+      <!-- PANEL 3: REMOTE CONFIG & MODULE EXPORTER -->
+      <article class="panel panel-full" data-screen-label="config-exporter">
+        <div class="panel-head">
+          <h2>3. Sinh Remote Config Rewrite &amp; Tải File Proxy iOS</h2>
+          <span class="badge" id="dom-check-badge">Chưa sinh script</span>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="cfg-base-url">Base URL (GitHub Raw hoặc IP LAN Studio)</label>
+            <input id="cfg-base-url" type="url" value="https://raw.githubusercontent.com/dth20006/shadow/main" />
+          </div>
+
+          <div class="field">
+            <label for="cfg-gold-date">Ngày kích hoạt Gold (gold_date)</label>
+            <input id="cfg-gold-date" type="text" value="2006-01-26" />
+          </div>
+
+          <div class="field">
+            <label for="cfg-vip-caption">Caption VIP đầu bảng (vip_caption)</label>
+            <input id="cfg-vip-caption" type="text" value="locketgold ib ig dth206._" />
+          </div>
+
+          <div class="field">
+            <label for="cfg-popup-image">Ảnh Popup Welcome (popup_image)</label>
+            <input id="cfg-popup-image" type="url" value="https://raw.githubusercontent.com/dth20006/shadow/main/welcome.jpg" />
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="btn-generate-js">Sinh Script JS Sạch DOM</button>
+          <button type="button" class="btn" id="btn-copy-js">Copy JS</button>
+          <a class="btn" id="btn-dl-js" href="/api/rewrite-script?download=1" download="dth_unlocked.custom.js">Tải .js</a>
+          <a class="btn" id="btn-dl-sgmodule" href="/api/export/sgmodule?download=1">Tải .sgmodule (Shadowrocket)</a>
+          <a class="btn" id="btn-dl-loon" href="/api/export/loon?download=1">Tải .module (Loon)</a>
+          <a class="btn" id="btn-dl-conf" href="/api/export/conf?download=1">Tải .conf (Surge/QX)</a>
+          <button type="button" class="btn" id="btn-apply-draft">Lưu Bản Nháp (/exports)</button>
+        </div>
+
+        <pre class="code-preview" id="script-output">// Nhấn "Sinh Script JS Sạch DOM" để tạo Remote Config Rewrite mới nhất từ captions &amp; filters của bạn.</pre>
+      </article>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const state = {
+        filterMode: "camera",
+        presets: null,
+        lastScript: ""
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function showToast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(el._timer);
+        el._timer = setTimeout(() => el.classList.remove("show"), 2600);
+      }
+
+      function bindColorPair(pickerId, hexId, onUpdate) {
+        const picker = $(pickerId);
+        const hex = $(hexId);
+        picker.addEventListener("input", () => {
+          hex.value = picker.value.toUpperCase();
+          onUpdate();
+        });
+        hex.addEventListener("input", () => {
+          if (/^#[0-9A-Fa-f]{6}$/.test(hex.value.trim())) {
+            picker.value = hex.value.trim();
+          }
+          onUpdate();
+        });
+      }
+
+      function updateCaptionPreview() {
+        const text = $("cap-text").value.trim() || "Caption mẫu";
+        const emoji = $("cap-emoji").value.trim();
+        const textColor = $("cap-text-hex").value.trim() || "#FFFFFF";
+        const bg1 = $("cap-bg1-hex").value.trim() || "#F58529";
+        const bg2 = $("cap-bg2-hex").value.trim() || "#DD2A7B";
+
+        const pill = $("caption-preview-pill");
+        pill.style.color = textColor;
+        pill.style.background = `linear-gradient(135deg, ${bg1}, ${bg2})`;
+        $("preview-emoji").textContent = emoji;
+        $("preview-emoji").style.display = emoji ? "inline" : "none";
+        $("preview-text").textContent = text;
+
+        const slug = text
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "_")
+          .replace(/^_|_$/g, "") || "custom";
+        $("preview-caption-id").textContent = `overlay_id: caption:${slug.slice(0, 48)}`;
+      }
+
+      function updateFilterPreview() {
+        const img = $("photobooth-sample-img");
+        const tint = $("photobooth-tint");
+        const frameImg = $("photobooth-frame-img");
+        if (state.filterMode === "camera") {
+          const contrast = Number($("flt-contrast").value || 1);
+          const sat = Number($("flt-saturation").value || 1);
+          const warmth = Number($("flt-warmth").value || 0);
+          $("flt-contrast-val").textContent = contrast.toFixed(2);
+          $("flt-saturation-val").textContent = sat.toFixed(2);
+          $("flt-warmth-val").textContent = warmth.toFixed(2);
+
+          const sepia = Math.max(0, warmth * 0.65).toFixed(2);
+          img.style.filter = `contrast(${contrast}) saturate(${sat}) sepia(${sepia})`;
+          tint.style.background = $("flt-tint-hex").value.trim() || "#FFD166";
+          tint.style.opacity = "0.28";
+          frameImg.classList.add("hidden");
+          $("filter-preview-note").textContent = `Camera Filter • contrast ${contrast.toFixed(2)}, saturation ${sat.toFixed(2)}`;
+        } else {
+          img.style.filter = "none";
+          tint.style.opacity = "0";
+          const url = $("frm-url").value.trim();
+          if (url) {
+            frameImg.src = url;
+            frameImg.classList.remove("hidden");
+          } else {
+            frameImg.classList.add("hidden");
+          }
+          $("filter-preview-note").textContent = `Khung PhotoBooth (${$("frm-placement").value}, scale ${$("frm-scale").value}%)`;
+        }
+      }
+
+      function setFilterMode(mode) {
+        state.filterMode = mode;
+        $("mode-camera-btn").classList.toggle("active", mode === "camera");
+        $("mode-frame-btn").classList.toggle("active", mode === "frame");
+        document.querySelectorAll(".camera-only").forEach((el) => el.classList.toggle("hidden", mode !== "camera"));
+        document.querySelectorAll(".frame-only").forEach((el) => el.classList.toggle("hidden", mode !== "frame"));
+        $("filter-submit-btn").textContent = mode === "camera" ? "Thêm Camera Filter" : "Thêm Khung PhotoBooth";
+        updateFilterPreview();
+      }
+
+      function updateExportLinks() {
+        const params = new URLSearchParams({
+          base_url: $("cfg-base-url").value.trim(),
+          gold_date: $("cfg-gold-date").value.trim(),
+          vip_caption: $("cfg-vip-caption").value.trim(),
+          popup_image: $("cfg-popup-image").value.trim(),
+          download: "1"
+        });
+        const qs = params.toString();
+        $("btn-dl-js").href = `/api/rewrite-script?${qs}`;
+        $("btn-dl-sgmodule").href = `/api/export/sgmodule?${qs}`;
+        $("btn-dl-loon").href = `/api/export/loon?${qs}`;
+        $("btn-dl-conf").href = `/api/export/conf?${qs}`;
+      }
+
+      async function api(url, options) {
+        const res = await fetch(url, options);
+        const data = await res.json();
+        if (!res.ok || data.ok === false) {
+          throw new Error(data.error || `HTTP ${res.status}`);
+        }
+        return data;
+      }
+
+      async function refreshStatusAndLists() {
+        try {
+          const [statusRes, capRes, fltRes] = await Promise.all([
+            api("/api/status"),
+            api("/api/captions"),
+            api("/api/filters")
+          ]);
+          $("stat-base-captions").textContent = statusRes.base.captions_count;
+          $("stat-custom-captions").textContent = statusRes.custom.captions_count;
+          $("stat-custom-filters").textContent = statusRes.custom.total_filters_count;
+          renderCaptions(capRes.captions || []);
+          renderFilters(fltRes.filters || []);
+        } catch (err) {
+          showToast(`Lỗi tải dữ liệu: ${err.message}`);
+        }
+      }
+
+      function renderCaptions(items) {
+        const box = $("caption-list");
+        box.innerHTML = "";
+        if (!items.length) {
+          box.innerHTML = '<div class="item-row"><span class="item-sub">Chưa có Custom Caption nào. Hãy tạo mẫu đầu tiên ở trên.</span></div>';
+          return;
+        }
+        items.forEach((item) => {
+          const cap = item.caption || {};
+          const colors = (cap.background && cap.background.colors) || ["#F58529", "#DD2A7B"];
+          const row = document.createElement("div");
+          row.className = "item-row";
+
+          const left = document.createElement("div");
+          left.className = "item-left";
+          const sw = document.createElement("div");
+          sw.className = "swatch";
+          sw.style.background = `linear-gradient(135deg, ${colors.join(", ")})`;
+
+          const meta = document.createElement("div");
+          meta.className = "item-meta";
+          const title = document.createElement("span");
+          title.className = "item-title";
+          const emoji = cap.icon && cap.icon.data ? `${cap.icon.data} ` : "";
+          title.textContent = `${emoji}${cap.text || ""}`;
+          const sub = document.createElement("span");
+          sub.className = "item-sub";
+          sub.textContent = `${item.overlay_id} • ${cap.text_color || "#FFFFFF"}`;
+          meta.append(title, sub);
+          left.append(sw, meta);
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn btn-danger";
+          delBtn.textContent = "Xóa";
+          delBtn.addEventListener("click", async () => {
+            try {
+              await api(`/api/captions/${encodeURIComponent(item.overlay_id)}`, { method: "DELETE" });
+              showToast("Đã xóa caption");
+              refreshStatusAndLists();
+            } catch (e) {
+              showToast(e.message);
+            }
+          });
+
+          row.append(left, delBtn);
+          box.appendChild(row);
+        });
+      }
+
+      function renderFilters(items) {
+        const box = $("filter-list");
+        box.innerHTML = "";
+        if (!items.length) {
+          box.innerHTML = '<div class="item-row"><span class="item-sub">Chưa có Filter hoặc Khung PhotoBooth nào.</span></div>';
+          return;
+        }
+        items.forEach((item) => {
+          const row = document.createElement("div");
+          row.className = "item-row";
+
+          const left = document.createElement("div");
+          left.className = "item-left";
+          const sw = document.createElement("div");
+          sw.className = "swatch";
+          if (item.kind === "frame") {
+            sw.style.background = "#1b2130";
+            sw.style.display = "grid";
+            sw.style.placeItems = "center";
+            sw.textContent = "🖼️";
+          } else {
+            sw.style.background = item.color_tint || "#FFD166";
+          }
+
+          const meta = document.createElement("div");
+          meta.className = "item-meta";
+          const title = document.createElement("span");
+          title.className = "item-title";
+          title.textContent = item.name || item.id;
+          const sub = document.createElement("span");
+          sub.className = "item-sub";
+          sub.textContent = item.kind === "frame"
+            ? `widget_frame • ${item.id} (${item.placement}, ${item.scale}%)`
+            : `camera_filter • ${item.id} (${item.category})`;
+          meta.append(title, sub);
+          left.append(sw, meta);
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn btn-danger";
+          delBtn.textContent = "Xóa";
+          delBtn.addEventListener("click", async () => {
+            try {
+              await api(`/api/filters/${encodeURIComponent(item.id)}`, { method: "DELETE" });
+              showToast("Đã xóa mục đã chọn");
+              refreshStatusAndLists();
+            } catch (e) {
+              showToast(e.message);
+            }
+          });
+
+          row.append(left, delBtn);
+          box.appendChild(row);
+        });
+      }
+
+      async function loadPresets() {
+        try {
+          const res = await api("/api/presets");
+          const sel = $("cap-preset-select");
+          const p = res.presets || {};
+          const candidates = [];
+          if (Array.isArray(p.captions)) {
+            candidates.push(...p.captions);
+          }
+          if (p.caption_presets && Array.isArray(p.caption_presets.sample_sections)) {
+            p.caption_presets.sample_sections.forEach((sec) => {
+              (sec.items || []).forEach((it) => {
+                if (it && it.caption && it.caption.text) candidates.push(it);
+              });
+            });
+          }
+          if (p.caption_presets && Array.isArray(p.caption_presets.recommended_gradient_palettes)) {
+            p.caption_presets.recommended_gradient_palettes.forEach((pal) => {
+              candidates.push({
+                text: pal.name,
+                text_color: pal.text_color || "#FFFFFF",
+                colors: pal.colors || ["#F58529", "#DD2A7B"],
+                icon: { type: "emoji", data: "🎨" }
+              });
+            });
+          }
+          candidates.forEach((item, idx) => {
+            const cap = item.caption || item;
+            if (!cap || !cap.text) return;
+            const opt = document.createElement("option");
+            opt.value = String(idx);
+            opt.textContent = cap.text;
+            sel.appendChild(opt);
+          });
+          sel.addEventListener("change", () => {
+            const chosen = candidates[Number(sel.value)];
+            if (!chosen) return;
+            const cap = chosen.caption || chosen;
+            $("cap-text").value = cap.text || "";
+            if (cap.text_color) $("cap-text-hex").value = cap.text_color;
+            const colors = (cap.background && cap.background.colors) || cap.colors || [];
+            if (colors[0]) $("cap-bg1-hex").value = colors[0];
+            if (colors[1]) $("cap-bg2-hex").value = colors[1];
+            if (cap.icon && cap.icon.data && cap.icon.type !== "sf_symbol") $("cap-emoji").value = cap.icon.data;
+            updateCaptionPreview();
+          });
+
+          // Populate Camera Filter presets from reference_presets.json
+          const fltSel = $("flt-preset-select");
+          const fltPresets = [];
+          const camRoot = res.camera_filter_presets || p.camera_filter_presets || {};
+          ["color_lut_filters_vncr29", "color_lut_filters_btuuuad"].forEach((grpKey) => {
+            const grp = camRoot[grpKey];
+            const arr = (grp && Array.isArray(grp.items)) ? grp.items : (Array.isArray(grp) ? grp : []);
+            arr.forEach((f) => {
+              if (f && (f.name || f.id)) fltPresets.push(f);
+            });
+          });
+          fltPresets.forEach((f, idx) => {
+            const opt = document.createElement("option");
+            opt.value = String(idx);
+            opt.textContent = `${f.name || f.id} (${f.id || ""})`;
+            fltSel.appendChild(opt);
+          });
+          fltSel.addEventListener("change", () => {
+            const f = fltPresets[Number(fltSel.value)];
+            if (!f) return;
+            setFilterMode("camera");
+            $("flt-name").value = f.name || f.id || "";
+            $("flt-id").value = f.id || "";
+            const tint = f.tintColor || (Array.isArray(f.colors) && f.colors[0]) || "#FFD166";
+            if (/^#[0-9A-Fa-f]{6}$/.test(tint)) {
+              $("flt-tint-hex").value = tint.toUpperCase();
+              $("flt-tint-picker").value = tint;
+            }
+            updateFilterPreview();
+          });
+        } catch (_) {
+          // Reference presets are optional
+        }
+      }
+
+      // Wire events
+      ["cap-text", "cap-emoji"].forEach((id) => $(id).addEventListener("input", updateCaptionPreview));
+      bindColorPair("cap-text-picker", "cap-text-hex", updateCaptionPreview);
+      bindColorPair("cap-bg1-picker", "cap-bg1-hex", updateCaptionPreview);
+      bindColorPair("cap-bg2-picker", "cap-bg2-hex", updateCaptionPreview);
+
+      bindColorPair("flt-tint-picker", "flt-tint-hex", updateFilterPreview);
+      ["flt-contrast", "flt-saturation", "flt-warmth", "frm-url", "frm-placement", "frm-scale"].forEach((id) => {
+        $(id).addEventListener("input", updateFilterPreview);
+      });
+
+      $("mode-camera-btn").addEventListener("click", () => setFilterMode("camera"));
+      $("mode-frame-btn").addEventListener("click", () => setFilterMode("frame"));
+
+      ["cfg-base-url", "cfg-gold-date", "cfg-vip-caption", "cfg-popup-image"].forEach((id) => {
+        $(id).addEventListener("input", updateExportLinks);
+      });
+
+      $("caption-form").addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        try {
+          await api("/api/captions", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              text: $("cap-text").value,
+              text_color: $("cap-text-hex").value,
+              background_colors: [$("cap-bg1-hex").value, $("cap-bg2-hex").value],
+              icon_emoji: $("cap-emoji").value,
+              section: $("cap-section").value
+            })
+          });
+          showToast("Đã lưu Custom Caption!");
+          refreshStatusAndLists();
+        } catch (err) {
+          showToast(`Lỗi: ${err.message}`);
+        }
+      });
+
+      $("filter-form").addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        const payload = state.filterMode === "camera"
+          ? {
+              kind: "camera",
+              name: $("flt-name").value,
+              id: $("flt-id").value,
+              category: $("flt-category").value,
+              color_tint: $("flt-tint-hex").value,
+              contrast: Number($("flt-contrast").value),
+              saturation: Number($("flt-saturation").value),
+              warmth: Number($("flt-warmth").value),
+              badge: $("flt-badge").value
+            }
+          : {
+              kind: "frame",
+              name: $("flt-name").value,
+              id: $("flt-id").value,
+              url: $("frm-url").value,
+              placement: $("frm-placement").value,
+              scale: Number($("frm-scale").value)
+            };
+        try {
+          await api("/api/filters", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          showToast("Đã lưu Filter / Khung PhotoBooth!");
+          refreshStatusAndLists();
+        } catch (err) {
+          showToast(`Lỗi: ${err.message}`);
+        }
+      });
+
+      $("btn-generate-js").addEventListener("click", async () => {
+        try {
+          const data = await api("/api/rewrite-script", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              base_url: $("cfg-base-url").value,
+              gold_date: $("cfg-gold-date").value,
+              vip_caption: $("cfg-vip-caption").value,
+              popup_image: $("cfg-popup-image").value
+            })
+          });
+          state.lastScript = data.script;
+          $("script-output").textContent = data.script;
+          $("dom-check-badge").textContent = data.dom_free
+            ? `DOM-Free: OK • ${data.stats.total_captions} captions • ${data.stats.total_widget_frames} frames`
+            : "Cảnh báo DOM!";
+          showToast("Đã sinh Remote Config Rewrite sạch DOM!");
+        } catch (err) {
+          showToast(`Lỗi sinh script: ${err.message}`);
+        }
+      });
+
+      $("btn-copy-js").addEventListener("click", async () => {
+        const content = state.lastScript || $("script-output").textContent;
+        if (!content || content.startsWith("// Nhấn")) {
+          showToast("Hãy sinh script trước khi copy.");
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(content);
+          showToast("Đã copy Script JS vào clipboard!");
+        } catch (_) {
+          showToast("Trình duyệt không cho phép copy tự động.");
+        }
+      });
+
+      $("btn-apply-draft").addEventListener("click", async () => {
+        try {
+          const res = await api("/api/apply-to-repo", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              base_url: $("cfg-base-url").value,
+              gold_date: $("cfg-gold-date").value,
+              vip_caption: $("cfg-vip-caption").value,
+              popup_image: $("cfg-popup-image").value
+            })
+          });
+          showToast(`Đã xuất bản nháp vào exports/ (DOM-Free: ${res.dom_free})`);
+        } catch (err) {
+          showToast(`Lỗi xuất bản nháp: ${err.message}`);
+        }
+      });
+
+      updateCaptionPreview();
+      setFilterMode("camera");
+      updateExportLinks();
+      loadPresets();
+      refreshStatusAndLists();
+    })();
+  </script>
+</body>
+</html>

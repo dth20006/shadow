@@ -1,0 +1,2817 @@
+{
+  "meta": {
+    "generated_by": "Chuyên Viên 1 - Khảo Sát Cấu Trúc Repo & Bóc Tách Tinh Hoa 7 Repo Tham Khảo",
+    "target_workspace": "D:\\dth",
+    "primary_script": "D:\\dth\\dth_unlocked.js",
+    "ios_remote_config_rules": [
+      "Firebase Remote Config response `entries` MUST store complex objects/arrays (`feature_gates`, `camera_filter_config`, `overlay_items`, `upsell_features`, etc.) as JSON-encoded strings (`JSON.stringify(...)`) and scalar booleans/numbers as strings (`\"true\"`, `\"false\"`, `\"60.0\"`) to avoid iOS Swift Decodable type mismatch crashes.",
+      "In `camera_filter_config`, `sheet_filters` items require `title` as a localized map (`{\"en\": \"...\"}`) and `filter_ids` as string array; `remote_filters` items require non-null string `id`/`uid`/`name`, hex `colors` array, `icon` object, `style: \"cutout\"`, `type: \"normal\"`.",
+      "For `generateFilteredImage` hijack: return integer `status: 200` inside `result` plus both snake_case (`filtered_image_url`, `image_url`, `output_url`) and camelCase (`filteredImageUrl`, `imageUrl`, `outputUrl`) URLs so all Locket iOS versions parse cleanly."
+    ]
+  },
+  "camera_filter_presets": {
+    "ios_schema": {
+      "top_level_keys": [
+        "allows_custom_filters",
+        "show_filter_button",
+        "sheet_enabled",
+        "open_sheet_immediately",
+        "sheet_filters",
+        "filter_groups",
+        "picker_filters",
+        "remote_filters"
+      ],
+      "sheet_group_schema": {
+        "title": {
+          "en": "Group Name"
+        },
+        "filter_ids": [
+          "filter_id_1",
+          "filter_id_2"
+        ]
+      },
+      "remote_filter_item_schema": {
+        "uid": "string",
+        "id": "string",
+        "name": "string",
+        "category": "string",
+        "prompt": "string",
+        "style": "cutout",
+        "type": "normal",
+        "filterType": "cutout | normal",
+        "overlay": true,
+        "imageUrl": "https://.../frame.png",
+        "iconUrl": "https://.../thumb.png",
+        "overlayImageUrl": "https://.../frame.png",
+        "overlayImageURL": "https://.../frame.png",
+        "tintColor": "#HEX",
+        "colors": [
+          "#HEX1",
+          "#HEX2"
+        ],
+        "captureButtonColors": [
+          "#HEX1",
+          "#HEX2"
+        ],
+        "icon": {
+          "url": "https://...",
+          "iconUrl": "https://...",
+          "remoteImage": "https://...",
+          "sfSymbol": "camera.filters",
+          "symbol": "camera.filters",
+          "emoji": ""
+        },
+        "outputUrl": null,
+        "productUrl": null,
+        "textColor": "#FFFFFF",
+        "referenceImages": []
+      }
+    },
+    "native_ai_filters": {
+      "source": "vbachtr25/Locket_Ai & dth_unlocked.js",
+      "groups": [
+        {
+          "title": {
+            "en": "Goofy"
+          },
+          "filter_ids": [
+            "okay_wig",
+            "influencer",
+            "looks_maxxing",
+            "toothless",
+            "bye_brows"
+          ]
+        },
+        {
+          "title": {
+            "en": "Looks"
+          },
+          "filter_ids": [
+            "bowling_ball",
+            "blonde_bleached",
+            "beard",
+            "bob_cut",
+            "buns",
+            "tatted",
+            "mohawk",
+            "braces",
+            "bye_brows"
+          ]
+        },
+        {
+          "title": {
+            "en": "Celebrate"
+          },
+          "filter_ids": [
+            "slimed",
+            "princess",
+            "disco_lights",
+            "cash_money",
+            "happy_birthday"
+          ]
+        },
+        {
+          "title": {
+            "en": "Cute"
+          },
+          "filter_ids": [
+            "cutesy",
+            "sticker_face",
+            "flower_crown",
+            "love_bug"
+          ]
+        },
+        {
+          "title": {
+            "en": "Costumes"
+          },
+          "filter_ids": [
+            "wedding",
+            "cowboy_cowgirl",
+            "giraffe",
+            "clown"
+          ]
+        },
+        {
+          "title": {
+            "en": "Holidays"
+          },
+          "filter_ids": [
+            "easter_bunney_cutout",
+            "easter_chick_cutout",
+            "bearded",
+            "leprechaun",
+            "lucky_face",
+            "sweet_hearts",
+            "elf_cutout",
+            "santa_cutout",
+            "frosty"
+          ]
+        }
+      ],
+      "sticker_id_normalization_map": {
+        "stk_rose_flower": "rose_flower",
+        "stk_shrek_ogre": "shrek_ogre",
+        "stk_superhero_cape": "superhero_cape",
+        "stk_spooky_ghost": "spooky_ghost",
+        "stk_pirate_hat": "pirate_hat",
+        "stk_dio_disco": "disco_lights"
+      }
+    },
+    "color_lut_filters_vncr29": {
+      "source": "vncr29/Locket-Custom (Locket_Unlocked.js)",
+      "count": 19,
+      "items": [
+        {
+          "uid": "photo_effect_co_dien",
+          "id": "photo_effect_co_dien",
+          "name": "Nâu Cổ Điển",
+          "category": "Camera Filters",
+          "prompt": "photo_effect_co_dien",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "cutout",
+          "overlay": true,
+          "imageUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_co_dien.png",
+          "iconUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_co_dien.png",
+          "overlayImageUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_co_dien.png",
+          "overlayImageURL": "https://locket.dinhduyvinh.tech/images/photo_effect_co_dien.png",
+          "tintColor": "#8B5E3C",
+          "colors": [
+            "#8B5E3C",
+            "#D6B990"
+          ],
+          "captureButtonColors": [
+            "#8B5E3C",
+            "#D6B990"
+          ],
+          "icon": {
+            "url": "https://locket.dinhduyvinh.tech/images/photo_effect_co_dien.png",
+            "iconUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_co_dien.png",
+            "remoteImage": "https://locket.dinhduyvinh.tech/images/photo_effect_co_dien.png",
+            "sfSymbol": "camera.filters",
+            "symbol": "camera.filters",
+            "emoji": ""
+          },
+          "outputUrl": null,
+          "productUrl": null,
+          "textColor": "#FFFFFF",
+          "referenceImages": []
+        },
+        {
+          "uid": "photo_effect_dem_xanh",
+          "id": "photo_effect_dem_xanh",
+          "name": "Đêm Xanh",
+          "category": "Camera Filters",
+          "prompt": "photo_effect_dem_xanh",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "cutout",
+          "overlay": true,
+          "imageUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_dem_xanh.png",
+          "iconUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_dem_xanh.png",
+          "overlayImageUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_dem_xanh.png",
+          "overlayImageURL": "https://locket.dinhduyvinh.tech/images/photo_effect_dem_xanh.png",
+          "tintColor": "#172554",
+          "colors": [
+            "#172554",
+            "#3B82A6"
+          ],
+          "captureButtonColors": [
+            "#172554",
+            "#3B82A6"
+          ],
+          "icon": {
+            "url": "https://locket.dinhduyvinh.tech/images/photo_effect_dem_xanh.png",
+            "iconUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_dem_xanh.png",
+            "remoteImage": "https://locket.dinhduyvinh.tech/images/photo_effect_dem_xanh.png",
+            "sfSymbol": "camera.filters",
+            "symbol": "camera.filters",
+            "emoji": ""
+          },
+          "outputUrl": null,
+          "productUrl": null,
+          "textColor": "#FFFFFF",
+          "referenceImages": []
+        },
+        {
+          "uid": "photo_effect_film",
+          "id": "photo_effect_film",
+          "name": "Film 35mm",
+          "category": "Camera Filters",
+          "prompt": "photo_effect_film",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "cutout",
+          "overlay": true,
+          "imageUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_film.png",
+          "iconUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_film.png",
+          "overlayImageUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_film.png",
+          "overlayImageURL": "https://locket.dinhduyvinh.tech/images/photo_effect_film.png",
+          "tintColor": "#777B68",
+          "colors": [
+            "#777B68",
+            "#E1CFAD"
+          ],
+          "captureButtonColors": [
+            "#777B68",
+            "#E1CFAD"
+          ],
+          "icon": {
+            "url": "https://locket.dinhduyvinh.tech/images/photo_effect_film.png",
+            "iconUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_film.png",
+            "remoteImage": "https://locket.dinhduyvinh.tech/images/photo_effect_film.png",
+            "sfSymbol": "camera.filters",
+            "symbol": "camera.filters",
+            "emoji": ""
+          },
+          "outputUrl": null,
+          "productUrl": null,
+          "textColor": "#FFFFFF",
+          "referenceImages": []
+        },
+        {
+          "uid": "photo_effect_matte",
+          "id": "photo_effect_matte",
+          "name": "Xám Matte",
+          "category": "Camera Filters",
+          "prompt": "photo_effect_matte",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "cutout",
+          "overlay": true,
+          "imageUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_matte.png",
+          "iconUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_matte.png",
+          "overlayImageUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_matte.png",
+          "overlayImageURL": "https://locket.dinhduyvinh.tech/images/photo_effect_matte.png",
+          "tintColor": "#74706D",
+          "colors": [
+            "#74706D",
+            "#B7AEA5"
+          ],
+          "captureButtonColors": [
+            "#74706D",
+            "#B7AEA5"
+          ],
+          "icon": {
+            "url": "https://locket.dinhduyvinh.tech/images/photo_effect_matte.png",
+            "iconUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_matte.png",
+            "remoteImage": "https://locket.dinhduyvinh.tech/images/photo_effect_matte.png",
+            "sfSymbol": "camera.filters",
+            "symbol": "camera.filters",
+            "emoji": ""
+          },
+          "outputUrl": null,
+          "productUrl": null,
+          "textColor": "#FFFFFF",
+          "referenceImages": []
+        },
+        {
+          "uid": "photo_effect_nhat",
+          "id": "photo_effect_nhat",
+          "name": "Tông Phai",
+          "category": "Camera Filters",
+          "prompt": "photo_effect_nhat",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "cutout",
+          "overlay": true,
+          "imageUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_nhat.png",
+          "iconUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_nhat.png",
+          "overlayImageUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_nhat.png",
+          "overlayImageURL": "https://locket.dinhduyvinh.tech/images/photo_effect_nhat.png",
+          "tintColor": "#B7A99F",
+          "colors": [
+            "#B7A99F",
+            "#E7DDD5"
+          ],
+          "captureButtonColors": [
+            "#B7A99F",
+            "#E7DDD5"
+          ],
+          "icon": {
+            "url": "https://locket.dinhduyvinh.tech/images/photo_effect_nhat.png",
+            "iconUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_nhat.png",
+            "remoteImage": "https://locket.dinhduyvinh.tech/images/photo_effect_nhat.png",
+            "sfSymbol": "camera.filters",
+            "symbol": "camera.filters",
+            "emoji": ""
+          },
+          "outputUrl": null,
+          "productUrl": null,
+          "textColor": "#FFFFFF",
+          "referenceImages": []
+        },
+        {
+          "uid": "photo_effect_pastel",
+          "id": "photo_effect_pastel",
+          "name": "Pastel Dịu",
+          "category": "Camera Filters",
+          "prompt": "photo_effect_pastel",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "cutout",
+          "overlay": true,
+          "imageUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_pastel.png",
+          "iconUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_pastel.png",
+          "overlayImageUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_pastel.png",
+          "overlayImageURL": "https://locket.dinhduyvinh.tech/images/photo_effect_pastel.png",
+          "tintColor": "#F2B9CF",
+          "colors": [
+            "#F2B9CF",
+            "#C7C3F3"
+          ],
+          "captureButtonColors": [
+            "#F2B9CF",
+            "#C7C3F3"
+          ],
+          "icon": {
+            "url": "https://locket.dinhduyvinh.tech/images/photo_effect_pastel.png",
+            "iconUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_pastel.png",
+            "remoteImage": "https://locket.dinhduyvinh.tech/images/photo_effect_pastel.png",
+            "sfSymbol": "camera.filters",
+            "symbol": "camera.filters",
+            "emoji": ""
+          },
+          "outputUrl": null,
+          "productUrl": null,
+          "textColor": "#FFFFFF",
+          "referenceImages": []
+        },
+        {
+          "uid": "photo_effect_teal_va_cam",
+          "id": "photo_effect_teal_va_cam",
+          "name": "Xanh Teal & Cam",
+          "category": "Camera Filters",
+          "prompt": "photo_effect_teal_va_cam",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "cutout",
+          "overlay": true,
+          "imageUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_teal_va_cam.png",
+          "iconUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_teal_va_cam.png",
+          "overlayImageUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_teal_va_cam.png",
+          "overlayImageURL": "https://locket.dinhduyvinh.tech/images/photo_effect_teal_va_cam.png",
+          "tintColor": "#0F766E",
+          "colors": [
+            "#0F766E",
+            "#F59E42"
+          ],
+          "captureButtonColors": [
+            "#0F766E",
+            "#F59E42"
+          ],
+          "icon": {
+            "url": "https://locket.dinhduyvinh.tech/images/photo_effect_teal_va_cam.png",
+            "iconUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_teal_va_cam.png",
+            "remoteImage": "https://locket.dinhduyvinh.tech/images/photo_effect_teal_va_cam.png",
+            "sfSymbol": "camera.filters",
+            "symbol": "camera.filters",
+            "emoji": ""
+          },
+          "outputUrl": null,
+          "productUrl": null,
+          "textColor": "#FFFFFF",
+          "referenceImages": []
+        },
+        {
+          "uid": "photo_effect_trang_den",
+          "id": "photo_effect_trang_den",
+          "name": "Trắng Đen",
+          "category": "Camera Filters",
+          "prompt": "photo_effect_trang_den",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "cutout",
+          "overlay": true,
+          "imageUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_trang_den.png",
+          "iconUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_trang_den.png",
+          "overlayImageUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_trang_den.png",
+          "overlayImageURL": "https://locket.dinhduyvinh.tech/images/photo_effect_trang_den.png",
+          "tintColor": "#222222",
+          "colors": [
+            "#222222",
+            "#E5E5E5"
+          ],
+          "captureButtonColors": [
+            "#222222",
+            "#E5E5E5"
+          ],
+          "icon": {
+            "url": "https://locket.dinhduyvinh.tech/images/photo_effect_trang_den.png",
+            "iconUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_trang_den.png",
+            "remoteImage": "https://locket.dinhduyvinh.tech/images/photo_effect_trang_den.png",
+            "sfSymbol": "camera.filters",
+            "symbol": "camera.filters",
+            "emoji": ""
+          },
+          "outputUrl": null,
+          "productUrl": null,
+          "textColor": "#FFFFFF",
+          "referenceImages": []
+        },
+        {
+          "uid": "photo_effect_tuong_phan",
+          "id": "photo_effect_tuong_phan",
+          "name": "Tương Phản Cao",
+          "category": "Camera Filters",
+          "prompt": "photo_effect_tuong_phan",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "cutout",
+          "overlay": true,
+          "imageUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_tuong_phan.png",
+          "iconUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_tuong_phan.png",
+          "overlayImageUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_tuong_phan.png",
+          "overlayImageURL": "https://locket.dinhduyvinh.tech/images/photo_effect_tuong_phan.png",
+          "tintColor": "#292524",
+          "colors": [
+            "#292524",
+            "#F5E8D5"
+          ],
+          "captureButtonColors": [
+            "#292524",
+            "#F5E8D5"
+          ],
+          "icon": {
+            "url": "https://locket.dinhduyvinh.tech/images/photo_effect_tuong_phan.png",
+            "iconUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_tuong_phan.png",
+            "remoteImage": "https://locket.dinhduyvinh.tech/images/photo_effect_tuong_phan.png",
+            "sfSymbol": "camera.filters",
+            "symbol": "camera.filters",
+            "emoji": ""
+          },
+          "outputUrl": null,
+          "productUrl": null,
+          "textColor": "#FFFFFF",
+          "referenceImages": []
+        },
+        {
+          "uid": "photo_effect_am_ap",
+          "id": "photo_effect_am_ap",
+          "name": "Nắng Ấm",
+          "category": "Camera Filters",
+          "prompt": "photo_effect_am_ap",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "cutout",
+          "overlay": true,
+          "imageUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_am_ap.png",
+          "iconUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_am_ap.png",
+          "overlayImageUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_am_ap.png",
+          "overlayImageURL": "https://locket.dinhduyvinh.tech/images/photo_effect_am_ap.png",
+          "tintColor": "#D97745",
+          "colors": [
+            "#D97745",
+            "#F9C784"
+          ],
+          "captureButtonColors": [
+            "#D97745",
+            "#F9C784"
+          ],
+          "icon": {
+            "url": "https://locket.dinhduyvinh.tech/images/photo_effect_am_ap.png",
+            "iconUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_am_ap.png",
+            "remoteImage": "https://locket.dinhduyvinh.tech/images/photo_effect_am_ap.png",
+            "sfSymbol": "camera.filters",
+            "symbol": "camera.filters",
+            "emoji": ""
+          },
+          "outputUrl": null,
+          "productUrl": null,
+          "textColor": "#FFFFFF",
+          "referenceImages": []
+        },
+        {
+          "uid": "photo_effect_mat_lanh",
+          "id": "photo_effect_mat_lanh",
+          "name": "Xanh Mát Lạnh",
+          "category": "Camera Filters",
+          "prompt": "photo_effect_mat_lanh",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "cutout",
+          "overlay": true,
+          "imageUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_mat_lanh.png",
+          "iconUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_mat_lanh.png",
+          "overlayImageUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_mat_lanh.png",
+          "overlayImageURL": "https://locket.dinhduyvinh.tech/images/photo_effect_mat_lanh.png",
+          "tintColor": "#4D83A8",
+          "colors": [
+            "#4D83A8",
+            "#BCE4EF"
+          ],
+          "captureButtonColors": [
+            "#4D83A8",
+            "#BCE4EF"
+          ],
+          "icon": {
+            "url": "https://locket.dinhduyvinh.tech/images/photo_effect_mat_lanh.png",
+            "iconUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_mat_lanh.png",
+            "remoteImage": "https://locket.dinhduyvinh.tech/images/photo_effect_mat_lanh.png",
+            "sfSymbol": "camera.filters",
+            "symbol": "camera.filters",
+            "emoji": ""
+          },
+          "outputUrl": null,
+          "productUrl": null,
+          "textColor": "#FFFFFF",
+          "referenceImages": []
+        },
+        {
+          "uid": "photo_effect_am_mat_ong",
+          "id": "photo_effect_am_mat_ong",
+          "name": "Vàng Mật Ong",
+          "category": "Camera Filters",
+          "prompt": "photo_effect_am_mat_ong",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "cutout",
+          "overlay": true,
+          "imageUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_am_mat_ong.png",
+          "iconUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_am_mat_ong.png",
+          "overlayImageUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_am_mat_ong.png",
+          "overlayImageURL": "https://locket.dinhduyvinh.tech/images/photo_effect_am_mat_ong.png",
+          "tintColor": "#B6946F",
+          "colors": [
+            "#B6946F",
+            "#EFDBC2"
+          ],
+          "captureButtonColors": [
+            "#B6946F",
+            "#EFDBC2"
+          ],
+          "icon": {
+            "url": "https://locket.dinhduyvinh.tech/images/photo_effect_am_mat_ong.png",
+            "iconUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_am_mat_ong.png",
+            "remoteImage": "https://locket.dinhduyvinh.tech/images/photo_effect_am_mat_ong.png",
+            "sfSymbol": "camera.filters",
+            "symbol": "camera.filters",
+            "emoji": ""
+          },
+          "outputUrl": null,
+          "productUrl": null,
+          "textColor": "#FFFFFF",
+          "referenceImages": []
+        },
+        {
+          "uid": "photo_effect_blue_hour",
+          "id": "photo_effect_blue_hour",
+          "name": "Blue Hour",
+          "category": "Camera Filters",
+          "prompt": "photo_effect_blue_hour",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "cutout",
+          "overlay": true,
+          "imageUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_blue_hour.png",
+          "iconUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_blue_hour.png",
+          "overlayImageUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_blue_hour.png",
+          "overlayImageURL": "https://locket.dinhduyvinh.tech/images/photo_effect_blue_hour.png",
+          "tintColor": "#616D9E",
+          "colors": [
+            "#616D9E",
+            "#BEC7E8"
+          ],
+          "captureButtonColors": [
+            "#616D9E",
+            "#BEC7E8"
+          ],
+          "icon": {
+            "url": "https://locket.dinhduyvinh.tech/images/photo_effect_blue_hour.png",
+            "iconUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_blue_hour.png",
+            "remoteImage": "https://locket.dinhduyvinh.tech/images/photo_effect_blue_hour.png",
+            "sfSymbol": "camera.filters",
+            "symbol": "camera.filters",
+            "emoji": ""
+          },
+          "outputUrl": null,
+          "productUrl": null,
+          "textColor": "#FFFFFF",
+          "referenceImages": []
+        },
+        {
+          "uid": "photo_effect_film_nau",
+          "id": "photo_effect_film_nau",
+          "name": "Film Nâu",
+          "category": "Camera Filters",
+          "prompt": "photo_effect_film_nau",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "cutout",
+          "overlay": true,
+          "imageUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_film_nau.png",
+          "iconUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_film_nau.png",
+          "overlayImageUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_film_nau.png",
+          "overlayImageURL": "https://locket.dinhduyvinh.tech/images/photo_effect_film_nau.png",
+          "tintColor": "#694733",
+          "colors": [
+            "#694733",
+            "#BF9470"
+          ],
+          "captureButtonColors": [
+            "#694733",
+            "#BF9470"
+          ],
+          "icon": {
+            "url": "https://locket.dinhduyvinh.tech/images/photo_effect_film_nau.png",
+            "iconUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_film_nau.png",
+            "remoteImage": "https://locket.dinhduyvinh.tech/images/photo_effect_film_nau.png",
+            "sfSymbol": "camera.filters",
+            "symbol": "camera.filters",
+            "emoji": ""
+          },
+          "outputUrl": null,
+          "productUrl": null,
+          "textColor": "#FFFFFF",
+          "referenceImages": []
+        },
+        {
+          "uid": "photo_effect_hong_milk",
+          "id": "photo_effect_hong_milk",
+          "name": "Hồng Sữa",
+          "category": "Camera Filters",
+          "prompt": "photo_effect_hong_milk",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "cutout",
+          "overlay": true,
+          "imageUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_hong_milk.png",
+          "iconUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_hong_milk.png",
+          "overlayImageUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_hong_milk.png",
+          "overlayImageURL": "https://locket.dinhduyvinh.tech/images/photo_effect_hong_milk.png",
+          "tintColor": "#E9A2B8",
+          "colors": [
+            "#E9A2B8",
+            "#FCE2E9"
+          ],
+          "captureButtonColors": [
+            "#E9A2B8",
+            "#FCE2E9"
+          ],
+          "icon": {
+            "url": "https://locket.dinhduyvinh.tech/images/photo_effect_hong_milk.png",
+            "iconUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_hong_milk.png",
+            "remoteImage": "https://locket.dinhduyvinh.tech/images/photo_effect_hong_milk.png",
+            "sfSymbol": "camera.filters",
+            "symbol": "camera.filters",
+            "emoji": ""
+          },
+          "outputUrl": null,
+          "productUrl": null,
+          "textColor": "#FFFFFF",
+          "referenceImages": []
+        },
+        {
+          "uid": "photo_effect_lo_sang_film",
+          "id": "photo_effect_lo_sang_film",
+          "name": "Film Lộ Sáng",
+          "category": "Camera Filters",
+          "prompt": "photo_effect_lo_sang_film",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "cutout",
+          "overlay": true,
+          "imageUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_lo_sang_film.png",
+          "iconUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_lo_sang_film.png",
+          "overlayImageUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_lo_sang_film.png",
+          "overlayImageURL": "https://locket.dinhduyvinh.tech/images/photo_effect_lo_sang_film.png",
+          "tintColor": "#E46D45",
+          "colors": [
+            "#E46D45",
+            "#FFD286"
+          ],
+          "captureButtonColors": [
+            "#E46D45",
+            "#FFD286"
+          ],
+          "icon": {
+            "url": "https://locket.dinhduyvinh.tech/images/photo_effect_lo_sang_film.png",
+            "iconUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_lo_sang_film.png",
+            "remoteImage": "https://locket.dinhduyvinh.tech/images/photo_effect_lo_sang_film.png",
+            "sfSymbol": "camera.filters",
+            "symbol": "camera.filters",
+            "emoji": ""
+          },
+          "outputUrl": null,
+          "productUrl": null,
+          "textColor": "#FFFFFF",
+          "referenceImages": []
+        },
+        {
+          "uid": "photo_effect_matcha",
+          "id": "photo_effect_matcha",
+          "name": "Xanh Matcha",
+          "category": "Camera Filters",
+          "prompt": "photo_effect_matcha",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "cutout",
+          "overlay": true,
+          "imageUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_matcha.png",
+          "iconUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_matcha.png",
+          "overlayImageUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_matcha.png",
+          "overlayImageURL": "https://locket.dinhduyvinh.tech/images/photo_effect_matcha.png",
+          "tintColor": "#71854B",
+          "colors": [
+            "#71854B",
+            "#C6D5A0"
+          ],
+          "captureButtonColors": [
+            "#71854B",
+            "#C6D5A0"
+          ],
+          "icon": {
+            "url": "https://locket.dinhduyvinh.tech/images/photo_effect_matcha.png",
+            "iconUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_matcha.png",
+            "remoteImage": "https://locket.dinhduyvinh.tech/images/photo_effect_matcha.png",
+            "sfSymbol": "camera.filters",
+            "symbol": "camera.filters",
+            "emoji": ""
+          },
+          "outputUrl": null,
+          "productUrl": null,
+          "textColor": "#FFFFFF",
+          "referenceImages": []
+        },
+        {
+          "uid": "photo_effect_tim_y2k",
+          "id": "photo_effect_tim_y2k",
+          "name": "Tím Y2K",
+          "category": "Camera Filters",
+          "prompt": "photo_effect_tim_y2k",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "cutout",
+          "overlay": true,
+          "imageUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_tim_y2k.png",
+          "iconUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_tim_y2k.png",
+          "overlayImageUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_tim_y2k.png",
+          "overlayImageURL": "https://locket.dinhduyvinh.tech/images/photo_effect_tim_y2k.png",
+          "tintColor": "#8B5CF6",
+          "colors": [
+            "#8B5CF6",
+            "#E7B5FF"
+          ],
+          "captureButtonColors": [
+            "#8B5CF6",
+            "#E7B5FF"
+          ],
+          "icon": {
+            "url": "https://locket.dinhduyvinh.tech/images/photo_effect_tim_y2k.png",
+            "iconUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_tim_y2k.png",
+            "remoteImage": "https://locket.dinhduyvinh.tech/images/photo_effect_tim_y2k.png",
+            "sfSymbol": "camera.filters",
+            "symbol": "camera.filters",
+            "emoji": ""
+          },
+          "outputUrl": null,
+          "productUrl": null,
+          "textColor": "#FFFFFF",
+          "referenceImages": []
+        },
+        {
+          "uid": "photo_effect_xanh_film",
+          "id": "photo_effect_xanh_film",
+          "name": "Xanh Film",
+          "category": "Camera Filters",
+          "prompt": "photo_effect_xanh_film",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "cutout",
+          "overlay": true,
+          "imageUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_xanh_film.png",
+          "iconUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_xanh_film.png",
+          "overlayImageUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_xanh_film.png",
+          "overlayImageURL": "https://locket.dinhduyvinh.tech/images/photo_effect_xanh_film.png",
+          "tintColor": "#50828B",
+          "colors": [
+            "#50828B",
+            "#B5D9D5"
+          ],
+          "captureButtonColors": [
+            "#50828B",
+            "#B5D9D5"
+          ],
+          "icon": {
+            "url": "https://locket.dinhduyvinh.tech/images/photo_effect_xanh_film.png",
+            "iconUrl": "https://locket.dinhduyvinh.tech/images/photo_effect_xanh_film.png",
+            "remoteImage": "https://locket.dinhduyvinh.tech/images/photo_effect_xanh_film.png",
+            "sfSymbol": "camera.filters",
+            "symbol": "camera.filters",
+            "emoji": ""
+          },
+          "outputUrl": null,
+          "productUrl": null,
+          "textColor": "#FFFFFF",
+          "referenceImages": []
+        }
+      ]
+    },
+    "color_lut_filters_btuuuad": {
+      "source": "btuuuad/locketfilter (data2.json)",
+      "count": 34,
+      "items": [
+        {
+          "id": "cf_meitu_cl1",
+          "uid": "cf_meitu_cl1",
+          "name": "Trong Trẻo Tự Nhiên",
+          "title": "Trong Trẻo Tự Nhiên",
+          "category": "frame",
+          "prompt": "cf_meitu_cl1",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "cutout",
+          "overlay": true,
+          "tintColor": "#38BDF8",
+          "colors": [
+            "#38BDF8",
+            "#38BDF8"
+          ],
+          "captureButtonColors": [
+            "#38BDF8",
+            "#38BDF8"
+          ],
+          "unlocked": true,
+          "free": true,
+          "requires_gold": false,
+          "requiresGold": false,
+          "allowsTryFilter": true,
+          "tryButtonEnabled": true
+        },
+        {
+          "id": "cf_meitu_cr2",
+          "uid": "cf_meitu_cr2",
+          "name": "Kem Sữa Mịn Da",
+          "title": "Kem Sữa Mịn Da",
+          "category": "frame",
+          "prompt": "cf_meitu_cr2",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "cutout",
+          "overlay": true,
+          "tintColor": "#FDBA74",
+          "colors": [
+            "#FDBA74",
+            "#FDBA74"
+          ],
+          "captureButtonColors": [
+            "#FDBA74",
+            "#FDBA74"
+          ],
+          "unlocked": true,
+          "free": true,
+          "requires_gold": false,
+          "requiresGold": false,
+          "allowsTryFilter": true,
+          "tryButtonEnabled": true
+        },
+        {
+          "id": "cf_meitu_pk3",
+          "uid": "cf_meitu_pk3",
+          "name": "Hồng Đào Ngọt Ngào",
+          "title": "Hồng Đào Ngọt Ngào",
+          "category": "frame",
+          "prompt": "cf_meitu_pk3",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "cutout",
+          "overlay": true,
+          "tintColor": "#F472B6",
+          "colors": [
+            "#F472B6",
+            "#F472B6"
+          ],
+          "captureButtonColors": [
+            "#F472B6",
+            "#F472B6"
+          ],
+          "unlocked": true,
+          "free": true,
+          "requires_gold": false,
+          "requiresGold": false,
+          "allowsTryFilter": true,
+          "tryButtonEnabled": true
+        },
+        {
+          "id": "cf_meitu_mt4",
+          "uid": "cf_meitu_mt4",
+          "name": "Trà Sữa Ấm Áp",
+          "title": "Trà Sữa Ấm Áp",
+          "category": "frame",
+          "prompt": "cf_meitu_mt4",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "cutout",
+          "overlay": true,
+          "tintColor": "#D97706",
+          "colors": [
+            "#D97706",
+            "#D97706"
+          ],
+          "captureButtonColors": [
+            "#D97706",
+            "#D97706"
+          ],
+          "unlocked": true,
+          "free": true,
+          "requires_gold": false,
+          "requiresGold": false,
+          "allowsTryFilter": true,
+          "tryButtonEnabled": true
+        },
+        {
+          "id": "cf_meitu_pa5",
+          "uid": "cf_meitu_pa5",
+          "name": "Phấn Hồng Anh Đào",
+          "title": "Phấn Hồng Anh Đào",
+          "category": "frame",
+          "prompt": "cf_meitu_pa5",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "cutout",
+          "overlay": true,
+          "tintColor": "#FB7185",
+          "colors": [
+            "#FB7185",
+            "#FB7185"
+          ],
+          "captureButtonColors": [
+            "#FB7185",
+            "#FB7185"
+          ],
+          "unlocked": true,
+          "free": true,
+          "requires_gold": false,
+          "requiresGold": false,
+          "allowsTryFilter": true,
+          "tryButtonEnabled": true
+        },
+        {
+          "id": "cf_meitu_ms6",
+          "uid": "cf_meitu_ms6",
+          "name": "Mật Ong Nắng Mai",
+          "title": "Mật Ong Nắng Mai",
+          "category": "frame",
+          "prompt": "cf_meitu_ms6",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "cutout",
+          "overlay": true,
+          "tintColor": "#F59E0B",
+          "colors": [
+            "#F59E0B",
+            "#F59E0B"
+          ],
+          "captureButtonColors": [
+            "#F59E0B",
+            "#F59E0B"
+          ],
+          "unlocked": true,
+          "free": true,
+          "requires_gold": false,
+          "requiresGold": false,
+          "allowsTryFilter": true,
+          "tryButtonEnabled": true
+        },
+        {
+          "id": "cf_meitu_lv7",
+          "uid": "cf_meitu_lv7",
+          "name": "Sương Mù Oải Hương",
+          "title": "Sương Mù Oải Hương",
+          "category": "frame",
+          "prompt": "cf_meitu_lv7",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "cutout",
+          "overlay": true,
+          "tintColor": "#A78BFA",
+          "colors": [
+            "#A78BFA",
+            "#A78BFA"
+          ],
+          "captureButtonColors": [
+            "#A78BFA",
+            "#A78BFA"
+          ],
+          "unlocked": true,
+          "free": true,
+          "requires_gold": false,
+          "requiresGold": false,
+          "allowsTryFilter": true,
+          "tryButtonEnabled": true
+        },
+        {
+          "id": "cf_meitu_sn8",
+          "uid": "cf_meitu_sn8",
+          "name": "Tuyết Trắng Băng Giá",
+          "title": "Tuyết Trắng Băng Giá",
+          "category": "frame",
+          "prompt": "cf_meitu_sn8",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "cutout",
+          "overlay": true,
+          "tintColor": "#60A5FA",
+          "colors": [
+            "#60A5FA",
+            "#60A5FA"
+          ],
+          "captureButtonColors": [
+            "#60A5FA",
+            "#60A5FA"
+          ],
+          "unlocked": true,
+          "free": true,
+          "requires_gold": false,
+          "requiresGold": false,
+          "allowsTryFilter": true,
+          "tryButtonEnabled": true
+        },
+        {
+          "id": "cf_ccd_cc3",
+          "uid": "cf_ccd_cc3",
+          "name": "Máy Ảnh CCD 80s",
+          "title": "Máy Ảnh CCD 80s",
+          "category": "frame",
+          "prompt": "cf_ccd_cc3",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "cutout",
+          "overlay": true,
+          "tintColor": "#0EA5E9",
+          "colors": [
+            "#0EA5E9",
+            "#0EA5E9"
+          ],
+          "captureButtonColors": [
+            "#0EA5E9",
+            "#0EA5E9"
+          ],
+          "unlocked": true,
+          "free": true,
+          "requires_gold": false,
+          "requiresGold": false,
+          "allowsTryFilter": true,
+          "tryButtonEnabled": true
+        },
+        {
+          "id": "cf_film_fj1",
+          "uid": "cf_film_fj1",
+          "name": "Phim Fuji NC Nhật",
+          "title": "Phim Fuji NC Nhật",
+          "category": "frame",
+          "prompt": "cf_film_fj1",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "cutout",
+          "overlay": true,
+          "tintColor": "#10B981",
+          "colors": [
+            "#10B981",
+            "#10B981"
+          ],
+          "captureButtonColors": [
+            "#10B981",
+            "#10B981"
+          ],
+          "unlocked": true,
+          "free": true,
+          "requires_gold": false,
+          "requiresGold": false,
+          "allowsTryFilter": true,
+          "tryButtonEnabled": true
+        },
+        {
+          "id": "cf_film_ab2",
+          "uid": "cf_film_ab2",
+          "name": "Lam Điệu Mùa Hè",
+          "title": "Lam Điệu Mùa Hè",
+          "category": "frame",
+          "prompt": "cf_film_ab2",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "cutout",
+          "overlay": true,
+          "tintColor": "#06B6D4",
+          "colors": [
+            "#06B6D4",
+            "#06B6D4"
+          ],
+          "captureButtonColors": [
+            "#06B6D4",
+            "#06B6D4"
+          ],
+          "unlocked": true,
+          "free": true,
+          "requires_gold": false,
+          "requiresGold": false,
+          "allowsTryFilter": true,
+          "tryButtonEnabled": true
+        },
+        {
+          "id": "cf_film_kg3",
+          "uid": "cf_film_kg3",
+          "name": "Phim Vàng Nắng Ấm",
+          "title": "Phim Vàng Nắng Ấm",
+          "category": "frame",
+          "prompt": "cf_film_kg3",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "cutout",
+          "overlay": true,
+          "tintColor": "#EAB308",
+          "colors": [
+            "#EAB308",
+            "#EAB308"
+          ],
+          "captureButtonColors": [
+            "#EAB308",
+            "#EAB308"
+          ],
+          "unlocked": true,
+          "free": true,
+          "requires_gold": false,
+          "requiresGold": false,
+          "allowsTryFilter": true,
+          "tryButtonEnabled": true
+        },
+        {
+          "id": "cf_film_pl4",
+          "uid": "cf_film_pl4",
+          "name": "Polaroid Hoài Niệm",
+          "title": "Polaroid Hoài Niệm",
+          "category": "frame",
+          "prompt": "cf_film_pl4",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "cutout",
+          "overlay": true,
+          "tintColor": "#84CC16",
+          "colors": [
+            "#84CC16",
+            "#84CC16"
+          ],
+          "captureButtonColors": [
+            "#84CC16",
+            "#84CC16"
+          ],
+          "unlocked": true,
+          "free": true,
+          "requires_gold": false,
+          "requiresGold": false,
+          "allowsTryFilter": true,
+          "tryButtonEnabled": true
+        },
+        {
+          "id": "cf_film_p40",
+          "uid": "cf_film_p40",
+          "name": "Kodak Portra 400",
+          "title": "Kodak Portra 400",
+          "category": "frame",
+          "prompt": "cf_film_p40",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "cutout",
+          "overlay": true,
+          "tintColor": "#FB923C",
+          "colors": [
+            "#FB923C",
+            "#FB923C"
+          ],
+          "captureButtonColors": [
+            "#FB923C",
+            "#FB923C"
+          ],
+          "unlocked": true,
+          "free": true,
+          "requires_gold": false,
+          "requiresGold": false,
+          "allowsTryFilter": true,
+          "tryButtonEnabled": true
+        },
+        {
+          "id": "cf_ccd_y2k",
+          "uid": "cf_ccd_y2k",
+          "name": "Máy Ảnh Y2K 2000s",
+          "title": "Máy Ảnh Y2K 2000s",
+          "category": "frame",
+          "prompt": "cf_ccd_y2k",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "cutout",
+          "overlay": true,
+          "tintColor": "#22D3EE",
+          "colors": [
+            "#22D3EE",
+            "#22D3EE"
+          ],
+          "captureButtonColors": [
+            "#22D3EE",
+            "#22D3EE"
+          ],
+          "unlocked": true,
+          "free": true,
+          "requires_gold": false,
+          "requiresGold": false,
+          "allowsTryFilter": true,
+          "tryButtonEnabled": true
+        },
+        {
+          "id": "cf_film_bw9",
+          "uid": "cf_film_bw9",
+          "name": "Phim Đen Trắng Cổ",
+          "title": "Phim Đen Trắng Cổ",
+          "category": "frame",
+          "prompt": "cf_film_bw9",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "cutout",
+          "overlay": true,
+          "tintColor": "#71717A",
+          "colors": [
+            "#71717A",
+            "#71717A"
+          ],
+          "captureButtonColors": [
+            "#71717A",
+            "#71717A"
+          ],
+          "unlocked": true,
+          "free": true,
+          "requires_gold": false,
+          "requiresGold": false,
+          "allowsTryFilter": true,
+          "tryButtonEnabled": true
+        },
+        {
+          "id": "cf_cine_hk9",
+          "uid": "cf_cine_hk9",
+          "name": "Hồng Kông Thập Niên",
+          "title": "Hồng Kông Thập Niên",
+          "category": "frame",
+          "prompt": "cf_cine_hk9",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "cutout",
+          "overlay": true,
+          "tintColor": "#F59E0B",
+          "colors": [
+            "#F59E0B",
+            "#F59E0B"
+          ],
+          "captureButtonColors": [
+            "#F59E0B",
+            "#F59E0B"
+          ],
+          "unlocked": true,
+          "free": true,
+          "requires_gold": false,
+          "requiresGold": false,
+          "allowsTryFilter": true,
+          "tryButtonEnabled": true
+        },
+        {
+          "id": "cf_cine_ss1",
+          "uid": "cf_cine_ss1",
+          "name": "Hoàng Hôn Chạng Vạng",
+          "title": "Hoàng Hôn Chạng Vạng",
+          "category": "frame",
+          "prompt": "cf_cine_ss1",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "cutout",
+          "overlay": true,
+          "tintColor": "#F97316",
+          "colors": [
+            "#F97316",
+            "#F97316"
+          ],
+          "captureButtonColors": [
+            "#F97316",
+            "#F97316"
+          ],
+          "unlocked": true,
+          "free": true,
+          "requires_gold": false,
+          "requiresGold": false,
+          "allowsTryFilter": true,
+          "tryButtonEnabled": true
+        },
+        {
+          "id": "cf_cine_bh5",
+          "uid": "cf_cine_bh5",
+          "name": "Chạng Vạng Xanh Thẫm",
+          "title": "Chạng Vạng Xanh Thẫm",
+          "category": "frame",
+          "prompt": "cf_cine_bh5",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "cutout",
+          "overlay": true,
+          "tintColor": "#2563EB",
+          "colors": [
+            "#2563EB",
+            "#2563EB"
+          ],
+          "captureButtonColors": [
+            "#2563EB",
+            "#2563EB"
+          ],
+          "unlocked": true,
+          "free": true,
+          "requires_gold": false,
+          "requiresGold": false,
+          "allowsTryFilter": true,
+          "tryButtonEnabled": true
+        },
+        {
+          "id": "cf_cine_mf5",
+          "uid": "cf_cine_mf5",
+          "name": "Rừng Xanh Matcha",
+          "title": "Rừng Xanh Matcha",
+          "category": "frame",
+          "prompt": "cf_cine_mf5",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "cutout",
+          "overlay": true,
+          "tintColor": "#16A34A",
+          "colors": [
+            "#16A34A",
+            "#16A34A"
+          ],
+          "captureButtonColors": [
+            "#16A34A",
+            "#16A34A"
+          ],
+          "unlocked": true,
+          "free": true,
+          "requires_gold": false,
+          "requiresGold": false,
+          "allowsTryFilter": true,
+          "tryButtonEnabled": true
+        },
+        {
+          "id": "cf_cine_nc6",
+          "uid": "cf_cine_nc6",
+          "name": "Nâu Trầm Cổ Điển",
+          "title": "Nâu Trầm Cổ Điển",
+          "category": "frame",
+          "prompt": "cf_cine_nc6",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "cutout",
+          "overlay": true,
+          "tintColor": "#92400E",
+          "colors": [
+            "#92400E",
+            "#92400E"
+          ],
+          "captureButtonColors": [
+            "#92400E",
+            "#92400E"
+          ],
+          "unlocked": true,
+          "free": true,
+          "requires_gold": false,
+          "requiresGold": false,
+          "allowsTryFilter": true,
+          "tryButtonEnabled": true
+        },
+        {
+          "id": "cf_cine_tl2",
+          "uid": "cf_cine_tl2",
+          "name": "Teal & Orange",
+          "title": "Teal & Orange",
+          "category": "frame",
+          "prompt": "cf_cine_tl2",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "cutout",
+          "overlay": true,
+          "tintColor": "#0D9488",
+          "colors": [
+            "#0D9488",
+            "#0D9488"
+          ],
+          "captureButtonColors": [
+            "#0D9488",
+            "#0D9488"
+          ],
+          "unlocked": true,
+          "free": true,
+          "requires_gold": false,
+          "requiresGold": false,
+          "allowsTryFilter": true,
+          "tryButtonEnabled": true
+        },
+        {
+          "id": "cf_cine_dk7",
+          "uid": "cf_cine_dk7",
+          "name": "Cyberpunk Night",
+          "title": "Cyberpunk Night",
+          "category": "frame",
+          "prompt": "cf_cine_dk7",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "cutout",
+          "overlay": true,
+          "tintColor": "#7C3AED",
+          "colors": [
+            "#7C3AED",
+            "#7C3AED"
+          ],
+          "captureButtonColors": [
+            "#7C3AED",
+            "#7C3AED"
+          ],
+          "unlocked": true,
+          "free": true,
+          "requires_gold": false,
+          "requiresGold": false,
+          "allowsTryFilter": true,
+          "tryButtonEnabled": true
+        },
+        {
+          "id": "cf_cine_vt8",
+          "uid": "cf_cine_vt8",
+          "name": "Tím Mộng Mơ Violet",
+          "title": "Tím Mộng Mơ Violet",
+          "category": "frame",
+          "prompt": "cf_cine_vt8",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "cutout",
+          "overlay": true,
+          "tintColor": "#C084FC",
+          "colors": [
+            "#C084FC",
+            "#C084FC"
+          ],
+          "captureButtonColors": [
+            "#C084FC",
+            "#C084FC"
+          ],
+          "unlocked": true,
+          "free": true,
+          "requires_gold": false,
+          "requiresGold": false,
+          "allowsTryFilter": true,
+          "tryButtonEnabled": true
+        },
+        {
+          "id": "cf_kr_se1",
+          "uid": "cf_kr_se1",
+          "name": "Seoul Nắng Sớm",
+          "title": "Seoul Nắng Sớm",
+          "category": "frame",
+          "prompt": "cf_kr_se1",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "cutout",
+          "overlay": true,
+          "tintColor": "#FDE047",
+          "colors": [
+            "#FDE047",
+            "#FDE047"
+          ],
+          "captureButtonColors": [
+            "#FDE047",
+            "#FDE047"
+          ],
+          "unlocked": true,
+          "free": true,
+          "requires_gold": false,
+          "requiresGold": false,
+          "allowsTryFilter": true,
+          "tryButtonEnabled": true
+        },
+        {
+          "id": "cf_kr_je2",
+          "uid": "cf_kr_je2",
+          "name": "Jeju Biển Xanh",
+          "title": "Jeju Biển Xanh",
+          "category": "frame",
+          "prompt": "cf_kr_je2",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "cutout",
+          "overlay": true,
+          "tintColor": "#38BDF8",
+          "colors": [
+            "#38BDF8",
+            "#38BDF8"
+          ],
+          "captureButtonColors": [
+            "#38BDF8",
+            "#38BDF8"
+          ],
+          "unlocked": true,
+          "free": true,
+          "requires_gold": false,
+          "requiresGold": false,
+          "allowsTryFilter": true,
+          "tryButtonEnabled": true
+        },
+        {
+          "id": "cf_kr_ch3",
+          "uid": "cf_kr_ch3",
+          "name": "Café Latte Vintage",
+          "title": "Café Latte Vintage",
+          "category": "frame",
+          "prompt": "cf_kr_ch3",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "cutout",
+          "overlay": true,
+          "tintColor": "#B45309",
+          "colors": [
+            "#B45309",
+            "#B45309"
+          ],
+          "captureButtonColors": [
+            "#B45309",
+            "#B45309"
+          ],
+          "unlocked": true,
+          "free": true,
+          "requires_gold": false,
+          "requiresGold": false,
+          "allowsTryFilter": true,
+          "tryButtonEnabled": true
+        },
+        {
+          "id": "cf_kr_bl4",
+          "uid": "cf_kr_bl4",
+          "name": "Việt Quất Sữa Mát",
+          "title": "Việt Quất Sữa Mát",
+          "category": "frame",
+          "prompt": "cf_kr_bl4",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "cutout",
+          "overlay": true,
+          "tintColor": "#818CF8",
+          "colors": [
+            "#818CF8",
+            "#818CF8"
+          ],
+          "captureButtonColors": [
+            "#818CF8",
+            "#818CF8"
+          ],
+          "unlocked": true,
+          "free": true,
+          "requires_gold": false,
+          "requiresGold": false,
+          "allowsTryFilter": true,
+          "tryButtonEnabled": true
+        },
+        {
+          "id": "cf_kr_ap5",
+          "uid": "cf_kr_ap5",
+          "name": "Cam Đào Hoàng Hôn",
+          "title": "Cam Đào Hoàng Hôn",
+          "category": "frame",
+          "prompt": "cf_kr_ap5",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "cutout",
+          "overlay": true,
+          "tintColor": "#FB7185",
+          "colors": [
+            "#FB7185",
+            "#FB7185"
+          ],
+          "captureButtonColors": [
+            "#FB7185",
+            "#FB7185"
+          ],
+          "unlocked": true,
+          "free": true,
+          "requires_gold": false,
+          "requiresGold": false,
+          "allowsTryFilter": true,
+          "tryButtonEnabled": true
+        },
+        {
+          "id": "cf_kr_nd6",
+          "uid": "cf_kr_nd6",
+          "name": "Tông Nude Sang Chảnh",
+          "title": "Tông Nude Sang Chảnh",
+          "category": "frame",
+          "prompt": "cf_kr_nd6",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "cutout",
+          "overlay": true,
+          "tintColor": "#D6D3D1",
+          "colors": [
+            "#D6D3D1",
+            "#D6D3D1"
+          ],
+          "captureButtonColors": [
+            "#D6D3D1",
+            "#D6D3D1"
+          ],
+          "unlocked": true,
+          "free": true,
+          "requires_gold": false,
+          "requiresGold": false,
+          "allowsTryFilter": true,
+          "tryButtonEnabled": true
+        },
+        {
+          "id": "mt_glow",
+          "uid": "mt_glow",
+          "name": "Khi Chat Anh Sang",
+          "title": "Khi Chat Anh Sang",
+          "category": "Meitu",
+          "prompt": "Keep the exact person, pose, and background, apply soft luminous Meitu beauty lighting, clean radiant skin, gentle dreamy glow, pastel highlights.",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "normal",
+          "overlay": false,
+          "tintColor": "#FBCFE8",
+          "colors": [
+            "#FBCFE8",
+            "#F9A8D4"
+          ],
+          "captureButtonColors": [
+            "#FBCFE8",
+            "#F9A8D4"
+          ],
+          "unlocked": true,
+          "free": true,
+          "requires_gold": false,
+          "requiresGold": false,
+          "allowsTryFilter": true,
+          "tryButtonEnabled": true
+        },
+        {
+          "id": "mt_dewy",
+          "uid": "mt_dewy",
+          "name": "Da Mong Nuoc",
+          "title": "Da Mong Nuoc",
+          "category": "Meitu",
+          "prompt": "Keep the exact person, pose, and background, apply fresh dewy glass-skin beauty aesthetic, soft cool daylight, natural rosy cheeks.",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "normal",
+          "overlay": false,
+          "tintColor": "#E0F2FE",
+          "colors": [
+            "#E0F2FE",
+            "#BAE6FD"
+          ],
+          "captureButtonColors": [
+            "#E0F2FE",
+            "#BAE6FD"
+          ],
+          "unlocked": true,
+          "free": true,
+          "requires_gold": false,
+          "requiresGold": false,
+          "allowsTryFilter": true,
+          "tryButtonEnabled": true
+        },
+        {
+          "id": "mt_cafe",
+          "uid": "mt_cafe",
+          "name": "Cafe Tram Am",
+          "title": "Cafe Tram Am",
+          "category": "Xingtu",
+          "prompt": "Keep the exact person, pose, and background, apply cozy warm indoor cafe Xingtu film color grading, soft shadows, rich amber tones.",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "normal",
+          "overlay": false,
+          "tintColor": "#D97706",
+          "colors": [
+            "#D97706",
+            "#78350F"
+          ],
+          "captureButtonColors": [
+            "#D97706",
+            "#78350F"
+          ],
+          "unlocked": true,
+          "free": true,
+          "requires_gold": false,
+          "requiresGold": false,
+          "allowsTryFilter": true,
+          "tryButtonEnabled": true
+        },
+        {
+          "id": "mt_cinema",
+          "uid": "mt_cinema",
+          "name": "Studio Dien Anh",
+          "title": "Studio Dien Anh",
+          "category": "Xingtu",
+          "prompt": "Keep the exact person, pose, and background, apply moody cinematic studio portrait lighting with subtle film grain and teal-orange contrast.",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "normal",
+          "overlay": false,
+          "tintColor": "#334155",
+          "colors": [
+            "#334155",
+            "#0F172A"
+          ],
+          "captureButtonColors": [
+            "#334155",
+            "#0F172A"
+          ],
+          "unlocked": true,
+          "free": true,
+          "requires_gold": false,
+          "requiresGold": false,
+          "allowsTryFilter": true,
+          "tryButtonEnabled": true
+        }
+      ]
+    },
+    "server_lut_effects_imagesharp": {
+      "source": "nguyenhai2811/LocketFilterServer (FilterController.cs)",
+      "effects": [
+        {
+          "keywords": [
+            "aurora",
+            "borealis"
+          ],
+          "pipeline": "Hue(165f) -> Saturate(1.35f) -> Contrast(1.12f) -> Brightness(1.03f)",
+          "description": "Cực quang tông xanh ngọc/tím lạnh"
+        },
+        {
+          "keywords": [
+            "bw",
+            "noir",
+            "mono",
+            "black"
+          ],
+          "pipeline": "BlackWhite() -> Contrast(1.18f)",
+          "description": "Đen trắng tương phản cao"
+        },
+        {
+          "keywords": [
+            "vintage",
+            "retro",
+            "film",
+            "kodak"
+          ],
+          "pipeline": "Sepia(0.35f) -> Contrast(1.08f) -> Brightness(1.02f)",
+          "description": "Màu phim hoài cổ ấm áp"
+        },
+        {
+          "keywords": [
+            "warm",
+            "sunset",
+            "golden"
+          ],
+          "pipeline": "Hue(-15f) -> Saturate(1.25f) -> Brightness(1.05f)",
+          "description": "Tông vàng nắng ấm"
+        },
+        {
+          "keywords": [
+            "cool",
+            "cyber",
+            "neon"
+          ],
+          "pipeline": "Hue(200f) -> Saturate(1.30f) -> Contrast(1.15f)",
+          "description": "Tông lạnh Cyberpunk"
+        },
+        {
+          "keywords": [
+            "default"
+          ],
+          "pipeline": "Contrast(1.08f) -> Saturate(1.12f) -> Brightness(1.02f)",
+          "description": "Làm nét màu và cân bằng sáng nhẹ"
+        }
+      ]
+    },
+    "web_canvas_css_filters": {
+      "source": "longg248/locket-photobox (js/app.js)",
+      "items": [
+        {
+          "id": "none",
+          "name": "Gốc",
+          "css": "none"
+        },
+        {
+          "id": "warm",
+          "name": "Ấm",
+          "css": "saturate(1.15) sepia(0.18) contrast(1.03)"
+        },
+        {
+          "id": "cool",
+          "name": "Lạnh",
+          "css": "saturate(1.05) hue-rotate(-8deg) brightness(1.02)"
+        },
+        {
+          "id": "mono",
+          "name": "Đen trắng",
+          "css": "grayscale(1) contrast(1.08)"
+        },
+        {
+          "id": "film",
+          "name": "Film",
+          "css": "sepia(0.35) contrast(1.12) saturate(0.9) brightness(1.03)"
+        }
+      ]
+    }
+  },
+  "feature_gates_presets": {
+    "schema_note": "Inside Remote Config `entries.feature_gates` (JSON string), Locket expects string flags (`\"enabled\"` / `\"disabled\"`). Top-level `entries` booleans use string `\"true\"` / `\"false\"`. Inside `entries.upsell_features` (JSON string), values are JSON booleans (`true` / `false`).",
+    "feature_gates_json": {
+      "core_gold": {
+        "app_icon_picker": "enabled",
+        "camera_roll": "enabled",
+        "camera_theme": "enabled",
+        "locket_views": "enabled",
+        "long_captions": "enabled",
+        "longer_video": "enabled",
+        "unlimited_friends": "enabled",
+        "priority_support": "enabled",
+        "profile_badge": "enabled",
+        "remove_ads": "enabled",
+        "video": "enabled",
+        "custom_widget_frames": "enabled"
+      },
+      "camera_and_photobooth": {
+        "camera_filter_sheet": "enabled",
+        "camera_filters": "enabled",
+        "photobooth": "enabled",
+        "camera_photobooth": "enabled",
+        "photo_booth": "enabled"
+      },
+      "streak_and_engagement": {
+        "streak_recovery": "enabled",
+        "streak_reminders": "enabled"
+      }
+    },
+    "upsell_features_json": {
+      "app_icon_picker": true,
+      "camera_roll": true,
+      "camera_theme": true,
+      "locket_views": true,
+      "remove_ads": true,
+      "custom_widget_frames": true
+    },
+    "safe_entries_flags": {
+      "ads_and_tracking_off": {
+        "history_ads_mode": "off",
+        "history_ads_prefetch_count": "0",
+        "history_ads_prefetch_immediate": "false",
+        "history_ads_prefetch_reroute": "false",
+        "history_ads_dynamic_insertion": "false",
+        "history_ads_refresh_prefetch_on_foreground": "false",
+        "history_ads_floor_price": "0",
+        "history_ads_floor_price_att": "0",
+        "history_ad_log_displayed_on_background": "false",
+        "history_ads_debug_menu": "false",
+        "sentry_sample_rate": "0",
+        "sentry_network_tracing": "false",
+        "sentry_performance_tracking": "false",
+        "sentry_trace_sample_rate": "0",
+        "sentry_profiles_sample_rate": "0"
+      },
+      "camera_video_roll": {
+        "camera_filter_fetch_cache_max_age_seconds": "0",
+        "camera_roll_preview_enabled": "true",
+        "camera_roll_video_enabled": "true",
+        "camera_roll_video_upload_enabled": "true",
+        "longer_camera_roll_videos_enabled": "true",
+        "video_sound_enabled": "true",
+        "microphone_enabled": "true",
+        "camera_microphone_enabled": "true",
+        "zoom_enabled": "true"
+      },
+      "social_and_captions": {
+        "max_friends_count": "999999999",
+        "friend_limit_mode": "0",
+        "show_friend_limit_on_cam": "false",
+        "overlay_navigator_enabled": "true",
+        "captions_enabled": "true",
+        "music_caption_enabled": "true",
+        "music_caption_song_preview_enabled": "true",
+        "link_caption_link_enabled": "true",
+        "profile_badge_visible": "true",
+        "android_subscribe_gold_button_enabled": "false"
+      }
+    }
+  },
+  "caption_presets": {
+    "schema_note": "`entries.overlay_items` is a JSON-stringified array of `{section, items[]}`. Local captions use `source: \"local\"` and `caption: {type}`; remote custom badges use `source: \"remote\"`, optional `daily_start_hour`/`daily_end_hour` (0-24 float), and `caption: {type: \"static_content\", text, text_color, max_lines, background: {colors: [...]}, icon: {type: \"emoji\"|\"sf_symbol\", data}}`.",
+    "dynamic_caption_types": [
+      "standard",
+      "poll",
+      "color_palette",
+      "review",
+      "music",
+      "location",
+      "weather",
+      "time",
+      "streak",
+      "star_sign",
+      "party_time",
+      "locket_count",
+      "good_morning",
+      "goodnight",
+      "ootd",
+      "miss_you",
+      "custom",
+      "halloween_2026"
+    ],
+    "recommended_gradient_palettes": [
+      {
+        "name": "Instagram Sunset",
+        "colors": [
+          "#F58529",
+          "#DD2A7B",
+          "#8134AF",
+          "#515BD4"
+        ],
+        "text_color": "#FFFFFF"
+      },
+      {
+        "name": "Midnight 2AM",
+        "colors": [
+          "#0F2027",
+          "#203A43",
+          "#2C5364"
+        ],
+        "text_color": "#FFFFFFE6"
+      },
+      {
+        "name": "Sweet Dream Pastel",
+        "colors": [
+          "#A1C4FD",
+          "#C2E9FB",
+          "#E0F7FA"
+        ],
+        "text_color": "#1A237EE6"
+      },
+      {
+        "name": "Verified Blue",
+        "colors": [
+          "#258DEB",
+          "#1672D4"
+        ],
+        "text_color": "#FFFFFF"
+      },
+      {
+        "name": "Verified Pink",
+        "colors": [
+          "#FF638B",
+          "#F44772"
+        ],
+        "text_color": "#FFFFFF"
+      },
+      {
+        "name": "Emerald Mint",
+        "colors": [
+          "#11998E",
+          "#38EF7D"
+        ],
+        "text_color": "#FFFFFF"
+      },
+      {
+        "name": "Crimson Rose",
+        "colors": [
+          "#FF512F",
+          "#DD2476"
+        ],
+        "text_color": "#FFFFFF"
+      },
+      {
+        "name": "Lavender Soft",
+        "colors": [
+          "#AEBDE0",
+          "#C8D0EA",
+          "#DCD1E9"
+        ],
+        "text_color": "#3F4B6A"
+      }
+    ],
+    "sample_sections": [
+      {
+        "section": "🎨 General (Local Native Overlays)",
+        "items": [
+          {
+            "overlay_id": "caption:standard",
+            "source": "local",
+            "caption": {
+              "type": "standard"
+            },
+            "sort_order": 0
+          },
+          {
+            "overlay_id": "caption:poll",
+            "source": "local",
+            "caption": {
+              "type": "poll"
+            },
+            "sort_order": 1
+          },
+          {
+            "overlay_id": "caption:color_palette",
+            "source": "local",
+            "caption": {
+              "type": "color_palette"
+            },
+            "sort_order": 2
+          },
+          {
+            "overlay_id": "caption:review",
+            "source": "local",
+            "caption": {
+              "type": "review"
+            },
+            "sort_order": 3
+          },
+          {
+            "overlay_id": "caption:music",
+            "source": "local",
+            "caption": {
+              "type": "music"
+            },
+            "sort_order": 4
+          },
+          {
+            "overlay_id": "caption:location",
+            "source": "local",
+            "caption": {
+              "type": "location"
+            },
+            "sort_order": 5
+          },
+          {
+            "overlay_id": "caption:weather",
+            "source": "local",
+            "caption": {
+              "type": "weather"
+            },
+            "sort_order": 6
+          },
+          {
+            "overlay_id": "caption:time",
+            "source": "local",
+            "caption": {
+              "type": "time"
+            },
+            "sort_order": 7
+          }
+        ]
+      },
+      {
+        "section": "🎨 Mood, Gen Z & Time-Gated Gradients",
+        "items": [
+          {
+            "overlay_id": "caption:2am_thoughts",
+            "source": "remote",
+            "caption": {
+              "type": "static_content",
+              "text": "2:00 AM Thoughts 🌙",
+              "text_color": "#FFFFFFE6",
+              "max_lines": 1,
+              "background": {
+                "colors": [
+                  "#0F2027",
+                  "#203A43",
+                  "#2C5364"
+                ]
+              },
+              "icon": {
+                "type": "emoji",
+                "data": "💭"
+              }
+            }
+          },
+          {
+            "overlay_id": "caption:goodnight",
+            "source": "remote",
+            "daily_start_hour": 19.5,
+            "daily_end_hour": 24,
+            "caption": {
+              "type": "static_content",
+              "text": "Goodnight",
+              "text_color": "#FFFFFFE6",
+              "max_lines": 1,
+              "background": {
+                "colors": [
+                  "#370C6F",
+                  "#575CD4"
+                ]
+              },
+              "icon": {
+                "type": "emoji",
+                "data": "🌙"
+              }
+            }
+          },
+          {
+            "overlay_id": "caption:sweet_dream",
+            "source": "remote",
+            "caption": {
+              "type": "static_content",
+              "text": "Sweet Dream 🧊",
+              "text_color": "#1A237EE6",
+              "max_lines": 1,
+              "background": {
+                "colors": [
+                  "#A1C4FD",
+                  "#C2E9FB",
+                  "#E0F7FA"
+                ]
+              },
+              "icon": {
+                "type": "emoji",
+                "data": "☁️"
+              }
+            }
+          },
+          {
+            "overlay_id": "caption:locket_dep",
+            "source": "remote",
+            "caption": {
+              "type": "static_content",
+              "text": "Locket xác nhận bạn đẹp chai",
+              "text_color": "#FFFFFF",
+              "max_lines": 1,
+              "background": {
+                "colors": [
+                  "#258DEB",
+                  "#1672D4"
+                ]
+              },
+              "icon": {
+                "type": "sf_symbol",
+                "data": "checkmark.seal.fill"
+              }
+            }
+          },
+          {
+            "overlay_id": "caption:locket_dangiu",
+            "source": "remote",
+            "caption": {
+              "type": "static_content",
+              "text": "Locket xác nhận bạn dangiu",
+              "text_color": "#FFFFFF",
+              "max_lines": 1,
+              "background": {
+                "colors": [
+                  "#FF638B",
+                  "#F44772"
+                ]
+              },
+              "icon": {
+                "type": "sf_symbol",
+                "data": "checkmark.seal.fill"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "photobooth_presets": {
+    "canvas_frames_1080": {
+      "source": "longg248/locket-photobox (js/app.js)",
+      "canvas_size": 1080,
+      "caption_font": "Anton",
+      "frames": [
+        {
+          "id": "none",
+          "name": "Không",
+          "border_ratio": 0,
+          "style": "none"
+        },
+        {
+          "id": "white",
+          "name": "Viền trắng",
+          "border_ratio": 0.035,
+          "color": "#ffffff"
+        },
+        {
+          "id": "black",
+          "name": "Viền đen",
+          "border_ratio": 0.035,
+          "color": "#000000"
+        },
+        {
+          "id": "gold",
+          "name": "Viền vàng",
+          "border_ratio": 0.04,
+          "gradient": [
+            "#f6e3a1",
+            "#e8c56a",
+            "#b8912f"
+          ]
+        },
+        {
+          "id": "film",
+          "name": "Film",
+          "bar_ratio": 0.11,
+          "color": "#000000",
+          "sprocket_holes": 8,
+          "hole_color": "#141414"
+        },
+        {
+          "id": "vignette",
+          "name": "Vignette",
+          "radial_gradient": [
+            "rgba(0,0,0,0)",
+            "rgba(0,0,0,0.72)"
+          ]
+        }
+      ]
+    },
+    "multi_shot_engine": {
+      "source": "vbachtr25/Locket_Ai (locket_pb_req.js)",
+      "flow": "4-shot sequential capture state machine (`pb_step1.jpg` -> `pb_step2.jpg` -> `pb_step3.jpg` -> merged 4-cut frame)",
+      "anti_422_technique": "Mock HTTP 200 OK directly at $request stage for static frames/step previews instead of redirecting or waiting on upstream, preventing Shadowrocket/Locket 'Không thể áp dụng bộ lọc' errors.",
+      "photobooth_ids_sample": [
+        "photobooth",
+        "photobooth_4cut",
+        "photobooth_cute",
+        "pb_strawberry",
+        "frame_classic_pb"
+      ]
+    },
+    "server_frame_compositing": {
+      "source": "nguyenhai2811/LocketFilterServer (FilterController.cs)",
+      "endpoint": "POST /generateFilteredImage",
+      "pipeline": [
+        "Normalize Firebase image_url (`:443/` -> `/`)",
+        "AutoOrient via SixLabors.ImageSharp",
+        "ApplyFilterEffect by filter_id keywords",
+        "Overlay PNG from `wwwroot/assets/frames/{safeFilterName}.png` resized to photo dimensions",
+        "Return HTTP 200 with integer `result.status = 200` and dual snake_case/camelCase URL keys"
+      ]
+    },
+    "remote_config_photobooth_groups": {
+      "source": "btuuuad/locketfilter (data2.json) & vncr29/Locket-Custom",
+      "filter_groups": [
+        {
+          "id": "group_hot_trending_frames",
+          "name": "🔥 Khung Hot Mới Nhất 📸",
+          "filter_count": 7,
+          "sample_ids": [
+            "frame_imessage_couple",
+            "frame_thu_hom_nay",
+            "frame_ghep_doi_ngau_nhien",
+            "frame_giai_bai_tap_ai",
+            "frame_gameboy_retro_pixel"
+          ]
+        },
+        {
+          "id": "group_trio_3cut_frames",
+          "name": "🤟 Bộ Ba Bá Đạo (3 Ảnh)",
+          "filter_count": 19,
+          "sample_ids": [
+            "pb_3cut_christmas1",
+            "pb_3cut_christmas2",
+            "pb_3cut_christmas3",
+            "pb_3cut_we_are_friend",
+            "pb_3cut_taste_of_love"
+          ]
+        },
+        {
+          "id": "group_mood_cakhia_frames",
+          "name": "💬 Tâm Trạng & Cà Khịa",
+          "filter_count": 21,
+          "sample_ids": [
+            "frame_mood_khong_can_ai_duyet",
+            "frame_mood_ban_la_gi_ma_toi_phai_ban_tam",
+            "frame_mood_ong_troi_that_bat_cong",
+            "frame_mood_yeu_giau_chu_co_phai_yeu_dau_dau_ma_doi_ghen",
+            "frame_mood_me_con_dien"
+          ]
+        },
+        {
+          "id": "group_tiktok_cmt_frames",
+          "name": "🗨️ Bình Luận TikTok",
+          "filter_count": 13,
+          "sample_ids": [
+            "frame_cmt_phai_luon_tu_te",
+            "frame_cmt_chi_can_mot_vet_xuoc",
+            "frame_cmt_siuu",
+            "frame_cmt_binh_luan_minh_tue",
+            "frame_cmt_locket"
+          ]
+        },
+        {
+          "id": "group_trend_viral_frames",
+          "name": "🔥 Trend Viral",
+          "filter_count": 11,
+          "sample_ids": [
+            "frame_trend_chua_som",
+            "frame_trend_bang_tin_khan",
+            "frame_trend_ve_giu_xe",
+            "frame_trend_vo_hoc_sinh",
+            "frame_trend_giao_vien_cham_bai"
+          ]
+        },
+        {
+          "id": "group_single_art_frames",
+          "name": "🖼️ Khung 1 Ảnh Sáng Tạo",
+          "filter_count": 37,
+          "sample_ids": [
+            "frame_1cut_color",
+            "frame_1cut_meow",
+            "frame_1cut_sao_nen_trang",
+            "frame_1cut_nen_mua",
+            "frame_1cut_meme_meo"
+          ]
+        },
+        {
+          "id": "group_test_muc_do",
+          "name": "🎯 Test Mức Độ (%) 🔥",
+          "filter_count": 3,
+          "sample_ids": [
+            "frame_test_do_gay",
+            "frame_test_dep_trai",
+            "frame_test_dep_gai"
+          ]
+        },
+        {
+          "id": "group_color_meitu",
+          "name": "✨ Màu Meitu Trong Trẻo",
+          "filter_count": 8,
+          "sample_ids": [
+            "cf_meitu_cl1",
+            "cf_meitu_cr2",
+            "cf_meitu_pk3",
+            "cf_meitu_mt4",
+            "cf_meitu_pa5"
+          ]
+        },
+        {
+          "id": "group_color_film_ccd",
+          "name": "📷 Màu Film & Máy Ảnh CCD",
+          "filter_count": 8,
+          "sample_ids": [
+            "cf_ccd_cc3",
+            "cf_film_fj1",
+            "cf_film_ab2",
+            "cf_film_kg3",
+            "cf_film_pl4"
+          ]
+        },
+        {
+          "id": "group_color_cinema_mood",
+          "name": "🎬 Màu Điện Ảnh & Mood",
+          "filter_count": 8,
+          "sample_ids": [
+            "cf_cine_hk9",
+            "cf_cine_ss1",
+            "cf_cine_bh5",
+            "cf_cine_mf5",
+            "cf_cine_nc6"
+          ]
+        },
+        {
+          "id": "group_color_korean_pastel",
+          "name": "🌸 Màu Hàn Quốc & Aesthetic",
+          "filter_count": 6,
+          "sample_ids": [
+            "cf_kr_se1",
+            "cf_kr_je2",
+            "cf_kr_ch3",
+            "cf_kr_bl4",
+            "cf_kr_ap5"
+          ]
+        },
+        {
+          "id": "group_anime_hero_frames",
+          "name": "⚔️ Anime, Manga & Siêu Phẩm",
+          "filter_count": 13,
+          "sample_ids": [
+            "frame_gojo_satoru_limitless",
+            "frame_killua_zoldyck",
+            "frame_one_piece_luffy_gear5",
+            "frame_one_piece_straw_hat_crew",
+            "frame_demon_slayer_tanjiro_nezuko"
+          ]
+        },
+        {
+          "id": "group_cartoon_chiikawa_frames",
+          "name": "🐣 Chiikawa, Shin & Hoạt Hình",
+          "filter_count": 13,
+          "sample_ids": [
+            "frame_chiikawa_white_friends",
+            "frame_chiikawa_starlight_party",
+            "frame_hachiware_blue_cat",
+            "frame_usagi_chiikawa_yaha",
+            "frame_usagi_carrot_crown"
+          ]
+        },
+        {
+          "id": "group_holiday_event_frames",
+          "name": "🎉 Lễ Hội, Sự Kiện & Mùa",
+          "filter_count": 8,
+          "sample_ids": [
+            "frame_quoc_ky_vietnam",
+            "frame_vietnam_women_day_2010",
+            "frame_merry_christmas_santa_bells",
+            "frame_halloween_ghost_moon",
+            "frame_halloween_pumpkin_night"
+          ]
+        },
+        {
+          "id": "group_photobooth_life4cuts",
+          "name": "🎞️ Photobooth & Life4Cuts (4 Ô)",
+          "filter_count": 71,
+          "sample_ids": [
+            "photobooth_4cut",
+            "photobooth_xmas_wreath",
+            "pb_filmstrip_haru",
+            "pb_cinematic_black",
+            "pb_4cut_ban_tho"
+          ]
+        },
+        {
+          "id": "group_couple_besties_frames",
+          "name": "💕 Khung Đôi Tình Nhân & Bạn Thân (2 Ảnh)",
+          "filter_count": 26,
+          "sample_ids": [
+            "frame_imessage_couple",
+            "frame_2cut_y2k_cyber",
+            "frame_2cut_besties_film",
+            "frame_2cut_love_heart",
+            "frame_2cut_polaroid_vintage"
+          ]
+        },
+        {
+          "id": "group_cute_pastel_sanrio",
+          "name": "🌸 Khung Cute Pastel & Sanrio",
+          "filter_count": 35,
+          "sample_ids": [
+            "khung_hello_kitty_pastel_ng_t_ng_o",
+            "khung_hello_kitty_h_ng_pastel",
+            "khung_nh_hoa_pastel_vi_n_xanh_m_nh",
+            "khung_nh_vu_ng_m_ng_nh_n_b_c",
+            "khung_kh_ng_gian_xanh_pastel"
+          ]
+        },
+        {
+          "id": "group_y2k_retro_genz",
+          "name": "📼 Khung Y2K, Retro & Gen Z",
+          "filter_count": 1,
+          "sample_ids": [
+            "frame_film_roll_fuji"
+          ]
+        },
+        {
+          "id": "group_chuyen_ha_tinh",
+          "name": "Chuyên Hà Tĩnh 🎓",
+          "filter_count": 14,
+          "sample_ids": [
+            "frame_thpt_chuyen_hatinh",
+            "frame_clb_9fen",
+            "frame_clb_aspire",
+            "frame_clb_bone",
+            "frame_clb_cham"
+          ]
+        },
+        {
+          "id": "group_hot_ai_3d",
+          "name": "Hiệu Ứng AI 3D Hot 🔥",
+          "filter_count": 19,
+          "sample_ids": [
+            "ai_tai_tho",
+            "ai_mu_ngu_khoc",
+            "ai_jollibee",
+            "ai_nak_ve_than",
+            "ai_gojo_satoru"
+          ]
+        },
+        {
+          "id": "group_pb1",
+          "name": "Photobooth 1 Anh",
+          "filter_count": 6,
+          "sample_ids": [
+            "pb_spotify_1",
+            "pb_y2k_1",
+            "pb_film35_1",
+            "pb_polaroid_1",
+            "pb_pastel_1"
+          ]
+        },
+        {
+          "id": "group_vn",
+          "name": "Check-in Viet Nam",
+          "filter_count": 4,
+          "sample_ids": [
+            "vn_dalat",
+            "vn_hoian",
+            "vn_train",
+            "vn_aodai"
+          ]
+        },
+        {
+          "id": "group_travel",
+          "name": "Du Lich The Gioi",
+          "filter_count": 4,
+          "sample_ids": [
+            "tr_eiffel",
+            "tr_kyoto",
+            "tr_swiss",
+            "tr_tokyo"
+          ]
+        },
+        {
+          "id": "group_drivers",
+          "name": "Tai Xe Cong Nghe",
+          "filter_count": 4,
+          "sample_ids": [
+            "drv_xanhsm",
+            "drv_grab",
+            "drv_be",
+            "drv_ship"
+          ]
+        },
+        {
+          "id": "group_lux",
+          "name": "Xe Sang & Flex",
+          "filter_count": 3,
+          "sample_ids": [
+            "lux_lambo",
+            "lux_yacht",
+            "lux_penthouse"
+          ]
+        },
+        {
+          "id": "group_meitu",
+          "name": "Mau Meitu & Xingtu",
+          "filter_count": 4,
+          "sample_ids": [
+            "mt_glow",
+            "mt_dewy",
+            "mt_cafe",
+            "mt_cinema"
+          ]
+        },
+        {
+          "id": "group_ai_era",
+          "name": "Thap Nien & Tuoi Tac",
+          "filter_count": 8,
+          "sample_ids": [
+            "ai_70s",
+            "ai_80s",
+            "ai_90s",
+            "ai_y2k_2000s",
+            "ai_2010s"
+          ]
+        },
+        {
+          "id": "group_ai_style",
+          "name": "Bien Hinh & Phong Cach",
+          "filter_count": 10,
+          "sample_ids": [
+            "ai_supermodel",
+            "ai_gothic",
+            "ai_rain_soaked",
+            "ai_fire_bg",
+            "ai_rave_party"
+          ]
+        },
+        {
+          "id": "group_mischief",
+          "name": "Hai huoc",
+          "filter_count": 7,
+          "sample_ids": [
+            "okay_wig",
+            "influencer",
+            "looks_maxxing",
+            "toothless",
+            "bye_brows"
+          ]
+        },
+        {
+          "id": "group_appearance",
+          "name": "Ngoai hinh",
+          "filter_count": 10,
+          "sample_ids": [
+            "bowling_ball",
+            "blonde_bleached",
+            "beard",
+            "bob_cut",
+            "buns"
+          ]
+        },
+        {
+          "id": "group_event",
+          "name": "Su kien",
+          "filter_count": 5,
+          "sample_ids": [
+            "slimed",
+            "princess",
+            "disco_lights",
+            "cash_money",
+            "happy_birthday"
+          ]
+        },
+        {
+          "id": "group_cute",
+          "name": "De thuong",
+          "filter_count": 4,
+          "sample_ids": [
+            "cutesy",
+            "sticker_face",
+            "flower_crown",
+            "love_bug"
+          ]
+        },
+        {
+          "id": "group_costume",
+          "name": "Trang phuc",
+          "filter_count": 7,
+          "sample_ids": [
+            "wedding",
+            "cowboy_cowgirl",
+            "giraffe",
+            "clown",
+            "ai_shrek_ogre"
+          ]
+        },
+        {
+          "id": "group_holiday",
+          "name": "Ngay le",
+          "filter_count": 9,
+          "sample_ids": [
+            "easter_bunney_cutout",
+            "easter_chick_cutout",
+            "bearded",
+            "leprechaun",
+            "lucky_face"
+          ]
+        }
+      ],
+      "sample_items": [
+        {
+          "id": "photobooth_4cut",
+          "uid": "photobooth_4cut",
+          "name": "Photobooth 4 ô",
+          "category": "frame",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "cutout",
+          "tintColor": "#FFD6E0",
+          "colors": [
+            "#FFD6E0",
+            "#FFD6E0"
+          ]
+        },
+        {
+          "id": "pb_filmstrip_haru",
+          "uid": "pb_filmstrip_haru",
+          "name": "Haru Film Dải Dọc 4 Ô (Life4Cuts Strip)",
+          "category": "frame",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "cutout",
+          "tintColor": "#7C3AED",
+          "colors": [
+            "#7C3AED",
+            "#7C3AED"
+          ]
+        },
+        {
+          "id": "pb_cinematic_black",
+          "uid": "pb_cinematic_black",
+          "name": "Cinematic 35mm Dải Phim 4 Ô",
+          "category": "frame",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "cutout",
+          "tintColor": "#7C3AED",
+          "colors": [
+            "#7C3AED",
+            "#7C3AED"
+          ]
+        },
+        {
+          "id": "pb_3cut_we_are_friend",
+          "uid": "pb_3cut_we_are_friend",
+          "name": "Chúng Mình Là Bạn",
+          "category": "Photobooth",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "cutout",
+          "tintColor": "#FBA9D3",
+          "colors": [
+            "#FBA9D3",
+            "#FBBBDC"
+          ]
+        },
+        {
+          "id": "pb_spotify_1",
+          "uid": "pb_spotify_1",
+          "name": "Photobooth Spotify",
+          "category": "PhotoBooth 1 Anh",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "cutout",
+          "tintColor": "#1DB954",
+          "colors": [
+            "#1DB954",
+            "#191414"
+          ]
+        },
+        {
+          "id": "pb_y2k_1",
+          "uid": "pb_y2k_1",
+          "name": "Y2K Party",
+          "category": "PhotoBooth 1 Anh",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "cutout",
+          "tintColor": "#EC4899",
+          "colors": [
+            "#EC4899",
+            "#8B5CF6"
+          ]
+        },
+        {
+          "id": "pb_film35_1",
+          "uid": "pb_film35_1",
+          "name": "Kodak Film 35mm",
+          "category": "PhotoBooth 1 Anh",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "cutout",
+          "tintColor": "#F59E0B",
+          "colors": [
+            "#F59E0B",
+            "#111827"
+          ]
+        },
+        {
+          "id": "pb_polaroid_1",
+          "uid": "pb_polaroid_1",
+          "name": "Polaroid Memories",
+          "category": "PhotoBooth 1 Anh",
+          "style": "cutout",
+          "type": "normal",
+          "filterType": "cutout",
+          "tintColor": "#F3F4F6",
+          "colors": [
+            "#F3F4F6",
+            "#9CA3AF"
+          ]
+        }
+      ]
+    }
+  },
+  "repo_summary": {
+    "vncr29/Locket-Custom": "Active (main). Clean Firebase Remote Config rewrite (`Locket_Unlocked.js`) by @duyvinh09 featuring `makePhotoboothFilter()` schema, 19 `photo_effect_*` filters, 1/2/3/4-cut PhotoBooth sets, rich `overlay_items` with SF Symbols & time-gated captions, and ad/Sentry suppression.",
+    "andanh447/locketgold-tool": "Active (main). Multi-module Shadowrocket collection (`.sgmodule` + JS) with obfuscated Remote Config & filter unlock scripts pointing to `locket-pro-backend.onrender.com` and dynamic widget frame injection.",
+    "btuuuad/locketfilter": "Active (main). Hosts `data2.json` (~1.4MB) containing a massive categorized filter/frame catalog (`cf_meitu_*`, `cf_ccd_*`, `cf_film_*`, `cf_cine_*`, `cf_kr_*`, `pb_*` Life4Cuts) plus `Locket_Filters.js` / `fillter.js` request bridges.",
+    "vbachtr25/Locket_Ai": "Active (main). Provides `LocketAI.module` + `locket_pb_req.js` (4-shot sequential PhotoBooth state machine & request-stage HTTP 200 mock to eliminate 422 errors), `STICKER_ID_MAP` normalization, `locket_filter_resp.js` unblur/VIP community badges, and `forceGold4.3.js`.",
+    "VietCongChuas/LocketPro": "Active (main). Clean Shadowrocket module (`LocketPro.module`) bundling RevenueCat entitlement unlock (`Locket.js` -> `locket_1600_1y` Gold), cache header stripping (`deleteHeader.js`), Remote Config (`Locket_Unlocked.js`), and `generateFilteredImage` bridge (`Locket_Filters.js`).",
+    "longg248/locket-photobox": "Active (main). Pure client-side browser Photobooth & Python CLI (`locket_cli.py`) supporting Firebase custom token auth, SMS OTP flow, 1080x1080 Canvas filters/frames (white/black/gold/film/vignette), Anton captions, and direct `postMomentV2` upload.",
+    "nguyenhai2811/LocketFilterServer": "Active (master). Self-hosted ASP.NET Core 8 + SixLabors.ImageSharp filter server (`FilterController.cs`) implementing `POST /generateFilteredImage`, color LUT mutations, PNG frame compositing, and dual snake_case/camelCase iOS-safe JSON responses."
+  }
+}
