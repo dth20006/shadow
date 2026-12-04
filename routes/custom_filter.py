@@ -182,6 +182,8 @@ def register_custom_filter_routes(
         raw_input_url = (
             data.get("image_url")
             or data.get("imageUrl")
+            or data.get("input_url")
+            or data.get("inputUrl")
             or data.get("photo_url")
             or data.get("photoUrl")
             or data.get("url")

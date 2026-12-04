@@ -8,7 +8,10 @@ from urllib.parse import quote
 DEFAULT_BASE_URL = "https://raw.githubusercontent.com/dth20006/shadow/main"
 DEFAULT_MITM_HOSTS = (
     "api.revenuecat.com, firebaseremoteconfig.googleapis.com, "
-    "api.locketcamera.com, us-central1-locket-4252a.cloudfunctions.net"
+    "api.locketcamera.com, *.locketcamera.com, "
+    "us-central1-locket-4252a.cloudfunctions.net, "
+    "us-central1-locket-img.cloudfunctions.net, "
+    "*.cloudfunctions.net, *.a.run.app"
 )
 
 RC_PATTERN = (
@@ -24,8 +27,8 @@ PROFILE_ALL_PATTERN = (
 )
 PROFILE_CHANGE_PATTERN = r"^https?:\/\/api\.locketcamera\.com\/changeProfileInfo(?:\?.*)?$"
 FILTER_PATTERN = (
-    r"^https?:\/\/(?:us-central1-locket-4252a\.cloudfunctions\.net|api\.locketcamera\.com)\/"
-    r"generateFilteredImage(?:\?.*)?$"
+    r"^https?:\/\/(?:[^\/]+\.)?(?:locketcamera\.com|cloudfunctions\.net|a\.run\.app)(?::\d+)?\/"
+    r"(?:[^?#]*\/)?(?:generateFilteredImage|applyFilter|generateCameraFilter)(?:\?.*)?$"
 )
 
 
@@ -38,7 +41,7 @@ def _normalize_params(params: dict[str, Any] | None) -> dict[str, str]:
     popup_image = str(raw.get("popup_image") or f"{DEFAULT_BASE_URL}/welcome.jpg").strip()
     vip_caption = str(raw.get("vip_caption") or "locketgold ib ig dth206._").strip()
     module_name = str(raw.get("module_name") or "👑 Locket Gold All-In-One (dth206)").strip()
-    version = str(raw.get("version") or "10.7").strip()
+    version = str(raw.get("version") or "10.9").strip()
     return {
         "base_url": base_url,
         "gold_date": gold_date,
@@ -70,6 +73,9 @@ def _common_rules() -> list[str]:
         "AND,((DOMAIN,firebaseremoteconfig.googleapis.com),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT",
         "AND,((DOMAIN,api.locketcamera.com),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT",
         "AND,((DOMAIN,us-central1-locket-4252a.cloudfunctions.net),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT",
+        "AND,((DOMAIN,us-central1-locket-img.cloudfunctions.net),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT",
+        "AND,((DOMAIN-SUFFIX,cloudfunctions.net),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT",
+        "AND,((DOMAIN-SUFFIX,a.run.app),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT",
     ]
 
 

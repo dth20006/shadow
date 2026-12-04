@@ -1,11 +1,14 @@
-// dth206 - Locket AI Filter, PhotoBooth & Unblur Engine (v10.6)
-// Xu ly /generateFilteredImage (http-request & http-response), chong 422/402/403 & unblur feed
+// dth206 - Locket AI Filter, PhotoBooth & Unblur Engine (v10.9)
+// Xu ly /generateFilteredImage, /applyFilter, /generateCameraFilter (http-request & http-response)
+// Bao ve 2 tang Shadowrocket ($persistentStore fallback), xu ly mau thuc qua wsrv.nl, chong 400/402/403/404/422/429/500 & unblur feed
 // Ban quyen thuoc ve dth206 | https://github.com/dth20006/shadow
 
 (function () {
   "use strict";
 
   var DTH_AI_CREDITS = 999999;
+  var CONTEXT_KEY = "dth_last_filter_ctx";
+  var CONTEXT_TTL_MS = 600000;
 
   var STICKER_ID_MAP = {
     "stk_dio_disco": "disco_lights",
@@ -66,17 +69,39 @@
 
   var URL_KEYS = [
     "unblurred_url", "unlocked_url", "result_url", "transformed_image_url",
-    "output_url", "outputUrl", "filtered_image_url", "filteredImageUrl",
-    "image_url", "imageUrl", "url"
+    "output_image_url", "outputImageUrl", "output_url", "outputUrl",
+    "filtered_image_url", "filteredImageUrl", "image_url", "imageUrl",
+    "input_url", "inputUrl", "photo_url", "photoUrl",
+    "source_url", "sourceUrl", "original_url", "originalUrl",
+    "media_url", "mediaUrl", "image", "url"
   ];
 
+  var FILTER_ID_KEYS = [
+    "filter_id", "filterId", "filter_uid", "filterUid",
+    "uid", "id", "prompt", "filter", "name", "effect_id", "effectId"
+  ];
+
+  var FILTER_ENDPOINT_RE = /(?:generateFilteredImage|applyFilter|generateCameraFilter)/i;
+
+  var doneSent = false;
+
   function finish(obj) {
+    if (doneSent) return obj || {};
+    doneSent = true;
     if (typeof $done === "function") return $done(obj || {});
     return obj || {};
   }
 
+  function hasOwn(obj, key) {
+    return Object.prototype.hasOwnProperty.call(obj, key);
+  }
+
   function isPlainObject(val) {
     return val !== null && typeof val === "object" && Object.prototype.toString.call(val) === "[object Object]";
+  }
+
+  function trimStr(val) {
+    return (typeof val === "string") ? val.replace(/^\s+|\s+$/g, "") : "";
   }
 
   function cloneHeaders(headers) {
@@ -104,30 +129,56 @@
     return headers;
   }
 
+  function getHeaderCI(headers, target) {
+    if (!headers || typeof headers !== "object") return "";
+    var lowTarget = String(target || "").toLowerCase();
+    var keys = Object.keys(headers);
+    for (var i = 0; i < keys.length; i++) {
+      if (keys[i].toLowerCase() === lowTarget) {
+        return String(headers[keys[i]] || "");
+      }
+    }
+    return "";
+  }
+
+  function storeRead(key) {
+    try {
+      if (typeof $persistentStore !== "undefined" && $persistentStore && typeof $persistentStore.read === "function") {
+        return $persistentStore.read(key) || "";
+      }
+      if (typeof $prefs !== "undefined" && $prefs && typeof $prefs.valueForKey === "function") {
+        return $prefs.valueForKey(key) || "";
+      }
+    } catch (e) {}
+    return "";
+  }
+
+  function storeWrite(key, val) {
+    try {
+      if (typeof $persistentStore !== "undefined" && $persistentStore && typeof $persistentStore.write === "function") {
+        $persistentStore.write(String(val), key);
+        return true;
+      }
+      if (typeof $prefs !== "undefined" && $prefs && typeof $prefs.setValueForKey === "function") {
+        $prefs.setValueForKey(String(val), key);
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
   function normalizeImageUrl(raw) {
-    if (typeof raw !== "string") return "";
-    var trimmed = raw.replace(/^\s+|\s+$/g, "");
+    var trimmed = trimStr(raw);
     if (!trimmed) return "";
     return trimmed.replace(/:443\//g, "/");
   }
 
-  function isLocalFrameOrLut(filterId) {
-    if (!filterId || typeof filterId !== "string") return false;
-    var id = filterId.replace(/^\s+|\s+$/g, "");
-    if (!id) return false;
-    if (id === "frame_gold_vip") {
-      return true;
-    }
-    var prefixes = ["cf_", "mt_", "photo_effect_", "khung_", "pb_"];
-    for (var i = 0; i < prefixes.length; i++) {
-      if (id.indexOf(prefixes[i]) === 0) return true;
-    }
-    return false;
+  function isHttpUrl(val) {
+    return typeof val === "string" && /^https?:\/\//i.test(val);
   }
 
   function parseJsonSafe(raw) {
-    if (typeof raw !== "string") return null;
-    var trimmed = raw.replace(/^\s+|\s+$/g, "");
+    var trimmed = trimStr(raw);
     if (!trimmed) return null;
     var first = trimmed.charAt(0);
     if (first !== "{" && first !== "[") return null;
@@ -140,36 +191,156 @@
 
   function extractUrlFromPayload(obj) {
     if (!obj || typeof obj !== "object") return "";
-    var inner = isPlainObject(obj.data) ? obj.data : (isPlainObject(obj.result) ? obj.result : null);
-    var candidates = [
-      obj.output_url, obj.outputUrl, obj.filtered_image_url, obj.filteredImageUrl,
-      obj.unblurred_url, obj.unlocked_url, obj.image_url, obj.imageUrl, obj.url
-    ];
-    if (inner) {
-      candidates.push(
-        inner.output_url, inner.outputUrl, inner.filtered_image_url, inner.filteredImageUrl,
-        inner.unblurred_url, inner.unlocked_url, inner.image_url, inner.imageUrl, inner.url
-      );
-      if (isPlainObject(inner.data)) {
-        candidates.push(
-          inner.data.output_url, inner.data.outputUrl,
-          inner.data.image_url, inner.data.imageUrl, inner.data.url
-        );
-      }
+    var buckets = [obj];
+    if (isPlainObject(obj.data)) buckets.push(obj.data);
+    if (isPlainObject(obj.result)) {
+      buckets.push(obj.result);
+      if (isPlainObject(obj.result.data)) buckets.push(obj.result.data);
     }
-    for (var i = 0; i < candidates.length; i++) {
-      var u = normalizeImageUrl(candidates[i]);
-      if (u && /^https?:\/\//i.test(u)) return u;
+    if (isPlainObject(obj.input)) buckets.push(obj.input);
+    if (isPlainObject(obj.payload)) buckets.push(obj.payload);
+    if (isPlainObject(obj.data) && isPlainObject(obj.data.data)) buckets.push(obj.data.data);
+
+    for (var b = 0; b < buckets.length; b++) {
+      var node = buckets[b];
+      for (var k = 0; k < URL_KEYS.length; k++) {
+        var candidate = normalizeImageUrl(node[URL_KEYS[k]]);
+        if (candidate && isHttpUrl(candidate)) {
+          return candidate;
+        }
+      }
     }
     return "";
   }
 
-  function buildSuccessPayload(url) {
-    var cleanUrl = normalizeImageUrl(url);
+  function extractFilterId(obj) {
+    if (!obj || typeof obj !== "object") return "";
+    var buckets = [];
+    if (isPlainObject(obj.data)) buckets.push(obj.data);
+    if (isPlainObject(obj.input)) buckets.push(obj.input);
+    if (isPlainObject(obj.payload)) buckets.push(obj.payload);
+    if (isPlainObject(obj.result)) {
+      buckets.push(obj.result);
+      if (isPlainObject(obj.result.data)) buckets.push(obj.result.data);
+    }
+    buckets.push(obj);
+
+    for (var b = 0; b < buckets.length; b++) {
+      var node = buckets[b];
+      for (var k = 0; k < FILTER_ID_KEYS.length; k++) {
+        var val = trimStr(node[FILTER_ID_KEYS[k]]);
+        if (val) return val;
+      }
+    }
+    return "";
+  }
+
+  function isFrameOverlayFilter(filterId) {
+    var id = trimStr(filterId).toLowerCase();
+    if (!id) return false;
+    if (id === "frame_gold_vip") return true;
+    var prefixes = ["frame_", "khung_", "pb_", "trend_", "cmt_"];
+    for (var i = 0; i < prefixes.length; i++) {
+      if (id.indexOf(prefixes[i]) === 0) return true;
+    }
+    return false;
+  }
+
+  function isColorLutFilter(filterId) {
+    var id = trimStr(filterId).toLowerCase();
+    if (!id) return false;
+    var prefixes = ["cf_", "mt_", "photo_effect_", "lut_"];
+    for (var i = 0; i < prefixes.length; i++) {
+      if (id.indexOf(prefixes[i]) === 0) return true;
+    }
+    return false;
+  }
+
+  function isLocalFrameOrLut(filterId) {
+    return isFrameOverlayFilter(filterId) || isColorLutFilter(filterId);
+  }
+
+  function getWsrvLutQuery(filterId) {
+    var id = trimStr(filterId).toLowerCase();
+    if (!id) return "";
+    if (id.indexOf("bw") >= 0 || id.indexOf("trang_den") >= 0 || id.indexOf("mono") >= 0) {
+      return "filt=greyscale&con=12";
+    }
+    if (
+      id.indexOf("film") >= 0 || id.indexOf("retro") >= 0 || id.indexOf("vintage") >= 0 ||
+      id.indexOf("fj1") >= 0 || id.indexOf("kg3") >= 0 || id.indexOf("pl4") >= 0 ||
+      id.indexOf("p40") >= 0 || id.indexOf("co_dien") >= 0 || id.indexOf("nau") >= 0 ||
+      id.indexOf("ch3") >= 0 || id.indexOf("cafe") >= 0 || id.indexOf("nc6") >= 0
+    ) {
+      return "filt=sepia&con=5";
+    }
+    if (
+      id.indexOf("pastel") >= 0 || id.indexOf("cr2") >= 0 || id.indexOf("pk3") >= 0 ||
+      id.indexOf("pa5") >= 0 || id.indexOf("lv7") >= 0 || id.indexOf("hong_milk") >= 0 ||
+      id.indexOf("glow") >= 0 || id.indexOf("dewy") >= 0 || id.indexOf("nd6") >= 0 ||
+      id.indexOf("nhat") >= 0
+    ) {
+      return "mod=1.05,0.88";
+    }
+    if (
+      id.indexOf("ms6") >= 0 || id.indexOf("mt4") >= 0 || id.indexOf("hk9") >= 0 ||
+      id.indexOf("ss1") >= 0 || id.indexOf("se1") >= 0 || id.indexOf("ap5") >= 0 ||
+      id.indexOf("am_ap") >= 0 || id.indexOf("am_mat_ong") >= 0 || id.indexOf("lo_sang") >= 0
+    ) {
+      return "mod=1.04,1.12,15";
+    }
+    if (
+      id.indexOf("sn8") >= 0 || id.indexOf("cc3") >= 0 || id.indexOf("ab2") >= 0 ||
+      id.indexOf("y2k") >= 0 || id.indexOf("bh5") >= 0 || id.indexOf("tl2") >= 0 ||
+      id.indexOf("dk7") >= 0 || id.indexOf("vt8") >= 0 || id.indexOf("je2") >= 0 ||
+      id.indexOf("bl4") >= 0 || id.indexOf("dem_xanh") >= 0 || id.indexOf("mat_lanh") >= 0 ||
+      id.indexOf("blue_hour") >= 0 || id.indexOf("tim_y2k") >= 0 || id.indexOf("cinema") >= 0
+    ) {
+      return "mod=0.98,0.92,195";
+    }
+    return "mod=1.03,1.18";
+  }
+
+  function buildWsrvLutUrl(cleanUrl, filterId) {
+    if (!cleanUrl || !isHttpUrl(cleanUrl) || cleanUrl.indexOf("https://wsrv.nl/") === 0) return "";
+    var lutQuery = getWsrvLutQuery(filterId);
+    if (!lutQuery) return "";
+    return "https://wsrv.nl/?url=" + encodeURIComponent(cleanUrl) + "&w=1080&h=1080&fit=cover&" + lutQuery + "&output=jpg&q=90";
+  }
+
+  function saveFilterContext(imageUrl, filterId) {
+    var clean = normalizeImageUrl(imageUrl);
+    if (!clean || !isHttpUrl(clean)) return;
+    storeWrite(CONTEXT_KEY, JSON.stringify({
+      imageUrl: clean,
+      filterId: trimStr(filterId),
+      ts: Date.now()
+    }));
+  }
+
+  function readFilterContext() {
+    var raw = storeRead(CONTEXT_KEY);
+    var obj = parseJsonSafe(raw);
+    if (!isPlainObject(obj)) return null;
+    var img = normalizeImageUrl(obj.imageUrl);
+    if (!img || !isHttpUrl(img)) return null;
     return {
+      imageUrl: img,
+      filterId: trimStr(obj.filterId),
+      ts: Number(obj.ts || 0)
+    };
+  }
+
+  function buildSuccessPayload(url, filterId) {
+    var cleanUrl = normalizeImageUrl(url);
+    var fid = trimStr(filterId) || "custom_filter";
+    return {
+      ok: true,
       result: {
         status: 200,
         success: true,
+        filter_id: fid,
+        filterId: fid,
         is_blurred: false,
         isBlurred: false,
         requires_gold: false,
@@ -178,6 +349,8 @@
         ai_credits: DTH_AI_CREDITS,
         outputUrl: cleanUrl,
         output_url: cleanUrl,
+        output_image_url: cleanUrl,
+        outputImageUrl: cleanUrl,
         url: cleanUrl,
         imageUrl: cleanUrl,
         image_url: cleanUrl,
@@ -185,8 +358,13 @@
         filteredImageUrl: cleanUrl,
         data: {
           status: 200,
+          success: true,
+          filter_id: fid,
+          filterId: fid,
           outputUrl: cleanUrl,
           output_url: cleanUrl,
+          output_image_url: cleanUrl,
+          outputImageUrl: cleanUrl,
           url: cleanUrl,
           imageUrl: cleanUrl,
           image_url: cleanUrl,
@@ -197,44 +375,74 @@
     };
   }
 
+  function buildMock200Response(url, filterId) {
+    return {
+      status: 200,
+      headers: {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "no-cache, no-store"
+      },
+      body: JSON.stringify(buildSuccessPayload(url, filterId))
+    };
+  }
+
+  function responseStatus200() {
+    return (typeof $task !== "undefined") ? "HTTP/1.1 200 OK" : 200;
+  }
+
   function handleRequest(req) {
     var rawBody = (req && typeof req.body === "string") ? req.body : "";
     var bodyObj = parseJsonSafe(rawBody);
     if (!isPlainObject(bodyObj)) return finish({});
 
     var dataNode = isPlainObject(bodyObj.data) ? bodyObj.data : bodyObj;
-    var rawUrl = dataNode.image_url || dataNode.imageUrl || dataNode.url || bodyObj.image_url || bodyObj.imageUrl || "";
+    var rawUrl = extractUrlFromPayload(bodyObj);
     var cleanUrl = normalizeImageUrl(rawUrl);
-    var filterId = String(
-      dataNode.filter_id || dataNode.filterId || dataNode.prompt ||
-      dataNode.filter || bodyObj.filter_id || bodyObj.filterId || ""
-    );
+    var filterId = extractFilterId(bodyObj);
 
-    // 1. Static PhotoBooth / Color LUT frames -> Instant HTTP 200 mock (anti-422)
-    if (isLocalFrameOrLut(filterId) && cleanUrl && /^https?:\/\//i.test(cleanUrl)) {
-      var mockBody = JSON.stringify(buildSuccessPayload(cleanUrl));
-      return finish({
-        response: {
-          status: 200,
-          headers: {
-            "Content-Type": "application/json; charset=utf-8",
-            "Cache-Control": "no-cache, no-store"
-          },
-          body: mockBody
-        }
-      });
+    if (cleanUrl) {
+      saveFilterContext(cleanUrl, filterId);
     }
 
-    // 2. Normalize stk_dio_* / :443/ before forwarding native AI filter request
+    // 1A. Khung PhotoBooth / Overlay don (vd: frame_gold_vip) -> tra HTTP 200 tuc thi <10ms
+    if (isFrameOverlayFilter(filterId) && cleanUrl && isHttpUrl(cleanUrl)) {
+      return finish({ response: buildMock200Response(cleanUrl, filterId) });
+    }
+
+    // 1B. Bo loc mau (cf_*, mt_*, photo_effect_*) -> thu wsrv.nl + fallback an toan ve cleanUrl
+    if (isColorLutFilter(filterId) && cleanUrl && isHttpUrl(cleanUrl)) {
+      var wsrvUrl = buildWsrvLutUrl(cleanUrl, filterId);
+      if (wsrvUrl && typeof $httpClient !== "undefined" && $httpClient && typeof $httpClient.get === "function") {
+        $httpClient.get({ url: wsrvUrl, timeout: 4 }, function (err, resp) {
+          var code = resp ? Number(resp.status || resp.statusCode || 0) : 0;
+          var ctype = resp ? getHeaderCI(resp.headers, "content-type").toLowerCase() : "";
+          var chosenUrl = (!err && code === 200 && (!ctype || ctype.indexOf("image/") === 0)) ? wsrvUrl : cleanUrl;
+          saveFilterContext(chosenUrl, filterId);
+          finish({ response: buildMock200Response(chosenUrl, filterId) });
+        });
+        return;
+      }
+      return finish({ response: buildMock200Response(cleanUrl, filterId) });
+    }
+
+    // 2. Chuan hoa :443/ va map stk_dio_* truoc khi forward AI filter len server Locket
     var modified = false;
-    if (cleanUrl && rawUrl !== cleanUrl) {
-      if (typeof dataNode.image_url === "string") { dataNode.image_url = cleanUrl; modified = true; }
-      if (typeof dataNode.imageUrl === "string") { dataNode.imageUrl = cleanUrl; modified = true; }
-      if (typeof bodyObj.image_url === "string") { bodyObj.image_url = cleanUrl; modified = true; }
-      if (typeof bodyObj.imageUrl === "string") { bodyObj.imageUrl = cleanUrl; modified = true; }
+    if (cleanUrl) {
+      var urlFields = ["image_url", "imageUrl", "input_url", "inputUrl", "photo_url", "photoUrl", "url"];
+      for (var uf = 0; uf < urlFields.length; uf++) {
+        var fn = urlFields[uf];
+        if (typeof dataNode[fn] === "string" && dataNode[fn].indexOf(":443/") >= 0) {
+          dataNode[fn] = normalizeImageUrl(dataNode[fn]);
+          modified = true;
+        }
+        if (typeof bodyObj[fn] === "string" && bodyObj[fn].indexOf(":443/") >= 0) {
+          bodyObj[fn] = normalizeImageUrl(bodyObj[fn]);
+          modified = true;
+        }
+      }
     }
 
-    if (filterId && STICKER_ID_MAP.hasOwnProperty(filterId)) {
+    if (filterId && hasOwn(STICKER_ID_MAP, filterId)) {
       var mappedId = STICKER_ID_MAP[filterId];
       if (typeof dataNode.filter_id === "string") dataNode.filter_id = mappedId;
       if (typeof dataNode.filterId === "string") dataNode.filterId = mappedId;
@@ -269,7 +477,7 @@
 
     for (var lf = 0; lf < LOCK_FALSE_KEYS.length; lf++) {
       var lk = LOCK_FALSE_KEYS[lf];
-      if (node.hasOwnProperty(lk) && node[lk] !== false) {
+      if (hasOwn(node, lk) && node[lk] !== false) {
         node[lk] = false;
         changed = true;
       }
@@ -277,7 +485,7 @@
 
     for (var ut = 0; ut < UNLOCK_TRUE_KEYS.length; ut++) {
       var uk = UNLOCK_TRUE_KEYS[ut];
-      if (node.hasOwnProperty(uk) && node[uk] !== true) {
+      if (hasOwn(node, uk) && node[uk] !== true) {
         node[uk] = true;
         changed = true;
       }
@@ -285,7 +493,7 @@
 
     for (var ck = 0; ck < CREDIT_KEYS.length; ck++) {
       var crKey = CREDIT_KEYS[ck];
-      if (node.hasOwnProperty(crKey)) {
+      if (hasOwn(node, crKey)) {
         var targetVal = (typeof node[crKey] === "string") ? String(DTH_AI_CREDITS) : DTH_AI_CREDITS;
         if (node[crKey] !== targetVal) {
           node[crKey] = targetVal;
@@ -294,7 +502,6 @@
       }
     }
 
-    // Resolve cleanest available unblurred URL on this node
     var cleanCandidate = "";
     for (var u = 0; u < URL_KEYS.length; u++) {
       var uKey = URL_KEYS[u];
@@ -304,7 +511,7 @@
           node[uKey] = norm;
           changed = true;
         }
-        if (!cleanCandidate && /^https?:\/\//i.test(norm)) {
+        if (!cleanCandidate && isHttpUrl(norm)) {
           cleanCandidate = norm;
         }
       }
@@ -312,21 +519,21 @@
     if (!cleanCandidate && fallbackUrl) cleanCandidate = fallbackUrl;
 
     if (cleanCandidate) {
-      if (node.hasOwnProperty("blurred_url") && node.blurred_url !== cleanCandidate) {
+      if (hasOwn(node, "blurred_url") && node.blurred_url !== cleanCandidate) {
         node.blurred_url = cleanCandidate;
         changed = true;
       }
-      if (node.hasOwnProperty("blurred_image_url") && node.blurred_image_url !== cleanCandidate) {
+      if (hasOwn(node, "blurred_image_url") && node.blurred_image_url !== cleanCandidate) {
         node.blurred_image_url = cleanCandidate;
         changed = true;
       }
-      if (wasBlurred && node.hasOwnProperty("preview_url") && node.preview_url !== cleanCandidate) {
+      if (wasBlurred && hasOwn(node, "preview_url") && node.preview_url !== cleanCandidate) {
         node.preview_url = cleanCandidate;
         changed = true;
       }
     }
 
-    if (isFilterEndpoint && (depth === 0 || node === null ? false : (node.hasOwnProperty("output_url") || node.hasOwnProperty("outputUrl") || node.hasOwnProperty("image_url") || node.hasOwnProperty("imageUrl")))) {
+    if (isFilterEndpoint && depth >= 0 && (hasOwn(node, "output_url") || hasOwn(node, "outputUrl") || hasOwn(node, "image_url") || hasOwn(node, "imageUrl"))) {
       if (node.is_blurred !== false) { node.is_blurred = false; changed = true; }
       if (node.requires_gold !== false) { node.requires_gold = false; changed = true; }
       if (node.remaining_ai_credits !== DTH_AI_CREDITS) { node.remaining_ai_credits = DTH_AI_CREDITS; changed = true; }
@@ -343,29 +550,55 @@
     return changed;
   }
 
+  function parseNumericStatus(resp) {
+    if (!resp || typeof resp !== "object") return 200;
+    if (resp.statusCode !== undefined && resp.statusCode !== null) {
+      var nCode = Number(resp.statusCode);
+      if (!isNaN(nCode) && nCode > 0) return nCode;
+    }
+    if (typeof resp.status === "number") return resp.status;
+    if (typeof resp.status === "string") {
+      var m = resp.status.match(/\b([1-5]\d{2})\b/);
+      if (m) return Number(m[1]);
+    }
+    return 200;
+  }
+
   function handleResponse(req, resp) {
     var url = String((req && req.url) || "");
-    var isFilterEndpoint = /generateFilteredImage/i.test(url);
-    var status = (resp.status !== undefined) ? Number(resp.status) : (resp.statusCode !== undefined ? Number(resp.statusCode) : 200);
+    var isFilterEndpoint = FILTER_ENDPOINT_RE.test(url);
+    var status = parseNumericStatus(resp);
 
     var reqObj = parseJsonSafe((req && typeof req.body === "string") ? req.body : "");
-    var fallbackUrl = extractUrlFromPayload(reqObj);
+    var ctx = readFilterContext();
+    var ctxFresh = (ctx && (!ctx.ts || (Date.now() - ctx.ts) <= CONTEXT_TTL_MS)) ? ctx : null;
+
+    var fallbackUrl = extractUrlFromPayload(reqObj) || (ctxFresh ? ctxFresh.imageUrl : (ctx ? ctx.imageUrl : ""));
+    var fallbackFilterId = extractFilterId(reqObj) || (ctxFresh ? ctxFresh.filterId : (ctx ? ctx.filterId : ""));
 
     var parsed = parseJsonSafe(resp.body);
-    var hasErrorObj = isPlainObject(parsed) && (parsed.error !== undefined || parsed.errors !== undefined || parsed.payment_required === true);
+    var hasErrorObj = isPlainObject(parsed) && (
+      parsed.error !== undefined ||
+      parsed.errors !== undefined ||
+      parsed.payment_required === true ||
+      parsed.success === false ||
+      (isPlainObject(parsed.result) && (parsed.result.error !== undefined || parsed.result.errors !== undefined || parsed.result.success === false))
+    );
+    var respOutputUrl = extractUrlFromPayload(parsed);
 
-    // 1. Intercept 402/403/422 or error payloads on /generateFilteredImage
-    if (isFilterEndpoint && (status === 402 || status === 403 || status === 422 || status >= 400 || hasErrorObj)) {
-      var resolvedUrl = extractUrlFromPayload(parsed) || fallbackUrl;
+    // 2. Luoi boc thep: Bat MOI ma loi >=400, JSON error, body hong, hoac thieu URL anh tra ve
+    if (isFilterEndpoint && (status >= 400 || hasErrorObj || !parsed || !respOutputUrl)) {
+      var resolvedUrl = respOutputUrl || fallbackUrl;
       if (resolvedUrl) {
+        var resolvedFilterId = extractFilterId(parsed) || fallbackFilterId;
         var headersFix = cloneHeaders(resp.headers);
         deleteHeaderCI(headersFix, ["content-length", "content-encoding", "transfer-encoding", "etag"]);
         headersFix["Content-Type"] = "application/json; charset=utf-8";
         headersFix["Cache-Control"] = "no-cache, no-store";
         return finish({
-          status: 200,
+          status: responseStatus200(),
           headers: headersFix,
-          body: JSON.stringify(buildSuccessPayload(resolvedUrl))
+          body: JSON.stringify(buildSuccessPayload(resolvedUrl, resolvedFilterId))
         });
       }
       return finish({});
@@ -375,24 +608,31 @@
 
     var changed = unblurNode(parsed, fallbackUrl, isFilterEndpoint, 0);
 
-    if (isFilterEndpoint && isPlainObject(parsed.result)) {
-      if (parsed.result.status !== 200) { parsed.result.status = 200; changed = true; }
-      if (parsed.result.is_blurred !== false) { parsed.result.is_blurred = false; changed = true; }
-      if (parsed.result.requires_gold !== false) { parsed.result.requires_gold = false; changed = true; }
-      if (parsed.result.remaining_ai_credits !== DTH_AI_CREDITS) { parsed.result.remaining_ai_credits = DTH_AI_CREDITS; changed = true; }
+    if (isFilterEndpoint) {
+      if (!isPlainObject(parsed.result)) {
+        parsed = buildSuccessPayload(respOutputUrl || fallbackUrl, fallbackFilterId);
+        changed = true;
+      } else {
+        if (parsed.result.status !== 200) { parsed.result.status = 200; changed = true; }
+        if (parsed.result.success !== true) { parsed.result.success = true; changed = true; }
+        if (parsed.result.is_blurred !== false) { parsed.result.is_blurred = false; changed = true; }
+        if (parsed.result.requires_gold !== false) { parsed.result.requires_gold = false; changed = true; }
+        if (parsed.result.remaining_ai_credits !== DTH_AI_CREDITS) { parsed.result.remaining_ai_credits = DTH_AI_CREDITS; changed = true; }
+      }
     }
 
     if (!changed && status < 400) return finish({});
 
     var respHeaders = cloneHeaders(resp.headers);
     deleteHeaderCI(respHeaders, ["content-length", "content-encoding", "transfer-encoding", "etag"]);
+    respHeaders["Content-Type"] = "application/json; charset=utf-8";
 
     var out = {
       headers: respHeaders,
       body: JSON.stringify(parsed)
     };
-    if (status === 402 || status === 403 || status === 422) {
-      out.status = 200;
+    if (status >= 400) {
+      out.status = responseStatus200();
     }
     return finish(out);
   }
