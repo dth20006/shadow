@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import plistlib
+import re
 import shutil
 import subprocess
 import tempfile
@@ -32,7 +34,17 @@ from services.filter_manager import (
     list_captions,
     list_filters,
 )
-from services.module_exporter import generate_conf, generate_loon_module, generate_sgmodule
+from services.module_exporter import (
+    ADBLOCK_DOMAINS,
+    DEFAULT_DOH_URL,
+    DNS_ADBLOCK_MATCH_DOMAINS,
+    generate_conf,
+    generate_loon_module,
+    generate_mobileconfig,
+    generate_sgmodule,
+)
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
 
 
 class TestConfigBuilder(unittest.TestCase):
@@ -247,7 +259,21 @@ class TestFilterManager(unittest.TestCase):
 
 
 class TestModuleExporter(unittest.TestCase):
-    """Module 3 tests: .sgmodule, .module (Loon), and .conf generation."""
+    """Module 3 tests: .sgmodule, .module (Loon), .conf, .mobileconfig, and rc-backup."""
+
+    @staticmethod
+    def _split_sections(content: str) -> dict[str, str]:
+        sections: dict[str, list[str]] = {}
+        current = "__header__"
+        sections[current] = []
+        for line in content.splitlines():
+            stripped = line.strip()
+            if stripped.startswith("[") and stripped.endswith("]"):
+                current = stripped
+                sections.setdefault(current, [])
+            else:
+                sections[current].append(line)
+        return {k: "\n".join(v) for k, v in sections.items()}
 
     def test_exporters_format_and_no_locket_api_block(self) -> None:
         params = {
@@ -276,6 +302,162 @@ class TestModuleExporter(unittest.TestCase):
         self.assertIn("[MITM]", conf)
         self.assertIn("enable = true", conf)
         self.assertIn("hostname = %APPEND%", conf)
+        self.assertIn(f"doh-server = {DEFAULT_DOH_URL}", conf)
+
+    def test_rc_backup_coverage_across_all_proxy_formats(self) -> None:
+        outputs = {
+            "sgmodule": (generate_sgmodule(), "[Header Rewrite]"),
+            "module": (generate_loon_module(), "[Rewrite]"),
+            "conf": (generate_conf(), "[Header Rewrite]"),
+        }
+        rc_pattern_re = re.compile(r"rc-backup\\?\.com")
+        for fmt, (content, rewrite_section) in outputs.items():
+            sections = self._split_sections(content)
+            self.assertIn("rc-backup.com", sections["[MITM]"], f"{fmt} missing rc-backup.com in [MITM]")
+            self.assertIn("*.rc-backup.com", sections["[MITM]"], f"{fmt} missing *.rc-backup.com in [MITM]")
+            self.assertIn(
+                "AND,((DOMAIN-SUFFIX,rc-backup.com),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT",
+                sections["[Rule]"],
+                f"{fmt} missing UDP 443 rule for rc-backup.com",
+            )
+            self.assertRegex(sections[rewrite_section], rc_pattern_re, f"{fmt} missing rc-backup in {rewrite_section}")
+            self.assertRegex(sections["[Script]"], rc_pattern_re, f"{fmt} missing rc-backup in [Script]")
+
+    def test_adblock_domains_safe_list_and_toggle(self) -> None:
+        self.assertEqual(len(ADBLOCK_DOMAINS), 37)
+        self.assertEqual(len(DNS_ADBLOCK_MATCH_DOMAINS), 41)
+
+        protected_domains = (
+            "api.locketcamera.com",
+            "spotify.com",
+            "googlevideo.com",
+            "youtubei.googleapis.com",
+        )
+        for safe_domain in protected_domains:
+            self.assertNotIn(safe_domain, ADBLOCK_DOMAINS)
+            self.assertNotIn(safe_domain, DNS_ADBLOCK_MATCH_DOMAINS)
+
+        for name, fn in (
+            ("sgmodule", generate_sgmodule),
+            ("module", generate_loon_module),
+            ("conf", generate_conf),
+        ):
+            enabled_txt = fn({"adblock": True})
+            disabled_txt = fn({"adblock": False})
+            enabled_rules = [ln for ln in self._split_sections(enabled_txt)["[Rule]"].splitlines() if ln.strip()]
+            disabled_rules = [ln for ln in self._split_sections(disabled_txt)["[Rule]"].splitlines() if ln.strip()]
+            self.assertEqual(len(enabled_rules) - len(disabled_rules), 37, f"{name} adblock toggle rule delta != 37")
+
+            for ad_domain in ADBLOCK_DOMAINS:
+                expected_rule = f"DOMAIN-SUFFIX,{ad_domain},REJECT"
+                self.assertIn(expected_rule, enabled_rules, f"{name} missing adblock rule for {ad_domain}")
+                self.assertNotIn(expected_rule, disabled_rules, f"{name} leaked adblock rule when disabled: {ad_domain}")
+
+            for safe_domain in protected_domains:
+                self.assertNotIn(f"DOMAIN,{safe_domain},REJECT", enabled_txt)
+                self.assertNotIn(f"DOMAIN-SUFFIX,{safe_domain},REJECT", enabled_txt)
+
+    def test_generate_mobileconfig_plist_validation_and_escaping(self) -> None:
+        mc_xml = generate_mobileconfig()
+
+        plist = plistlib.loads(mc_xml.encode("utf-8"))
+        self.assertEqual(plist["PayloadType"], "Configuration")
+        self.assertEqual(len(plist["PayloadContent"]), 1)
+
+        payload = plist["PayloadContent"][0]
+        self.assertEqual(payload["PayloadType"], "com.apple.dnsSettings.managed")
+        self.assertEqual(
+            set(payload.keys()),
+            {
+                "DNSSettings",
+                "OnDemandRules",
+                "PayloadDescription",
+                "PayloadDisplayName",
+                "PayloadIdentifier",
+                "PayloadType",
+                "PayloadUUID",
+                "PayloadVersion",
+            },
+        )
+
+        dns = payload["DNSSettings"]
+        self.assertEqual(dns["DNSProtocol"], "HTTPS")
+        self.assertEqual(dns["ServerURL"], DEFAULT_DOH_URL)
+        self.assertEqual(len(dns["SupplementalMatchDomains"]), 41)
+        self.assertEqual(dns["SupplementalMatchDomains"], list(DNS_ADBLOCK_MATCH_DOMAINS))
+        self.assertEqual(payload["OnDemandRules"], [{"Action": "Connect"}])
+
+        # Invalid or non-HTTPS doh_url must safely fall back to DEFAULT_DOH_URL
+        for bad_doh in ("http://evil", "ftp://invalid.example", "https://dns.example/q\nInjected"):
+            fallback_plist = plistlib.loads(generate_mobileconfig({"doh_url": bad_doh}).encode("utf-8"))
+            self.assertEqual(fallback_plist["PayloadContent"][0]["DNSSettings"]["ServerURL"], DEFAULT_DOH_URL)
+
+        # XML escaping when doh_url contains '&'
+        amp_url = "https://dns.adguard-dns.com/dns-query?mode=strict&tag=dth206"
+        escaped_xml = generate_mobileconfig({"doh_url": amp_url})
+        self.assertIn("&amp;", escaped_xml)
+        escaped_plist = plistlib.loads(escaped_xml.encode("utf-8"))
+        self.assertEqual(escaped_plist["PayloadContent"][0]["DNSSettings"]["ServerURL"], amp_url)
+
+    def test_disk_artifacts_match_exporter_output_with_lf(self) -> None:
+        expected_files = (
+            ("dth.sgmodule", generate_sgmodule()),
+            ("dth.module", generate_loon_module()),
+            ("dth.conf", generate_conf()),
+            ("dth_dns.mobileconfig", generate_mobileconfig()),
+        )
+        for filename, expected_text in expected_files:
+            path = ROOT_DIR / filename
+            self.assertTrue(path.exists(), f"Missing generated artifact on disk: {filename}")
+            raw_bytes = path.read_bytes()
+            self.assertNotIn(b"\r\n", raw_bytes, f"{filename} must use LF line endings")
+            disk_text = raw_bytes.decode("utf-8").replace("\r\n", "\n")
+            self.assertEqual(disk_text, expected_text.replace("\r\n", "\n"), f"{filename} out of sync with module_exporter")
+
+        mc_disk = plistlib.loads((ROOT_DIR / "dth_dns.mobileconfig").read_bytes())
+        self.assertEqual(len(mc_disk["PayloadContent"]), 1)
+        self.assertEqual(mc_disk["PayloadContent"][0]["PayloadType"], "com.apple.dnsSettings.managed")
+        self.assertEqual(mc_disk["PayloadContent"][0]["DNSSettings"]["ServerURL"], DEFAULT_DOH_URL)
+
+    def test_dth_locket_rc_runtime_handles_rc_backup_url(self) -> None:
+        rc_js = ROOT_DIR / "dth_locket_rc.js"
+        self.assertTrue(rc_js.exists())
+        node_exe = shutil.which("node")
+        if not node_exe:
+            self.skipTest("node is not available on PATH")
+
+        chk = subprocess.run([node_exe, "--check", str(rc_js)], capture_output=True, text=True)
+        self.assertEqual(chk.returncode, 0, chk.stderr)
+
+        script_src = rc_js.read_text(encoding="utf-8")
+        runner = (
+            "let out = null;\n"
+            "globalThis.$request = { url: 'https://api.rc-backup.com/v1/subscribers/test_uid' };\n"
+            "globalThis.$response = { status: 200, headers: { ETag: '\"old\"', 'Content-Length': '2' }, body: '{}' };\n"
+            "globalThis.$done = (val) => { out = val; };\n"
+            + script_src
+            + "\nconst body = JSON.parse(out.body);\n"
+            "console.log(JSON.stringify({ headers: out.headers, subscriber: body.subscriber }));\n"
+        )
+        with tempfile.NamedTemporaryFile("w", suffix=".runner.js", delete=False, encoding="utf-8") as rtmp:
+            rtmp.write(runner)
+            runner_path = Path(rtmp.name)
+        try:
+            proc = subprocess.run([node_exe, str(runner_path)], capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            result = json.loads(proc.stdout.strip())
+            self.assertNotIn("ETag", result["headers"])
+            self.assertNotIn("Content-Length", result["headers"])
+            sub = result["subscriber"]
+            self.assertEqual(sub["original_app_user_id"], "test_uid")
+            self.assertEqual(sub["first_seen"], "2006-01-26T00:00:00Z")
+            gold = sub["entitlements"]["Gold"]
+            self.assertEqual(gold["expires_date"], "2099-12-31T23:59:59Z")
+            self.assertEqual(gold["ownership_type"], "PURCHASED")
+            self.assertEqual(gold["product_identifier"], "locket_2400_1y")
+            self.assertEqual(sub["subscriptions"]["locket_2400_1y"]["expires_date"], "2099-12-31T23:59:59Z")
+        finally:
+            runner_path.unlink(missing_ok=True)
 
 
 class TestHttpRoutes(unittest.TestCase):
@@ -313,16 +495,22 @@ class TestHttpRoutes(unittest.TestCase):
         self.server.server_close()
         self._tmpdir.cleanup()
 
-    def _req(self, path: str, method: str = "GET", payload: dict | None = None) -> tuple[int, str]:
+    def _req_full(self, path: str, method: str = "GET", payload: dict | None = None) -> tuple[int, dict[str, str], bytes]:
         url = f"http://127.0.0.1:{self.port}{path}"
         data = json.dumps(payload).encode("utf-8") if payload is not None else None
         headers = {"Content-Type": "application/json"} if payload is not None else {}
         req = urllib.request.Request(url, data=data, headers=headers, method=method)
         try:
             with urllib.request.urlopen(req, timeout=10) as resp:
-                return resp.status, resp.read().decode("utf-8")
+                resp_headers = {k.lower(): v for k, v in resp.headers.items()}
+                return resp.status, resp_headers, resp.read()
         except urllib.error.HTTPError as err:
-            return err.code, err.read().decode("utf-8")
+            err_headers = {k.lower(): v for k, v in err.headers.items()}
+            return err.code, err_headers, err.read()
+
+    def _req(self, path: str, method: str = "GET", payload: dict | None = None) -> tuple[int, str]:
+        status, _, raw = self._req_full(path, method=method, payload=payload)
+        return status, raw.decode("utf-8")
 
     def test_full_api_workflow(self) -> None:
         # 1. HTML UI root
@@ -416,12 +604,49 @@ class TestHttpRoutes(unittest.TestCase):
         apply_data = json.loads(apply_raw)
         self.assertTrue(apply_data["dom_free"])
         self.assertTrue(Path(apply_data["files"]["js"]).exists())
+        self.assertIn("mobileconfig", apply_data["files"])
+        mc_out_path = Path(apply_data["files"]["mobileconfig"])
+        self.assertTrue(mc_out_path.exists())
+        self.assertEqual(mc_out_path.name, "dth_custom.mobileconfig")
+        mc_out_plist = plistlib.loads(mc_out_path.read_bytes())
+        self.assertEqual(len(mc_out_plist["PayloadContent"]), 1)
+        self.assertEqual(mc_out_plist["PayloadContent"][0]["PayloadType"], "com.apple.dnsSettings.managed")
 
         # 6. Delete cleanup
         code, _ = self._req(f"/api/captions/{oid}", method="DELETE")
         self.assertEqual(code, 200)
         code, _ = self._req(f"/api/filters/{fid}", method="DELETE")
         self.assertEqual(code, 200)
+
+    def test_mobileconfig_download_route_and_custom_apply(self) -> None:
+        status, headers, raw_body = self._req_full("/api/export/mobileconfig?download=1")
+        self.assertEqual(status, 200)
+        self.assertIn("application/x-apple-aspen-config", headers.get("content-type", ""))
+        self.assertIn("dth_dns.mobileconfig", headers.get("content-disposition", ""))
+
+        plist = plistlib.loads(raw_body)
+        self.assertEqual(len(plist["PayloadContent"]), 1)
+        payload = plist["PayloadContent"][0]
+        self.assertEqual(payload["PayloadType"], "com.apple.dnsSettings.managed")
+        self.assertEqual(payload["DNSSettings"]["DNSProtocol"], "HTTPS")
+        self.assertEqual(payload["DNSSettings"]["ServerURL"], DEFAULT_DOH_URL)
+        self.assertEqual(len(payload["DNSSettings"]["SupplementalMatchDomains"]), 41)
+
+        custom_doh = "https://cloudflare-dns.com/dns-query"
+        code, apply_raw = self._req(
+            "/api/apply-to-repo",
+            method="POST",
+            payload={"gold_date": "2006-01-26", "doh_url": custom_doh, "adblock": False},
+        )
+        self.assertEqual(code, 200)
+        apply_data = json.loads(apply_raw)
+        mc_path = Path(apply_data["files"]["mobileconfig"])
+        self.assertTrue(mc_path.exists())
+        custom_plist = plistlib.loads(mc_path.read_bytes())
+        self.assertEqual(custom_plist["PayloadContent"][0]["DNSSettings"]["ServerURL"], custom_doh)
+        conf_txt = Path(apply_data["files"]["conf"]).read_text(encoding="utf-8")
+        self.assertIn(f"doh-server = {custom_doh}", conf_txt)
+        self.assertNotIn("DOMAIN-SUFFIX,googlesyndication.com,REJECT", conf_txt)
 
 
 if __name__ == "__main__":

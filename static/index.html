@@ -754,6 +754,11 @@
             <label for="cfg-popup-image">Ảnh Popup Welcome (popup_image)</label>
             <input id="cfg-popup-image" type="url" value="https://raw.githubusercontent.com/dth20006/shadow/main/welcome.jpg" />
           </div>
+
+          <div class="field">
+            <label for="cfg-doh-url">DNS-over-HTTPS Server (doh_url cho .mobileconfig &amp; .conf)</label>
+            <input id="cfg-doh-url" type="url" value="https://dns.adguard-dns.com/dns-query" />
+          </div>
         </div>
 
         <div class="btn-row">
@@ -763,6 +768,7 @@
           <a class="btn" id="btn-dl-sgmodule" href="/api/export/sgmodule?download=1">Tải .sgmodule (Shadowrocket)</a>
           <a class="btn" id="btn-dl-loon" href="/api/export/loon?download=1">Tải .module (Loon)</a>
           <a class="btn" id="btn-dl-conf" href="/api/export/conf?download=1">Tải .conf (Surge/QX)</a>
+          <a class="btn" id="btn-dl-mobileconfig" href="/api/export/mobileconfig?download=1" download="dth_dns.mobileconfig">Tải .mobileconfig (iOS DNS AdBlock)</a>
           <button type="button" class="btn" id="btn-apply-draft">Lưu Bản Nháp (/exports)</button>
         </div>
 
@@ -877,6 +883,7 @@
           gold_date: $("cfg-gold-date").value.trim(),
           vip_caption: $("cfg-vip-caption").value.trim(),
           popup_image: $("cfg-popup-image").value.trim(),
+          doh_url: $("cfg-doh-url").value.trim(),
           download: "1"
         });
         const qs = params.toString();
@@ -884,6 +891,7 @@
         $("btn-dl-sgmodule").href = `/api/export/sgmodule?${qs}`;
         $("btn-dl-loon").href = `/api/export/loon?${qs}`;
         $("btn-dl-conf").href = `/api/export/conf?${qs}`;
+        $("btn-dl-mobileconfig").href = `/api/export/mobileconfig?${qs}`;
       }
 
       async function api(url, options) {
@@ -1114,7 +1122,7 @@
       $("mode-camera-btn").addEventListener("click", () => setFilterMode("camera"));
       $("mode-frame-btn").addEventListener("click", () => setFilterMode("frame"));
 
-      ["cfg-base-url", "cfg-gold-date", "cfg-vip-caption", "cfg-popup-image"].forEach((id) => {
+      ["cfg-base-url", "cfg-gold-date", "cfg-vip-caption", "cfg-popup-image", "cfg-doh-url"].forEach((id) => {
         $(id).addEventListener("input", updateExportLinks);
       });
 
@@ -1220,7 +1228,8 @@
               base_url: $("cfg-base-url").value,
               gold_date: $("cfg-gold-date").value,
               vip_caption: $("cfg-vip-caption").value,
-              popup_image: $("cfg-popup-image").value
+              popup_image: $("cfg-popup-image").value,
+              doh_url: $("cfg-doh-url").value.trim()
             })
           });
           showToast(`Đã xuất bản nháp vào exports/ (DOM-Free: ${res.dom_free})`);

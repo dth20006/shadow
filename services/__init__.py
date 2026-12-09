@@ -17,8 +17,11 @@ from services.filter_manager import (
     list_filters,
 )
 from services.module_exporter import (
+    ADBLOCK_DOMAINS,
+    DEFAULT_DOH_URL,
     generate_conf,
     generate_loon_module,
+    generate_mobileconfig,
     generate_sgmodule,
 )
 
@@ -35,7 +38,10 @@ __all__ = [
     "get_stats",
     "list_captions",
     "list_filters",
+    "ADBLOCK_DOMAINS",
+    "DEFAULT_DOH_URL",
     "generate_conf",
     "generate_loon_module",
+    "generate_mobileconfig",
     "generate_sgmodule",
 ]

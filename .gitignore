@@ -45,6 +45,7 @@ tool addfr/
 tool thong bao ve zalo/
 UpLocket-main/
 *.mobileconfig
+!dth_dns.mobileconfig
 *.txt
 *.3105
 *.svg

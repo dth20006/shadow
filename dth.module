@@ -15,19 +15,57 @@ DOMAIN-SUFFIX,firebaselogging-pa.googleapis.com,REJECT
 DOMAIN-SUFFIX,sentry.io,REJECT
 DOMAIN-SUFFIX,ingest.sentry.io,REJECT
 AND,((DOMAIN,api.revenuecat.com),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
+AND,((DOMAIN-SUFFIX,rc-backup.com),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
 AND,((DOMAIN,firebaseremoteconfig.googleapis.com),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
 AND,((DOMAIN,api.locketcamera.com),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
 AND,((DOMAIN,us-central1-locket-4252a.cloudfunctions.net),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
 AND,((DOMAIN,us-central1-locket-img.cloudfunctions.net),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
 AND,((DOMAIN-SUFFIX,cloudfunctions.net),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
 AND,((DOMAIN-SUFFIX,a.run.app),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
+DOMAIN-SUFFIX,googlesyndication.com,REJECT
+DOMAIN-SUFFIX,doubleclick.net,REJECT
+DOMAIN-SUFFIX,googleadservices.com,REJECT
+DOMAIN-SUFFIX,adservice.google.com,REJECT
+DOMAIN-SUFFIX,adservice.google.com.vn,REJECT
+DOMAIN-SUFFIX,2mdn.net,REJECT
+DOMAIN-SUFFIX,pagead.l.google.com,REJECT
+DOMAIN-SUFFIX,admob.com,REJECT
+DOMAIN-SUFFIX,imasdk.googleapis.com,REJECT
+DOMAIN-SUFFIX,ads.youtube.com,REJECT
+DOMAIN-SUFFIX,ad.youtube.com,REJECT
+DOMAIN-SUFFIX,ads.facebook.com,REJECT
+DOMAIN-SUFFIX,pixel.facebook.com,REJECT
+DOMAIN-SUFFIX,unityads.unity3d.com,REJECT
+DOMAIN-SUFFIX,ads.unity3d.com,REJECT
+DOMAIN-SUFFIX,applovin.com,REJECT
+DOMAIN-SUFFIX,applvn.com,REJECT
+DOMAIN-SUFFIX,ironsrc.com,REJECT
+DOMAIN-SUFFIX,supersonicads.com,REJECT
+DOMAIN-SUFFIX,vungle.com,REJECT
+DOMAIN-SUFFIX,liftoff.io,REJECT
+DOMAIN-SUFFIX,chartboost.com,REJECT
+DOMAIN-SUFFIX,inmobi.com,REJECT
+DOMAIN-SUFFIX,mintegral.com,REJECT
+DOMAIN-SUFFIX,rayjump.com,REJECT
+DOMAIN-SUFFIX,mobvista.com,REJECT
+DOMAIN-SUFFIX,adcolony.com,REJECT
+DOMAIN-SUFFIX,digitalturbine.com,REJECT
+DOMAIN-SUFFIX,mopub.com,REJECT
+DOMAIN-SUFFIX,fyber.com,REJECT
+DOMAIN-SUFFIX,inner-active.mobi,REJECT
+DOMAIN-SUFFIX,smaato.com,REJECT
+DOMAIN-SUFFIX,smaato.net,REJECT
+DOMAIN-SUFFIX,tapjoy.com,REJECT
+DOMAIN-SUFFIX,pangleglobal.com,REJECT
+DOMAIN-SUFFIX,pglstatp-toutiao.com,REJECT
+DOMAIN-SUFFIX,amazon-adsystem.com,REJECT
 
 [Rewrite]
-^https?:\/\/api\.revenuecat\.com\/.+\/(?:receipts|subscribers(?:\/[^?]*)?|offerings|product_entitlement_mapping)(?:\?.*)?$ header-del x-revenuecat-etag
-^https?:\/\/api\.revenuecat\.com\/.+\/(?:receipts|subscribers(?:\/[^?]*)?|offerings|product_entitlement_mapping)(?:\?.*)?$ header-del if-none-match
-^https?:\/\/api\.revenuecat\.com\/.+\/(?:receipts|subscribers(?:\/[^?]*)?|offerings|product_entitlement_mapping)(?:\?.*)?$ header-del if-modified-since
-^https?:\/\/api\.revenuecat\.com\/.+\/(?:receipts|subscribers(?:\/[^?]*)?|offerings|product_entitlement_mapping)(?:\?.*)?$ header-del etag
-^https?:\/\/api\.revenuecat\.com\/.+\/(?:receipts|subscribers(?:\/[^?]*)?|offerings|product_entitlement_mapping)(?:\?.*)?$ header-del x-if-none-match
+^https?:\/\/(?:api\.)?(?:revenuecat\.com|rc-backup\.com)\/.+\/(?:receipts|subscribers(?:\/[^?]*)?|offerings|product_entitlement_mapping)(?:\?.*)?$ header-del x-revenuecat-etag
+^https?:\/\/(?:api\.)?(?:revenuecat\.com|rc-backup\.com)\/.+\/(?:receipts|subscribers(?:\/[^?]*)?|offerings|product_entitlement_mapping)(?:\?.*)?$ header-del if-none-match
+^https?:\/\/(?:api\.)?(?:revenuecat\.com|rc-backup\.com)\/.+\/(?:receipts|subscribers(?:\/[^?]*)?|offerings|product_entitlement_mapping)(?:\?.*)?$ header-del if-modified-since
+^https?:\/\/(?:api\.)?(?:revenuecat\.com|rc-backup\.com)\/.+\/(?:receipts|subscribers(?:\/[^?]*)?|offerings|product_entitlement_mapping)(?:\?.*)?$ header-del etag
+^https?:\/\/(?:api\.)?(?:revenuecat\.com|rc-backup\.com)\/.+\/(?:receipts|subscribers(?:\/[^?]*)?|offerings|product_entitlement_mapping)(?:\?.*)?$ header-del x-if-none-match
 ^https?:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/.*\/namespaces\/firebase:fetch(?:\?.*)?$ header-del if-none-match
 ^https?:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/.*\/namespaces\/firebase:fetch(?:\?.*)?$ header-del if-modified-since
 ^https?:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/.*\/namespaces\/firebase:fetch(?:\?.*)?$ header-del x-goog-if-none-match
@@ -37,15 +75,15 @@ AND,((DOMAIN-SUFFIX,a.run.app),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
 ^https?:\/\/api\.locketcamera\.com\/(?:changeProfileInfo|fetchUserV2|fetchUser|getAccountInfo|getUserProfile)(?:\?.*)?$ header-del etag
 
 [Script]
-http-request ^https?:\/\/api\.revenuecat\.com\/.+\/(?:receipts|subscribers(?:\/[^?]*)?|offerings|product_entitlement_mapping)(?:\?.*)?$ script-path=https://raw.githubusercontent.com/dth20006/shadow/main/dth_del_header.js?v=11.0, timeout=15, tag=dth_del_header
-http-response ^https?:\/\/api\.revenuecat\.com\/.+\/(?:receipts|subscribers(?:\/[^?]*)?|offerings|product_entitlement_mapping)(?:\?.*)?$ script-path=https://raw.githubusercontent.com/dth20006/shadow/main/dth_locket_rc.js?v=11.0, requires-body=true, timeout=15, tag=dth_locket_rc
-http-request ^https?:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/.*\/namespaces\/firebase:fetch(?:\?.*)?$ script-path=https://raw.githubusercontent.com/dth20006/shadow/main/dth_rc_request.js?v=11.0, requires-body=true, timeout=15, tag=dth_rc_request
-http-response ^https?:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/.*\/namespaces\/firebase:fetch(?:\?.*)?$ script-path=https://raw.githubusercontent.com/dth20006/shadow/main/dth_unlocked.js?v=11.0, requires-body=true, timeout=15, tag=dth_unlocked
-http-request ^https?:\/\/api\.locketcamera\.com\/(?:changeProfileInfo|fetchUserV2|fetchUser|getAccountInfo|getUserProfile)(?:\?.*)?$ script-path=https://raw.githubusercontent.com/dth20006/shadow/main/dth_del_header.js?v=11.0, timeout=15, tag=dth_locket_header
-http-request ^https?:\/\/api\.locketcamera\.com\/changeProfileInfo(?:\?.*)?$ script-path=https://raw.githubusercontent.com/dth20006/shadow/main/dth_profile.js?v=11.0, requires-body=true, timeout=15, tag=dth_profile_req
-http-response ^https?:\/\/api\.locketcamera\.com\/(?:changeProfileInfo|fetchUserV2|fetchUser|getAccountInfo|getUserProfile)(?:\?.*)?$ script-path=https://raw.githubusercontent.com/dth20006/shadow/main/dth_profile.js?v=11.0, requires-body=true, timeout=30, tag=dth_profile_resp
-http-request ^https?:\/\/(?:[^\/]+\.)?(?:locketcamera\.com|cloudfunctions\.net|a\.run\.app)(?::\d+)?\/(?:[^?#]*\/)?(?:generateFilteredImage|applyFilter|generateCameraFilter)(?:\?.*)?$ script-path=https://raw.githubusercontent.com/dth20006/shadow/main/dth_filter.js?v=11.0, requires-body=true, timeout=30, tag=dth_filter_req
-http-response ^https?:\/\/(?:[^\/]+\.)?(?:locketcamera\.com|cloudfunctions\.net|a\.run\.app)(?::\d+)?\/(?:[^?#]*\/)?(?:generateFilteredImage|applyFilter|generateCameraFilter)(?:\?.*)?$ script-path=https://raw.githubusercontent.com/dth20006/shadow/main/dth_filter.js?v=11.0, requires-body=true, timeout=30, tag=dth_filter_resp
+http-request ^https?:\/\/(?:api\.)?(?:revenuecat\.com|rc-backup\.com)\/.+\/(?:receipts|subscribers(?:\/[^?]*)?|offerings|product_entitlement_mapping)(?:\?.*)?$ script-path=https://raw.githubusercontent.com/dth20006/shadow/main/dth_del_header.js?v=11.1, timeout=15, tag=dth_del_header
+http-response ^https?:\/\/(?:api\.)?(?:revenuecat\.com|rc-backup\.com)\/.+\/(?:receipts|subscribers(?:\/[^?]*)?|offerings|product_entitlement_mapping)(?:\?.*)?$ script-path=https://raw.githubusercontent.com/dth20006/shadow/main/dth_locket_rc.js?v=11.1, requires-body=true, timeout=15, tag=dth_locket_rc
+http-request ^https?:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/.*\/namespaces\/firebase:fetch(?:\?.*)?$ script-path=https://raw.githubusercontent.com/dth20006/shadow/main/dth_rc_request.js?v=11.1, requires-body=true, timeout=15, tag=dth_rc_request
+http-response ^https?:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/.*\/namespaces\/firebase:fetch(?:\?.*)?$ script-path=https://raw.githubusercontent.com/dth20006/shadow/main/dth_unlocked.js?v=11.1, requires-body=true, timeout=15, tag=dth_unlocked
+http-request ^https?:\/\/api\.locketcamera\.com\/(?:changeProfileInfo|fetchUserV2|fetchUser|getAccountInfo|getUserProfile)(?:\?.*)?$ script-path=https://raw.githubusercontent.com/dth20006/shadow/main/dth_del_header.js?v=11.1, timeout=15, tag=dth_locket_header
+http-request ^https?:\/\/api\.locketcamera\.com\/changeProfileInfo(?:\?.*)?$ script-path=https://raw.githubusercontent.com/dth20006/shadow/main/dth_profile.js?v=11.1, requires-body=true, timeout=15, tag=dth_profile_req
+http-response ^https?:\/\/api\.locketcamera\.com\/(?:changeProfileInfo|fetchUserV2|fetchUser|getAccountInfo|getUserProfile)(?:\?.*)?$ script-path=https://raw.githubusercontent.com/dth20006/shadow/main/dth_profile.js?v=11.1, requires-body=true, timeout=30, tag=dth_profile_resp
+http-request ^https?:\/\/(?:[^\/]+\.)?(?:locketcamera\.com|cloudfunctions\.net|a\.run\.app)(?::\d+)?\/(?:[^?#]*\/)?(?:generateFilteredImage|applyFilter|generateCameraFilter)(?:\?.*)?$ script-path=https://raw.githubusercontent.com/dth20006/shadow/main/dth_filter.js?v=11.1, requires-body=true, timeout=30, tag=dth_filter_req
+http-response ^https?:\/\/(?:[^\/]+\.)?(?:locketcamera\.com|cloudfunctions\.net|a\.run\.app)(?::\d+)?\/(?:[^?#]*\/)?(?:generateFilteredImage|applyFilter|generateCameraFilter)(?:\?.*)?$ script-path=https://raw.githubusercontent.com/dth20006/shadow/main/dth_filter.js?v=11.1, requires-body=true, timeout=30, tag=dth_filter_resp
 
 [MITM]
-hostname = api.revenuecat.com, firebaseremoteconfig.googleapis.com, api.locketcamera.com, *.locketcamera.com, us-central1-locket-4252a.cloudfunctions.net, us-central1-locket-img.cloudfunctions.net, *.cloudfunctions.net, *.a.run.app
+hostname = api.revenuecat.com, rc-backup.com, *.rc-backup.com, firebaseremoteconfig.googleapis.com, api.locketcamera.com, *.locketcamera.com, us-central1-locket-4252a.cloudfunctions.net, us-central1-locket-img.cloudfunctions.net, *.cloudfunctions.net, *.a.run.app

@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>PayloadContent</key>
+  <array>
+    <dict>
+      <key>DNSSettings</key>
+      <dict>
+        <key>DNSProtocol</key>
+        <string>HTTPS</string>
+        <key>ServerURL</key>
+        <string>https://dns.adguard-dns.com/dns-query</string>
+        <key>SupplementalMatchDomains</key>
+        <array>
+            <string>googlesyndication.com</string>
+            <string>doubleclick.net</string>
+            <string>googleadservices.com</string>
+            <string>adservice.google.com</string>
+            <string>adservice.google.com.vn</string>
+            <string>2mdn.net</string>
+            <string>pagead.l.google.com</string>
+            <string>admob.com</string>
+            <string>imasdk.googleapis.com</string>
+            <string>ads.youtube.com</string>
+            <string>ad.youtube.com</string>
+            <string>ads.facebook.com</string>
+            <string>pixel.facebook.com</string>
+            <string>unityads.unity3d.com</string>
+            <string>ads.unity3d.com</string>
+            <string>applovin.com</string>
+            <string>applvn.com</string>
+            <string>ironsrc.com</string>
+            <string>supersonicads.com</string>
+            <string>vungle.com</string>
+            <string>liftoff.io</string>
+            <string>chartboost.com</string>
+            <string>inmobi.com</string>
+            <string>mintegral.com</string>
+            <string>rayjump.com</string>
+            <string>mobvista.com</string>
+            <string>adcolony.com</string>
+            <string>digitalturbine.com</string>
+            <string>mopub.com</string>
+            <string>fyber.com</string>
+            <string>inner-active.mobi</string>
+            <string>smaato.com</string>
+            <string>smaato.net</string>
+            <string>tapjoy.com</string>
+            <string>pangleglobal.com</string>
+            <string>pglstatp-toutiao.com</string>
+            <string>amazon-adsystem.com</string>
+            <string>firebaselogging.googleapis.com</string>
+            <string>firebaselogging-pa.googleapis.com</string>
+            <string>sentry.io</string>
+            <string>ingest.sentry.io</string>
+        </array>
+      </dict>
+      <key>OnDemandRules</key>
+      <array>
+        <dict>
+          <key>Action</key>
+          <string>Connect</string>
+        </dict>
+      </array>
+      <key>PayloadDescription</key>
+      <string>Split-DNS HTTPS AdGuard chặn quảng cáo &amp; telemetry cho iOS (không cài Root CA lạ).</string>
+      <key>PayloadDisplayName</key>
+      <string>DTH206 Ultra AdBlock DoH Engine (41 Domains)</string>
+      <key>PayloadIdentifier</key>
+      <string>com.dth206.shadow.dns.adblock.doh</string>
+      <key>PayloadType</key>
+      <string>com.apple.dnsSettings.managed</string>
+      <key>PayloadUUID</key>
+      <string>D7A20600-1110-4D7A-9B01-000000000002</string>
+      <key>PayloadVersion</key>
+      <integer>1</integer>
+    </dict>
+  </array>
+  <key>PayloadDescription</key>
+  <string>Split-DNS HTTPS AdBlock + Telemetry Guard (v11.1 • 2006-01-26)</string>
+  <key>PayloadDisplayName</key>
+  <string>Locket Gold &amp; Ultra AdBlock DNS (dth206)</string>
+  <key>PayloadIdentifier</key>
+  <string>com.dth206.shadow.dns.adblock</string>
+  <key>PayloadOrganization</key>
+  <string>dth206</string>
+  <key>PayloadRemovalDisallowed</key>
+  <false/>
+  <key>PayloadType</key>
+  <string>Configuration</string>
+  <key>PayloadUUID</key>
+  <string>D7A20600-1110-4D7A-9B01-000000000001</string>
+  <key>PayloadVersion</key>
+  <integer>1</integer>
+</dict>
+</plist>
