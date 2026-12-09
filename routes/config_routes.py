@@ -9,7 +9,7 @@ from typing import Any
 
 from routes import HttpRequest, HttpResponse, Router, json_response, text_response
 from services.config_builder import ROOT_DIR, build_remote_config_script, validate_and_strip_dom
-from services.module_exporter import generate_conf, generate_loon_module, generate_mobileconfig, generate_sgmodule
+from services.module_exporter import generate_conf, generate_loon_module, generate_sgmodule
 
 DEFAULT_EXPORTS_DIR = ROOT_DIR / "exports"
 
@@ -26,6 +26,8 @@ def _merge_options(req: HttpRequest) -> dict[str, Any]:
         "custom_js",
         "doh_url",
         "adblock",
+        "youtube_adblock",
+        "spotify_adblock",
     ):
         if key in req.query and req.query[key] != "":
             opts[key] = req.query[key]
@@ -82,15 +84,6 @@ def register_config_routes(
         filename = "dth_custom.conf" if req.query.get("download") in {"1", "true", "yes"} else None
         return text_response(content, content_type="text/plain; charset=utf-8", filename=filename)
 
-    def handle_export_mobileconfig(req: HttpRequest) -> HttpResponse:
-        content = generate_mobileconfig(_merge_options(req))
-        filename = "dth_dns.mobileconfig" if req.query.get("download") in {"1", "true", "yes"} else None
-        return text_response(
-            content,
-            content_type="application/x-apple-aspen-config; charset=utf-8",
-            filename=filename,
-        )
-
     def handle_apply_to_repo(req: HttpRequest) -> HttpResponse:
         """Export validated custom JS and proxy config drafts into ``exports/`` safely."""
         opts = _merge_options(req)
@@ -107,17 +100,15 @@ def register_config_routes(
         sg_path = out_dir / "dth_custom.sgmodule"
         loon_path = out_dir / "dth_custom.module"
         conf_path = out_dir / "dth_custom.conf"
-        mobileconfig_path = out_dir / "dth_custom.mobileconfig"
 
         js_path.write_text(dom_check["code"], encoding="utf-8")
         syntax = _check_js_syntax(js_path)
         if not syntax["ok"]:
             return json_response({"ok": False, "error": "Lỗi cú pháp JS", "syntax": syntax}, status=400)
 
-        sg_path.write_text(generate_sgmodule(opts), encoding="utf-8")
-        loon_path.write_text(generate_loon_module(opts), encoding="utf-8")
-        conf_path.write_text(generate_conf(opts), encoding="utf-8")
-        mobileconfig_path.write_text(generate_mobileconfig(opts), encoding="utf-8")
+        sg_path.write_text(generate_sgmodule(opts), encoding="utf-8", newline="\n")
+        loon_path.write_text(generate_loon_module(opts), encoding="utf-8", newline="\n")
+        conf_path.write_text(generate_conf(opts), encoding="utf-8", newline="\n")
 
         return json_response(
             {
@@ -130,7 +121,6 @@ def register_config_routes(
                     "sgmodule": str(sg_path),
                     "loon": str(loon_path),
                     "conf": str(conf_path),
-                    "mobileconfig": str(mobileconfig_path),
                 },
                 "stats": built["stats"],
             }
@@ -141,5 +131,4 @@ def register_config_routes(
     router.add("GET", "/api/export/sgmodule", handle_export_sgmodule)
     router.add("GET", "/api/export/loon", handle_export_loon)
     router.add("GET", "/api/export/conf", handle_export_conf)
-    router.add("GET", "/api/export/mobileconfig", handle_export_mobileconfig)
     router.add("POST", "/api/apply-to-repo", handle_apply_to_repo)

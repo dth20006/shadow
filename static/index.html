@@ -193,10 +193,57 @@
       grid-column: 1 / -1;
     }
 
-    .field label {
+    .field label,
+    .field-label {
       font-size: 13px;
       font-weight: 600;
       color: var(--muted);
+    }
+
+    .toggle-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .field .toggle-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .field .toggle-chip:hover {
+      background: var(--surface-3);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .field .toggle-chip:focus-within {
+      border-color: var(--gold);
+    }
+
+    .field .toggle-chip:has(input:checked) {
+      border-color: var(--border-gold);
+      background: rgba(245, 183, 49, 0.08);
+    }
+
+    .field .toggle-chip input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      accent-color: var(--gold);
+      cursor: pointer;
+      flex-shrink: 0;
     }
 
     input[type="text"],
@@ -756,8 +803,26 @@
           </div>
 
           <div class="field">
-            <label for="cfg-doh-url">DNS-over-HTTPS Server (doh_url cho .mobileconfig &amp; .conf)</label>
+            <label for="cfg-doh-url">DNS-over-HTTPS Server (Shadowrocket doh-server)</label>
             <input id="cfg-doh-url" type="url" value="https://dns.adguard-dns.com/dns-query" />
+          </div>
+
+          <div class="field field-full">
+            <span class="field-label" id="cfg-adblock-label">Mô-đun AdBlock &amp; Bảo vệ tích hợp</span>
+            <div class="toggle-group" role="group" aria-labelledby="cfg-adblock-label">
+              <label class="toggle-chip" for="cfg-adblock">
+                <input id="cfg-adblock" type="checkbox" checked />
+                <span>Chặn 37 mạng quảng cáo</span>
+              </label>
+              <label class="toggle-chip" for="cfg-youtube">
+                <input id="cfg-youtube" type="checkbox" checked />
+                <span>YouTube AdBlock (dth_youtube.js)</span>
+              </label>
+              <label class="toggle-chip" for="cfg-spotify">
+                <input id="cfg-spotify" type="checkbox" checked />
+                <span>Spotify AdBlock (dth_spotify.js)</span>
+              </label>
+            </div>
           </div>
         </div>
 
@@ -768,7 +833,6 @@
           <a class="btn" id="btn-dl-sgmodule" href="/api/export/sgmodule?download=1">Tải .sgmodule (Shadowrocket)</a>
           <a class="btn" id="btn-dl-loon" href="/api/export/loon?download=1">Tải .module (Loon)</a>
           <a class="btn" id="btn-dl-conf" href="/api/export/conf?download=1">Tải .conf (Surge/QX)</a>
-          <a class="btn" id="btn-dl-mobileconfig" href="/api/export/mobileconfig?download=1" download="dth_dns.mobileconfig">Tải .mobileconfig (iOS DNS AdBlock)</a>
           <button type="button" class="btn" id="btn-apply-draft">Lưu Bản Nháp (/exports)</button>
         </div>
 
@@ -884,6 +948,9 @@
           vip_caption: $("cfg-vip-caption").value.trim(),
           popup_image: $("cfg-popup-image").value.trim(),
           doh_url: $("cfg-doh-url").value.trim(),
+          adblock: $("cfg-adblock").checked ? "1" : "0",
+          youtube_adblock: $("cfg-youtube").checked ? "1" : "0",
+          spotify_adblock: $("cfg-spotify").checked ? "1" : "0",
           download: "1"
         });
         const qs = params.toString();
@@ -891,7 +958,6 @@
         $("btn-dl-sgmodule").href = `/api/export/sgmodule?${qs}`;
         $("btn-dl-loon").href = `/api/export/loon?${qs}`;
         $("btn-dl-conf").href = `/api/export/conf?${qs}`;
-        $("btn-dl-mobileconfig").href = `/api/export/mobileconfig?${qs}`;
       }
 
       async function api(url, options) {
@@ -1125,6 +1191,9 @@
       ["cfg-base-url", "cfg-gold-date", "cfg-vip-caption", "cfg-popup-image", "cfg-doh-url"].forEach((id) => {
         $(id).addEventListener("input", updateExportLinks);
       });
+      ["cfg-adblock", "cfg-youtube", "cfg-spotify"].forEach((id) => {
+        $(id).addEventListener("change", updateExportLinks);
+      });
 
       $("caption-form").addEventListener("submit", async (ev) => {
         ev.preventDefault();
@@ -1229,7 +1298,10 @@
               gold_date: $("cfg-gold-date").value,
               vip_caption: $("cfg-vip-caption").value,
               popup_image: $("cfg-popup-image").value,
-              doh_url: $("cfg-doh-url").value.trim()
+              doh_url: $("cfg-doh-url").value.trim(),
+              adblock: $("cfg-adblock").checked,
+              youtube_adblock: $("cfg-youtube").checked,
+              spotify_adblock: $("cfg-spotify").checked
             })
           });
           showToast(`Đã xuất bản nháp vào exports/ (DOM-Free: ${res.dom_free})`);

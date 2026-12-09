@@ -1,51 +1,45 @@
-# 👑 Locket Gold All-In-One (dth206) — v11.1
+# 👑 Locket Gold All-In-One (dth206) — v11.2 (Shadowrocket All-in-One)
 
-Module Locket Gold VIP toàn diện cho iOS (Shadowrocket / Surge / Loon) kết hợp **Ultra AdBlock 37 mạng quảng cáo**, **chống vượt rào `rc-backup.com`**, **hồ sơ iOS Split-DNS Over HTTPS (`dth_dns.mobileconfig`)** và trình quản trị **Locket Custom Studio**, mang thương hiệu riêng **dth206**.
-
----
-
-## 🌟 Tính Năng Nổi Bật (v11.1)
-
-1. **Mở Khóa Locket Gold (Đến `2099-12-31`) & Chống Vượt Rào `rc-backup.com`**:
-   - Mở khóa trọn bộ gói Gold (`locket_2400_1y`, `locket_1600_1y`, `locket_299_1m`, `locket_199_1m`, `com.locket02.premium.yearly`, ...) với hiệu lực từ `2006-01-26` đến `2099-12-31` (`dth_locket_rc.js` v11.1).
-   - Đáp ứng đầy đủ các entitlement quyền lợi (`Gold`, `pro`, `vip`, `photobooth`, `video_60s`, `ai_features`, `custom_widget_frames`, ...).
-   - **Chống vượt rào `rc-backup.com`**: Mở rộng MITM (`rc-backup.com`, `*.rc-backup.com`), `[Header Rewrite]` xóa ETag/cache, chặn QUIC/UDP 443 và xử lý response trực tiếp trên `dth_locket_rc.js` v11.1 song song với `api.revenuecat.com`.
-2. **Video 60.0 Giây & Quay/Tải Từ Thư Viện**:
-   - Mở khóa quay trực tiếp camera và tải video từ thư viện (Album) lên đến **60 giây** với đầy đủ âm thanh.
-   - Cấu hình mã hóa tối ưu **H.264 720p** (`720x720`, `700 kbps`, `24 fps`) mượt mà, nhẹ băng thông và tương thích tốt.
-3. **Kho Caption & Overlay Tiếng Việt Khủng (353+ Captions)**:
-   - **👑 LOCKET GOLD VIP • DTH206 👑**: Caption VIP đầu bảng (`locketgold ib ig dth206._`).
-   - Đa dạng chủ đề: **Tình Yêu & Cơm Chó 💕**, **Gen Z & Xéo Xắt 💅**, **Meme & Hài Hước 🤡**, **Bất Ổn & Hết Cứu 🫠**, **Deadline & Tiền Bạc 💸**, **Daily & Đời Sống ☕**, **Holiday / Ngày Lễ**, **Cung Hoàng Đạo**, **Chứng Nhận Locket**, ...
-4. **Khung Ảnh Widget `frame_gold_vip` & PhotoBooth Filters**:
-   - Hỗ trợ khung Widget Gold VIP mặc định (`frame_gold_vip` / `widget_frame_gemini.png`) và các khung PhotoBooth (`frame_photobooth_kr.png`, `frame_photobooth_retro.png`, `photobooth_frame.png`).
-   - Tích hợp **35+ bộ lọc PhotoBooth & Color LUTs** (`dth_unlocked.js`) kết hợp engine `dth_filter.js` xử lý màu thực qua `wsrv.nl`.
-5. **Gửi Cho Riêng Mình (Self-Only Mode)**:
-   - Kích hoạt `send_to_self_only_mode` cho phép đăng ảnh/video vào kho lưu trữ cá nhân mà không cần gửi cho bạn bè.
-6. **AI Camera, Stickers & `999,999` AI Credits**:
-   - Mở khóa AI Appearance, AI Outfits, AI Hair, AI Lens, cấp **`999,999` AI credits**, map sticker `stk_dio_*` và tự động unblur feed / xử lý fallback HTTP 4xx/5xx trong `dth_filter.js`.
-7. **Ultra AdBlock 37 Mạng Quảng Cáo & Bảo Vệ Quyền Riêng Tư**:
-   - Chặn triệt để **37 mạng quảng cáo** phổ biến: Google/YouTube Ads (`googlesyndication.com`, `doubleclick.net`, `googleadservices.com`, `adservice.google.com`, `admob.com`, `imasdk.googleapis.com`, `ads.youtube.com`, ...), Meta Ads (`ads.facebook.com`, `pixel.facebook.com`), Unity Ads, AppLovin, IronSource, Vungle, Pangle, Tapjoy, Chartboost, InMobi, Smaato, Mintegral, AdColony, Amazon AdSystem...
-   - **Giữ an toàn tuyệt đối cho Locket, Spotify và YouTube media** (không chặn các domain cốt lõi như `api.locketcamera.com`, `spotify.com`, `youtubei.googleapis.com`, `googlevideo.com`, `revenuecat.com`, `rc-backup.com`).
-   - Tắt quảng cáo nội bộ Locket (`history_ads_mode: off`), chặn `appattest.apple.com`, tắt toàn bộ Telemetry / Sentry / Firebase Logging (`sentry.io`, `ingest.sentry.io`, `firebaselogging*.googleapis.com`).
-   - Giới hạn bạn bè mở rộng (`999,999`), khôi phục chuỗi Streak, chặn QUIC UDP/443 trên các host MITM, xóa ETag/cache headers để tránh lỗi 304 và chuẩn hóa vùng `country_code: "us"` trong request Firebase Remote Config.
-8. **Hồ Sơ iOS Split-DNS Over HTTPS (`dth_dns.mobileconfig`)**:
-   - Hồ sơ cấu hình iOS Split-DNS Over HTTPS (`com.apple.dnsSettings.managed`) dùng **AdGuard DoH sạch (`https://dns.adguard-dns.com/dns-query`)**.
-   - Chặn quảng cáo & telemetry (41 domain gồm 37 mạng quảng cáo + 4 domain telemetry) ngay ở tầng DNS trên iOS mà **không cài chứng chỉ Root CA lạ và không dùng DNS server bên thứ 3**.
-9. **Locket Custom Studio (`app.py` + `static/index.html`)**:
-   - Web Studio cục bộ chạy thuần Python 3 Standard Library để tự tạo Custom Caption Gradient, thiết kế Camera Filter / Khung PhotoBooth, cấu hình `doh_url`, sinh script JS sạch DOM và xuất file `.sgmodule`, `.module`, `.conf`, `.mobileconfig`.
+Giải pháp **Shadowrocket All-in-One** toàn diện cho iOS — chỉ cần nạp **1 link duy nhất** vào Shadowrocket (`dth.sgmodule` khuyên dùng, hoặc `dth.module`, `dth.conf`), **không cần cài thêm `.mobileconfig`**, để sử dụng trọn bộ: **Locket Gold VIP**, **YouTube AdBlock**, **Spotify AdBlock**, **Ultra AdBlock 37 mạng quảng cáo** và **AdGuard DoH** tích hợp sẵn, kèm trình quản trị **Locket Custom Studio** mang thương hiệu riêng **dth206**.
 
 ---
 
-## 🔗 Liên Kết Cài Đặt Cho iOS
+## 🌟 Tính Năng Nổi Bật (v11.2 — Shadowrocket All-in-One)
 
-Dán liên kết tương ứng vào ứng dụng proxy hoặc mở trực tiếp trên Safari iPhone:
+1. **Locket Gold VIP (Tới `2099-12-31`) & Chống Vượt Rào `rc-backup.com`**:
+   - Mở khóa trọn bộ gói Gold (`locket_2400_1y`, `locket_1600_1y`, `locket_299_1m`, `locket_199_1m`, `com.locket02.premium.yearly`, ...) với hiệu lực từ `2006-01-26` đến `2099-12-31` (`dth_locket_rc.js`).
+   - Đáp ứng đầy đủ entitlements (`Gold`, `pro`, `vip`, `photobooth`, `video_60s`, `ai_features`, `custom_widget_frames`, ...).
+   - **Chống vượt rào `rc-backup.com`**: Mở rộng MITM (`rc-backup.com`, `*.rc-backup.com`), `[Header Rewrite]` xóa ETag/cache, chặn QUIC/UDP 443 và xử lý response trực tiếp song song với `api.revenuecat.com`.
+   - **353+ Captions & Overlay Tiếng Việt**: Caption VIP đầu bảng (`locketgold ib ig dth206._`) cùng kho chủ đề phong phú (Tình Yêu & Cơm Chó, Gen Z, Meme, Deadline, Daily, Holiday, Cung Hoàng Đạo, Chứng Nhận Locket...).
+   - **Video 60.0 Giây (`H.264 720p`)**: Mở khóa quay camera và tải video từ thư viện lên đến 60 giây đầy đủ âm thanh (`720x720`, `700 kbps`, `24 fps`).
+   - **PhotoBooth, Filters & Profile Sync**: Hỗ trợ khung Widget Gold VIP (`frame_gold_vip` / `widget_frame_gemini.png`), khung PhotoBooth, **35+ bộ lọc PhotoBooth & Color LUTs** (`dth_filter.js` qua `wsrv.nl`), đồng bộ Profile theo JWT (`dth_profile.js`), chế độ Self-Only (`send_to_self_only_mode`), `999,999` AI credits, khôi phục Streak, không giới hạn bạn bè (`999,999`) và tự động unblur feed.
+2. **YouTube AdBlock Trực Tiếp Trên Shadowrocket (`dth_youtube.js`)**:
+   - Engine **Protobuf + JSON stripper** xử lý trực tiếp phản hồi `/youtubei/v1/` (`player`, `next`, `browse`, `search`, `get_watch`, `reel/reel_watch_sequence`), loại bỏ các slot/renderer quảng cáo và bật hỗ trợ phát nền (`playableInBackground`) + miniplayer.
+   - Kết hợp `[URL Rewrite]` chặn thẳng `/youtubei/v1/player/ad_break` (`reject-200`) và chặn host quảng cáo (`ads.youtube.com`, `ad.youtube.com`).
+   - **Giữ nguyên `googlevideo.com` đi trực tiếp (Direct)** — không MITM luồng media video để phát mượt mà và tiết kiệm pin tối đa.
+3. **Spotify AdBlock Trực Tiếp Trên Shadowrocket (`dth_spotify.js`)**:
+   - Chặn trực tiếp các endpoint `/ads/`, `/ad-logic/`, `/gabo-receiver-service/` và lọc bỏ quảng cáo JSON trên `sponsored`, `homeview`, `dac-view` qua các regional `spclient` (`spclient.wg.spotify.com`, `gae2-spclient.spotify.com`, `gew4-spclient.spotify.com`, `guc3-spclient.spotify.com`, `gue1-spclient.spotify.com`).
+   - Chặn 4 domain quảng cáo Spotify (`ads-fa.spotify.com`, `adeventtracker.spotify.com`, `ads-akp.spotify.com`, `pixel.spotify.com`).
+   - **Giữ kết nối trực tiếp** cho Login, Spotify Connect và Audio CDN (`accounts.spotify.com`, `login5.spotify.com`, `dealer.spotify.com`, `scdn.co`, `akamaized.net`) để đăng nhập và stream nhạc ổn định.
+4. **Ultra AdBlock 37 Mạng Quảng Cáo & AdGuard DoH Tích Hợp Sẵn**:
+   - Chặn triệt để **37 mạng quảng cáo** phổ biến ngay trong `[Rule]` của Shadowrocket: Google/YouTube Ads (`googlesyndication.com`, `doubleclick.net`, `googleadservices.com`, `adservice.google.com`, `admob.com`, `imasdk.googleapis.com`, `ads.youtube.com`, ...), Meta Ads (`ads.facebook.com`, `pixel.facebook.com`), Unity Ads, AppLovin, IronSource, Vungle, Pangle, Tapjoy, Chartboost, InMobi, Smaato, Mintegral, AdColony, Amazon AdSystem...
+   - Tắt quảng cáo nội bộ Locket (`history_ads_mode: off`), chặn `appattest.apple.com`, tắt Telemetry / Sentry / Firebase Logging (`sentry.io`, `ingest.sentry.io`, `firebaselogging*.googleapis.com`) và giữ an toàn tuyệt đối cho các domain cốt lõi của Locket, Spotify và YouTube media.
+   - Tích hợp sẵn **AdGuard DoH (`https://dns.adguard-dns.com/dns-query`)** thẳng trong phần `[General]` (`doh-server`) và `[Rule]` của Shadowrocket — **không cần cài thêm `.mobileconfig`**, không cài Root CA bên thứ 3 lạ.
+5. **Locket Custom Studio (`app.py` + `static/index.html`)**:
+   - Web Studio cục bộ chạy thuần Python 3 Standard Library để tạo Custom Caption Gradient, thiết kế Camera Filter / Khung PhotoBooth, bật/tắt tùy chọn **Chặn 37 mạng quảng cáo**, **YouTube AdBlock**, **Spotify AdBlock**, cấu hình `doh_url`, sinh script JS sạch DOM và xuất `.sgmodule`, `.module`, `.conf`.
+
+---
+
+## 🔗 Liên Kết Cài Đặt Cho iOS (Chỉ Cần 1 Link Duy Nhất)
+
+Chỉ cần chọn và nạp **1 liên kết duy nhất** vào Shadowrocket (hoặc Loon / Surge) — **không cần cài thêm hồ sơ `.mobileconfig`**:
 
 ### 1. Link Module Shadowrocket / Surge (`.sgmodule`) — Khuyên Dùng
 ```text
 https://raw.githubusercontent.com/dth20006/shadow/main/dth.sgmodule
 ```
 
-### 2. Link Module (`.module`)
+### 2. Link Module Loon / Shadowrocket (`.module`)
 ```text
 https://raw.githubusercontent.com/dth20006/shadow/main/dth.module
 ```
@@ -55,37 +49,24 @@ https://raw.githubusercontent.com/dth20006/shadow/main/dth.module
 https://raw.githubusercontent.com/dth20006/shadow/main/dth.conf
 ```
 
-### 4. Link Hồ Sơ iOS Split-DNS Over HTTPS (`.mobileconfig`)
-```text
-https://raw.githubusercontent.com/dth20006/shadow/main/dth_dns.mobileconfig
-```
-
 ---
 
 ## 📱 Hướng Dẫn Cài Đặt Chi Tiết Trên iPhone
 
-### Cách 1: Cài Module Locket Gold + Ultra AdBlock qua Shadowrocket
-1. **Thêm Module vào Shadowrocket**:
+1. **Nạp 1 Link Duy Nhất vào Shadowrocket**:
    - Mở app **Shadowrocket** -> chọn tab **Cấu hình (Config)**.
    - Chọn mục **Mô-đun (Modules)** -> chọn **Thêm mô-đun (Add Module)**.
    - Dán liên kết `https://raw.githubusercontent.com/dth20006/shadow/main/dth.sgmodule` vào rồi nhấn **Tải về / Xong**.
-2. **Cài Đặt Chứng Chỉ HTTPS Decryption (CA của Shadowrocket)**:
+   - *(Hoặc dùng link `dth.module` / `dth.conf` nếu bạn dùng Loon hoặc muốn nạp trực tiếp file `.conf` — chỉ cần 1 link, không cần cài thêm `.mobileconfig`).*
+2. **Cài Đặt Chứng Chỉ HTTPS Decryption (CA nội bộ của Shadowrocket)**:
    - Vào **Cài đặt (Settings)** trong Shadowrocket -> **Chứng chỉ (Certificate)** -> Tạo chứng chỉ CA mới (nếu chưa có).
    - Chọn **Cài đặt chứng chỉ vào hệ thống**.
    - Mở **Cài đặt (iOS Settings)** -> **Đã tải về hồ sơ** -> bấm **Cài đặt**.
    - Vào **Cài đặt chung (General)** -> **Giới thiệu (About)** -> kéo xuống dưới cùng chọn **Cài đặt tin cậy chứng nhận (Certificate Trust Settings)** -> **BẬT tin cậy đầy đủ** cho chứng chỉ Shadowrocket.
-3. **Bật VPN & Kích Hoạt Locket**:
-   - Quay lại Shadowrocket, bật công tắc kết nối VPN.
-   - Vuốt mở App Switcher, **vuốt tắt hẳn (Force Close) app Locket** rồi mở lại để nhận Locket Gold (tới `2099-12-31`), quay/tải video 60s (`H.264 720p`), `353+ Captions`, khung `frame_gold_vip` / PhotoBooth và `999,999` AI credits.
-
-### Cách 2: Cài Hồ Sơ iOS Split-DNS AdBlock (`dth_dns.mobileconfig`)
-> Dùng độc lập ở tầng DNS hệ thống (không cần bật VPN và **không cài chứng chỉ Root CA lạ**):
-
-1. Mở **Safari** trên iPhone và truy cập link raw GitHub:
-   `https://raw.githubusercontent.com/dth20006/shadow/main/dth_dns.mobileconfig`
-   rồi bấm **Cho phép (Allow)** để tải hồ sơ về máy.
-2. Mở **Cài đặt (Settings)** -> chọn **Đã tải về hồ sơ (Profile Downloaded)** -> chọn **Cài đặt (Install)** ở góc trên bên phải (nhập mật mã iPhone nếu được hỏi) -> xác nhận **Cài đặt** để kích hoạt AdGuard DoH Split-DNS.
-3. Có thể bật/tắt hoặc gỡ hồ sơ bất cứ lúc nào tại **Cài đặt -> Cài đặt chung -> Quản lý VPN & Thiết bị -> DNS**.
+3. **Bật VPN & Sử Dụng Trọn Bộ**:
+   - Quay lại Shadowrocket và bật công tắc kết nối VPN.
+   - **Locket**: Vuốt tắt hẳn (**Force Close**) app Locket rồi mở lại để nhận Locket Gold (tới `2099-12-31`), quay/tải video 60s (`H.264 720p`), `353+ Captions`, khung `frame_gold_vip` / PhotoBooth và `999,999` AI credits.
+   - **YouTube & Spotify**: Chặn quảng cáo trực tiếp khi VPN Shadowrocket đang bật, giữ nguyên tốc độ phát video/nhạc gốc.
 
 ---
 
@@ -97,7 +78,7 @@ Yêu cầu Python 3.10+ (không cần cài thêm thư viện ngoài):
 python app.py
 ```
 
-Sau đó mở trình duyệt tại `http://127.0.0.1:8080` để tùy biến Caption, Filter/PhotoBooth, DoH Server URL và tải về `.js`, `.sgmodule`, `.module`, `.conf`, `.mobileconfig`.
+Sau đó mở trình duyệt tại `http://127.0.0.1:8080` để tùy biến Caption, Filter/PhotoBooth, DoH Server URL, bật/tắt 3 mô-đun AdBlock (`Chặn 37 mạng quảng cáo`, `YouTube AdBlock`, `Spotify AdBlock`) và tải về `.js`, `.sgmodule`, `.module`, `.conf`.
 
 ---
 
@@ -105,17 +86,18 @@ Sau đó mở trình duyệt tại `http://127.0.0.1:8080` để tùy biến Cap
 
 | File | Chức năng |
 | :--- | :--- |
-| `dth.sgmodule` | File Module chính thức chuẩn Surge / Shadowrocket (v11.1: Gold + chống vượt rào `rc-backup.com` + Ultra AdBlock 37 mạng quảng cáo) |
-| `dth.module` | File Module mở rộng định dạng `.module` cho Shadowrocket (v11.1) |
-| `dth.conf` | File Profile cấu hình toàn diện độc lập (v11.1, tích hợp `doh-server` AdGuard DoH & rule Ultra AdBlock) |
-| `dth_dns.mobileconfig` | Hồ sơ iOS Split-DNS Over HTTPS dùng AdGuard DoH (`https://dns.adguard-dns.com/dns-query`), chặn 41 domain quảng cáo & telemetry, không cài Root CA lạ |
+| `dth.sgmodule` | File Module chính thức chuẩn Surge / Shadowrocket (**v11.2 All-in-One**: Locket Gold + `rc-backup.com` + YouTube & Spotify AdBlock + Ultra AdBlock 37 mạng + `doh-server` AdGuard DoH) |
+| `dth.module` | File Module mở rộng định dạng `.module` cho Loon / Shadowrocket (v11.2) |
+| `dth.conf` | File Profile cấu hình toàn diện độc lập (v11.2, tích hợp `doh-server` AdGuard DoH, YouTube/Spotify AdBlock & rule Ultra AdBlock) |
 | `dth_del_header.js` | Script xóa ETag / cache headers trên request tới RevenueCat & Locket API để chống lỗi HTTP 304 |
 | `dth_rc_request.js` | Script tối ưu request Firebase Remote Config (xóa `region_code`, gán `country_code: "us"`, xóa cache headers) |
-| `dth_locket_rc.js` | Script v11.1 mở khóa gói Gold (2006-01-26 đến 2099-12-31) cho cả `api.revenuecat.com` và `rc-backup.com` |
+| `dth_locket_rc.js` | Script mở khóa gói Gold (`2006-01-26` đến `2099-12-31`) cho cả `api.revenuecat.com` và `rc-backup.com` |
 | `dth_unlocked.js` | Script rewrite Firebase Remote Config: video 60s (`H.264 720p`), `353+ Captions`, khung `frame_gold_vip`, `999,999` AI credits, tắt ads & telemetry |
 | `dth_profile.js` | Script đồng bộ Profile, huy hiệu Gold, theme & `widget_frame` theo user JWT trên `api.locketcamera.com` |
 | `dth_filter.js` | Script xử lý Camera Filter & PhotoBooth (`frame_*`, `cf_*`/`mt_*` qua `wsrv.nl`), map sticker AI & unblur response |
-| `app.py` / `static/index.html` | **Locket Custom Studio** — Server/CLI Python stdlib & Web UI Dark Studio tạo Caption, Filter/Frame, sinh JS sạch DOM và xuất cấu hình `.sgmodule`/`.module`/`.conf`/`.mobileconfig` |
+| `dth_youtube.js` | Script **YouTube AdBlock** (v11.2): Protobuf + JSON stripper trên `/youtubei/v1/`, bật phát nền/miniplayer, kết hợp chặn `player/ad_break` và giữ `googlevideo.com` direct |
+| `dth_spotify.js` | Script **Spotify AdBlock** (v11.2): chặn `/ads/`, `/ad-logic/`, `/gabo-receiver-service/` và lọc JSON quảng cáo trên regional `spclient`, giữ kết nối trực tiếp cho Login / Connect / Audio CDN |
+| `app.py` / `static/index.html` | **Locket Custom Studio** — Server/CLI Python stdlib & Web UI Dark Studio tạo Caption, Filter/Frame, bật/tắt AdBlock, sinh JS sạch DOM và xuất `.sgmodule`/`.module`/`.conf` |
 
 ---
 **Phát triển bởi dth206** • Repository: [https://github.com/dth20006/shadow](https://github.com/dth20006/shadow)

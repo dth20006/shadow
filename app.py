@@ -15,7 +15,7 @@ from urllib.parse import urlparse
 from routes import Router, create_router
 from services.config_builder import build_remote_config_script, extract_base_config_from_js
 from services.filter_manager import create_caption, create_filter, get_stats
-from services import generate_conf, generate_loon_module, generate_mobileconfig, generate_sgmodule
+from services import generate_conf, generate_loon_module, generate_sgmodule
 
 ROOT_DIR = Path(__file__).resolve().parent
 STATIC_DIR = ROOT_DIR / "static"
@@ -156,26 +156,29 @@ def run_cli(args: argparse.Namespace) -> int:
     opts = {k: v for k, v in opts.items() if v}
     if getattr(args, "no_adblock", False):
         opts["adblock"] = False
+    if getattr(args, "no_youtube", False):
+        opts["youtube_adblock"] = False
+    if getattr(args, "no_spotify", False):
+        opts["spotify_adblock"] = False
 
     if cmd == "build-script":
         res = build_remote_config_script(opts)
         if args.out:
-            Path(args.out).write_text(res["script"], encoding="utf-8")
+            Path(args.out).write_text(res["script"], encoding="utf-8", newline="\n")
             print(json.dumps({"ok": True, "dom_free": res["dom_free"], "out": args.out, "stats": res["stats"]}, ensure_ascii=False))
         else:
             print(res["script"])
         return 0
 
-    if cmd in {"export-sgmodule", "export-loon", "export-conf", "export-mobileconfig"}:
+    if cmd in {"export-sgmodule", "export-loon", "export-conf"}:
         generators = {
             "export-sgmodule": generate_sgmodule,
             "export-loon": generate_loon_module,
             "export-conf": generate_conf,
-            "export-mobileconfig": generate_mobileconfig,
         }
         output = generators[cmd](opts)
         if args.out:
-            Path(args.out).write_text(output, encoding="utf-8")
+            Path(args.out).write_text(output, encoding="utf-8", newline="\n")
             print(json.dumps({"ok": True, "out": args.out}, ensure_ascii=False))
         else:
             print(output)
@@ -222,7 +225,6 @@ def main() -> int:
             "export-sgmodule",
             "export-loon",
             "export-conf",
-            "export-mobileconfig",
             "add-caption",
             "add-filter",
         ],
@@ -232,8 +234,10 @@ def main() -> int:
     parser.add_argument("--gold-date", default="", help="Gold since date (e.g. 2006-01-26)")
     parser.add_argument("--popup-image", default="", help="Popup image URL")
     parser.add_argument("--vip-caption", default="", help="VIP caption text")
-    parser.add_argument("--doh-url", default="", help="DoH server URL for .mobileconfig and .conf")
+    parser.add_argument("--doh-url", default="", help="DoH server URL for .sgmodule and .conf")
     parser.add_argument("--no-adblock", action="store_true", help="Disable extra adblock rules in proxy exports")
+    parser.add_argument("--no-youtube", action="store_true", help="Disable YouTube AdBlock rules and script hooks in proxy exports")
+    parser.add_argument("--no-spotify", action="store_true", help="Disable Spotify AdBlock rules and script hooks in proxy exports")
     parser.add_argument("--out", default="", help="Optional output file path")
     parser.add_argument("--text", default="", help="Caption text for --cli add-caption")
     parser.add_argument("--text-color", default="#FFFFFF", help="Caption text HEX color")

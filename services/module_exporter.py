@@ -1,10 +1,9 @@
-"""Module 3: Config Exporter for Shadowrocket (.sgmodule), Loon (.module/.plugin), Surge/QX (.conf), and iOS DoH (.mobileconfig)."""
+"""Module 3: Config Exporter for Shadowrocket (.sgmodule), Loon (.module/.plugin), and Surge/QX (.conf)."""
 
 from __future__ import annotations
 
 from typing import Any
 from urllib.parse import quote
-from xml.sax.saxutils import escape
 
 DEFAULT_BASE_URL = "https://raw.githubusercontent.com/dth20006/shadow/main"
 DEFAULT_DOH_URL = "https://dns.adguard-dns.com/dns-query"
@@ -16,10 +15,39 @@ DEFAULT_MITM_HOSTS = (
     "us-central1-locket-img.cloudfunctions.net, "
     "*.cloudfunctions.net, *.a.run.app"
 )
+YOUTUBE_MITM_HOSTS = ("youtubei.googleapis.com",)
+SPOTIFY_MITM_HOSTS = (
+    "spclient.wg.spotify.com",
+    "gae2-spclient.spotify.com",
+    "gew4-spclient.spotify.com",
+    "guc3-spclient.spotify.com",
+    "gue1-spclient.spotify.com",
+)
+SPOTIFY_AD_DOMAINS = (
+    "ads-fa.spotify.com",
+    "adeventtracker.spotify.com",
+    "ads-akp.spotify.com",
+    "pixel.spotify.com",
+)
 
 RC_PATTERN = (
     r"^https?:\/\/(?:api\.)?(?:revenuecat\.com|rc-backup\.com)\/.+\/"
     r"(?:receipts|subscribers(?:\/[^?]*)?|offerings|product_entitlement_mapping)(?:\?.*)?$"
+)
+YOUTUBE_PATTERN = (
+    r"^https?:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/"
+    r"(?:player|next|browse|search|get_watch|reel\/reel_watch_sequence)(?:\?.*)?$"
+)
+YOUTUBE_AD_BREAK_PATTERN = (
+    r"^https?:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/player\/ad_break(?:\?.*)?$"
+)
+SPOTIFY_AD_REWRITE_PATTERN = (
+    r"^https?:\/\/(?:spclient\.wg|[a-z0-9]+-spclient)\.spotify\.com\/"
+    r"(?:ads|ad-logic|gabo-receiver-service)\/"
+)
+SPOTIFY_SCRIPT_PATTERN = (
+    r"^https?:\/\/(?:spclient\.wg|[a-z0-9]+-spclient)\.spotify\.com\/"
+    r"(?:ads|ad-logic|sponsored|homeview|dac-view)(?:\/.*)?(?:\?.*)?$"
 )
 
 ADBLOCK_DOMAINS: tuple[str, ...] = (
@@ -65,14 +93,6 @@ ADBLOCK_DOMAINS: tuple[str, ...] = (
     "amazon-adsystem.com",
 )
 
-TELEMETRY_ADBLOCK_DOMAINS: tuple[str, ...] = (
-    "firebaselogging.googleapis.com",
-    "firebaselogging-pa.googleapis.com",
-    "sentry.io",
-    "ingest.sentry.io",
-)
-
-DNS_ADBLOCK_MATCH_DOMAINS: tuple[str, ...] = ADBLOCK_DOMAINS + TELEMETRY_ADBLOCK_DOMAINS
 FIREBASE_FETCH_PATTERN = (
     r"^https?:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/.*\/namespaces\/firebase:fetch(?:\?.*)?$"
 )
@@ -95,6 +115,25 @@ def _clean_single_line(value: Any, default: str) -> str:
     return cleaned if cleaned else default
 
 
+def _parse_bool(val: Any, default: bool = True) -> bool:
+    """Parse boolean/string/numeric toggle values with a safe default."""
+    if val is None:
+        return default
+    if isinstance(val, bool):
+        return val
+    if isinstance(val, (int, float)):
+        return val != 0
+    if isinstance(val, str):
+        lowered = val.strip().lower()
+        if not lowered:
+            return default
+        if lowered in {"0", "false", "no", "off"}:
+            return False
+        if lowered in {"1", "true", "yes", "on"}:
+            return True
+    return default
+
+
 def _normalize_params(params: dict[str, Any] | None) -> dict[str, Any]:
     raw = dict(params or {})
     base_url = _clean_single_line(raw.get("base_url"), DEFAULT_BASE_URL).rstrip("/")
@@ -104,7 +143,7 @@ def _normalize_params(params: dict[str, Any] | None) -> dict[str, Any]:
     popup_image = _clean_single_line(raw.get("popup_image"), f"{DEFAULT_BASE_URL}/welcome.jpg")
     vip_caption = _clean_single_line(raw.get("vip_caption"), "locketgold ib ig dth206._")
     module_name = _clean_single_line(raw.get("module_name"), "👑 Locket Gold All-In-One (dth206)")
-    version = _clean_single_line(raw.get("version"), "11.1")
+    version = _clean_single_line(raw.get("version"), "11.2")
 
     raw_doh = raw.get("doh_url")
     doh_url = DEFAULT_DOH_URL
@@ -119,14 +158,6 @@ def _normalize_params(params: dict[str, Any] | None) -> dict[str, Any]:
         ):
             doh_url = candidate_doh
 
-    raw_adblock = raw.get("adblock")
-    if raw_adblock is False or raw_adblock == 0:
-        adblock = False
-    elif isinstance(raw_adblock, str) and raw_adblock.strip().lower() in {"0", "false", "no", "off"}:
-        adblock = False
-    else:
-        adblock = True
-
     return {
         "base_url": base_url,
         "gold_date": gold_date,
@@ -135,7 +166,9 @@ def _normalize_params(params: dict[str, Any] | None) -> dict[str, Any]:
         "module_name": module_name,
         "version": version,
         "doh_url": doh_url,
-        "adblock": adblock,
+        "adblock": _parse_bool(raw.get("adblock"), default=True),
+        "youtube_adblock": _parse_bool(raw.get("youtube_adblock"), default=True),
+        "spotify_adblock": _parse_bool(raw.get("spotify_adblock"), default=True),
     }
 
 
@@ -147,8 +180,40 @@ def _script_url(base_url: str, filename: str, version: str, extra_query: str = "
     return url
 
 
-def _common_rules(enable_adblock: bool = True) -> list[str]:
-    # Never block api.locketcamera.com HTTPS or global UDP 443; scope QUIC blocks strictly to MITM domains.
+def _mitm_hosts(cfg: dict[str, Any]) -> str:
+    hosts = [DEFAULT_MITM_HOSTS]
+    if cfg.get("youtube_adblock", True):
+        hosts.extend(YOUTUBE_MITM_HOSTS)
+    if cfg.get("spotify_adblock", True):
+        hosts.extend(SPOTIFY_MITM_HOSTS)
+    return ", ".join(hosts)
+
+
+def _common_hosts(cfg: dict[str, Any]) -> list[str]:
+    hosts = ["firebaseremoteconfigrealtime.googleapis.com = 0.0.0.0"]
+    if cfg.get("youtube_adblock", True):
+        hosts.extend(
+            [
+                "ads.youtube.com = 0.0.0.0",
+                "ad.youtube.com = 0.0.0.0",
+            ]
+        )
+    if cfg.get("spotify_adblock", True):
+        hosts.extend(
+            [
+                "ads-fa.spotify.com = 0.0.0.0",
+                "adeventtracker.spotify.com = 0.0.0.0",
+            ]
+        )
+    return hosts
+
+
+def _common_rules(
+    enable_adblock: bool = True,
+    enable_youtube: bool = True,
+    enable_spotify: bool = True,
+) -> list[str]:
+    # Never block api.locketcamera.com HTTPS, googlevideo.com, Spotify login/CDN, or global UDP 443.
     rules = [
         "DOMAIN,appattest.apple.com,REJECT",
         "DOMAIN,firebaseremoteconfigrealtime.googleapis.com,REJECT",
@@ -165,9 +230,26 @@ def _common_rules(enable_adblock: bool = True) -> list[str]:
         "AND,((DOMAIN-SUFFIX,cloudfunctions.net),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT",
         "AND,((DOMAIN-SUFFIX,a.run.app),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT",
     ]
+    if enable_youtube:
+        rules.append("AND,((DOMAIN,youtubei.googleapis.com),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT")
+    if enable_spotify:
+        rules.extend(f"DOMAIN-SUFFIX,{domain},REJECT" for domain in SPOTIFY_AD_DOMAINS)
+        rules.extend(
+            f"AND,((DOMAIN,{host}),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT"
+            for host in SPOTIFY_MITM_HOSTS
+        )
     if enable_adblock:
         rules.extend(f"DOMAIN-SUFFIX,{domain},REJECT" for domain in ADBLOCK_DOMAINS)
     return rules
+
+
+def _common_url_rewrites(cfg: dict[str, Any]) -> list[str]:
+    rewrites: list[str] = []
+    if cfg.get("youtube_adblock", True):
+        rewrites.append(f"{YOUTUBE_AD_BREAK_PATTERN} - reject-200")
+    if cfg.get("spotify_adblock", True):
+        rewrites.append(f"{SPOTIFY_AD_REWRITE_PATTERN} - reject-200")
+    return rewrites
 
 
 def _common_header_rewrites() -> list[str]:
@@ -205,7 +287,7 @@ def _surge_style_scripts(cfg: dict[str, Any]) -> list[str]:
     base = cfg["base_url"]
     ver = cfg["version"]
     unlocked_url = _resolve_unlocked_url(cfg)
-    return [
+    scripts = [
         "# 1. RevenueCat Header Cache Killer (http-request)",
         f"dth_del_header = type=http-request, pattern={RC_PATTERN}, script-path={_script_url(base, 'dth_del_header.js', ver)}, timeout=15",
         "",
@@ -227,16 +309,35 @@ def _surge_style_scripts(cfg: dict[str, Any]) -> list[str]:
         f"dth_filter_req = type=http-request, pattern={FILTER_PATTERN}, script-path={_script_url(base, 'dth_filter.js', ver)}, requires-body=true, max-size=-1, timeout=30",
         f"dth_filter_resp = type=http-response, pattern={FILTER_PATTERN}, script-path={_script_url(base, 'dth_filter.js', ver)}, requires-body=true, max-size=-1, timeout=30",
     ]
+    if cfg.get("youtube_adblock", True):
+        scripts.extend(
+            [
+                "",
+                "# 7. YouTube AdBlock Engine (Protobuf + JSON Stripper)",
+                f"dth_youtube = type=http-response, pattern={YOUTUBE_PATTERN}, script-path={_script_url(base, 'dth_youtube.js', ver)}, requires-body=true, binary-body-mode=true, max-size=-1, timeout=15",
+            ]
+        )
+    if cfg.get("spotify_adblock", True):
+        scripts.extend(
+            [
+                "",
+                "# 8. Spotify AdBlock Engine (spclient Ads & Sponsored Stripper)",
+                f"dth_spotify_req = type=http-request, pattern={SPOTIFY_SCRIPT_PATTERN}, script-path={_script_url(base, 'dth_spotify.js', ver)}, requires-body=true, max-size=-1, timeout=15",
+                f"dth_spotify_resp = type=http-response, pattern={SPOTIFY_SCRIPT_PATTERN}, script-path={_script_url(base, 'dth_spotify.js', ver)}, requires-body=true, max-size=-1, timeout=15",
+            ]
+        )
+    return scripts
 
 
 def generate_sgmodule(params: dict[str, Any] | None = None) -> str:
     """Generate a Shadowrocket ``.sgmodule`` configuration file."""
     cfg = _normalize_params(params)
     base = cfg["base_url"]
+    url_rewrites = _common_url_rewrites(cfg)
 
     lines = [
         f"#!name={cfg['module_name']}",
-        f"#!desc=Locket Gold VIP + Custom Captions, Widget Frame & PhotoBooth Filters | Gold Since {cfg['gold_date']} | VIP: {cfg['vip_caption']}",
+        f"#!desc=Locket Gold VIP + YouTube & Spotify AdBlock + 37-Domain Ultra AdBlock + DoH | Gold Since {cfg['gold_date']} | VIP: {cfg['vip_caption']}",
         "#!author=dth206",
         f"#!homepage={base}",
         "#!system=ios",
@@ -244,23 +345,35 @@ def generate_sgmodule(params: dict[str, Any] | None = None) -> str:
         "[General]",
         "bypass-system = true",
         "skip-proxy = 127.0.0.1, 192.168.0.0/16, 10.0.0.0/8, 172.16.0.0/12, localhost, *.local",
+        "dns-server = 1.1.1.1, 8.8.8.8, 223.5.5.5",
+        f"doh-server = {cfg['doh_url']}",
         "",
         "[Host]",
-        "firebaseremoteconfigrealtime.googleapis.com = 0.0.0.0",
+        *_common_hosts(cfg),
         "",
         "[Rule]",
-        *_common_rules(enable_adblock=bool(cfg["adblock"])),
-        "",
-        "[Header Rewrite]",
-        *_common_header_rewrites(),
-        "",
-        "[Script]",
-        *_surge_style_scripts(cfg),
-        "",
-        "[MITM]",
-        f"hostname = %APPEND% {DEFAULT_MITM_HOSTS}",
+        *_common_rules(
+            enable_adblock=bool(cfg["adblock"]),
+            enable_youtube=bool(cfg["youtube_adblock"]),
+            enable_spotify=bool(cfg["spotify_adblock"]),
+        ),
         "",
     ]
+    if url_rewrites:
+        lines.extend(["[URL Rewrite]", *url_rewrites, ""])
+    lines.extend(
+        [
+            "[Header Rewrite]",
+            *_common_header_rewrites(),
+            "",
+            "[Script]",
+            *_surge_style_scripts(cfg),
+            "",
+            "[MITM]",
+            f"hostname = %APPEND% {_mitm_hosts(cfg)}",
+            "",
+        ]
+    )
     return "\n".join(lines)
 
 
@@ -271,23 +384,7 @@ def generate_loon_module(params: dict[str, Any] | None = None) -> str:
     ver = cfg["version"]
     unlocked_url = _resolve_unlocked_url(cfg)
 
-    lines = [
-        f"#!name={cfg['module_name']}",
-        f"#!desc=Locket Gold VIP + Custom Captions, Widget Frame & PhotoBooth Filters | Gold Since {cfg['gold_date']} | VIP: {cfg['vip_caption']}",
-        "#!author=dth206",
-        f"#!homepage={base}",
-        "#!icon=https://raw.githubusercontent.com/dth20006/shadow/main/welcome.jpg",
-        "",
-        "[Host]",
-        "firebaseremoteconfigrealtime.googleapis.com = 0.0.0.0",
-        "",
-        "[Rule]",
-        *_common_rules(enable_adblock=bool(cfg["adblock"])),
-        "",
-        "[Rewrite]",
-        *_common_header_rewrites(),
-        "",
-        "[Script]",
+    loon_scripts = [
         f'http-request {RC_PATTERN} script-path={_script_url(base, "dth_del_header.js", ver)}, timeout=15, tag=dth_del_header',
         f'http-response {RC_PATTERN} script-path={_script_url(base, "dth_locket_rc.js", ver)}, requires-body=true, timeout=15, tag=dth_locket_rc',
         f'http-request {FIREBASE_FETCH_PATTERN} script-path={_script_url(base, "dth_rc_request.js", ver)}, requires-body=true, timeout=15, tag=dth_rc_request',
@@ -297,9 +394,45 @@ def generate_loon_module(params: dict[str, Any] | None = None) -> str:
         f'http-response {PROFILE_ALL_PATTERN} script-path={_script_url(base, "dth_profile.js", ver)}, requires-body=true, timeout=30, tag=dth_profile_resp',
         f'http-request {FILTER_PATTERN} script-path={_script_url(base, "dth_filter.js", ver)}, requires-body=true, timeout=30, tag=dth_filter_req',
         f'http-response {FILTER_PATTERN} script-path={_script_url(base, "dth_filter.js", ver)}, requires-body=true, timeout=30, tag=dth_filter_resp',
+    ]
+    if cfg.get("youtube_adblock", True):
+        loon_scripts.append(
+            f'http-response {YOUTUBE_PATTERN} script-path={_script_url(base, "dth_youtube.js", ver)}, requires-body=true, binary-body-mode=true, timeout=15, tag=dth_youtube'
+        )
+    if cfg.get("spotify_adblock", True):
+        loon_scripts.extend(
+            [
+                f'http-request {SPOTIFY_SCRIPT_PATTERN} script-path={_script_url(base, "dth_spotify.js", ver)}, requires-body=true, timeout=15, tag=dth_spotify_req',
+                f'http-response {SPOTIFY_SCRIPT_PATTERN} script-path={_script_url(base, "dth_spotify.js", ver)}, requires-body=true, timeout=15, tag=dth_spotify_resp',
+            ]
+        )
+
+    lines = [
+        f"#!name={cfg['module_name']}",
+        f"#!desc=Locket Gold VIP + YouTube & Spotify AdBlock + 37-Domain Ultra AdBlock | Gold Since {cfg['gold_date']} | VIP: {cfg['vip_caption']}",
+        "#!author=dth206",
+        f"#!homepage={base}",
+        "#!icon=https://raw.githubusercontent.com/dth20006/shadow/main/welcome.jpg",
+        "",
+        "[Host]",
+        *_common_hosts(cfg),
+        "",
+        "[Rule]",
+        *_common_rules(
+            enable_adblock=bool(cfg["adblock"]),
+            enable_youtube=bool(cfg["youtube_adblock"]),
+            enable_spotify=bool(cfg["spotify_adblock"]),
+        ),
+        "",
+        "[Rewrite]",
+        *_common_url_rewrites(cfg),
+        *_common_header_rewrites(),
+        "",
+        "[Script]",
+        *loon_scripts,
         "",
         "[MITM]",
-        f"hostname = {DEFAULT_MITM_HOSTS}",
+        f"hostname = %APPEND% {_mitm_hosts(cfg)}",
         "",
     ]
     return "\n".join(lines)
@@ -309,6 +442,7 @@ def generate_conf(params: dict[str, Any] | None = None) -> str:
     """Generate a Surge / Quantumult X compatible ``.conf`` profile."""
     cfg = _normalize_params(params)
     base = cfg["base_url"]
+    url_rewrites = _common_url_rewrites(cfg)
 
     lines = [
         f"# {cfg['module_name']}",
@@ -323,99 +457,31 @@ def generate_conf(params: dict[str, Any] | None = None) -> str:
         f"doh-server = {cfg['doh_url']}",
         "",
         "[Host]",
-        "firebaseremoteconfigrealtime.googleapis.com = 0.0.0.0",
+        *_common_hosts(cfg),
         "",
         "[Rule]",
-        *_common_rules(enable_adblock=bool(cfg["adblock"])),
+        *_common_rules(
+            enable_adblock=bool(cfg["adblock"]),
+            enable_youtube=bool(cfg["youtube_adblock"]),
+            enable_spotify=bool(cfg["spotify_adblock"]),
+        ),
         "FINAL,DIRECT",
         "",
-        "[Header Rewrite]",
-        *_common_header_rewrites(),
-        "",
-        "[Script]",
-        *_surge_style_scripts(cfg),
-        "",
-        "[MITM]",
-        "enable = true",
-        f"hostname = %APPEND% {DEFAULT_MITM_HOSTS}",
-        "",
     ]
+    if url_rewrites:
+        lines.extend(["[URL Rewrite]", *url_rewrites, ""])
+    lines.extend(
+        [
+            "[Header Rewrite]",
+            *_common_header_rewrites(),
+            "",
+            "[Script]",
+            *_surge_style_scripts(cfg),
+            "",
+            "[MITM]",
+            "enable = true",
+            f"hostname = %APPEND% {_mitm_hosts(cfg)}",
+            "",
+        ]
+    )
     return "\n".join(lines)
-
-
-def generate_mobileconfig(params: dict[str, Any] | None = None) -> str:
-    """Generate an iOS Split-DNS HTTPS AdBlock ``.mobileconfig`` profile (plist 1.0)."""
-    cfg = _normalize_params(params)
-    root_display_name = escape("Locket Gold & Ultra AdBlock DNS (dth206)")
-    root_description = escape(
-        f"Split-DNS HTTPS AdBlock + Telemetry Guard (v{cfg['version']} • {cfg['gold_date']})"
-    )
-    payload_display_name = escape("DTH206 Ultra AdBlock DoH Engine (41 Domains)")
-    payload_description = escape(
-        "Split-DNS HTTPS AdGuard chặn quảng cáo & telemetry cho iOS (không cài Root CA lạ)."
-    )
-    server_url = escape(cfg["doh_url"])
-    domain_lines = "\n".join(
-        f"            <string>{escape(domain)}</string>" for domain in DNS_ADBLOCK_MATCH_DOMAINS
-    )
-
-    return (
-        '<?xml version="1.0" encoding="UTF-8"?>\n'
-        '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" '
-        '"http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n'
-        '<plist version="1.0">\n'
-        "<dict>\n"
-        "  <key>PayloadContent</key>\n"
-        "  <array>\n"
-        "    <dict>\n"
-        "      <key>DNSSettings</key>\n"
-        "      <dict>\n"
-        "        <key>DNSProtocol</key>\n"
-        "        <string>HTTPS</string>\n"
-        "        <key>ServerURL</key>\n"
-        f"        <string>{server_url}</string>\n"
-        "        <key>SupplementalMatchDomains</key>\n"
-        "        <array>\n"
-        f"{domain_lines}\n"
-        "        </array>\n"
-        "      </dict>\n"
-        "      <key>OnDemandRules</key>\n"
-        "      <array>\n"
-        "        <dict>\n"
-        "          <key>Action</key>\n"
-        "          <string>Connect</string>\n"
-        "        </dict>\n"
-        "      </array>\n"
-        "      <key>PayloadDescription</key>\n"
-        f"      <string>{payload_description}</string>\n"
-        "      <key>PayloadDisplayName</key>\n"
-        f"      <string>{payload_display_name}</string>\n"
-        "      <key>PayloadIdentifier</key>\n"
-        "      <string>com.dth206.shadow.dns.adblock.doh</string>\n"
-        "      <key>PayloadType</key>\n"
-        "      <string>com.apple.dnsSettings.managed</string>\n"
-        "      <key>PayloadUUID</key>\n"
-        "      <string>D7A20600-1110-4D7A-9B01-000000000002</string>\n"
-        "      <key>PayloadVersion</key>\n"
-        "      <integer>1</integer>\n"
-        "    </dict>\n"
-        "  </array>\n"
-        "  <key>PayloadDescription</key>\n"
-        f"  <string>{root_description}</string>\n"
-        "  <key>PayloadDisplayName</key>\n"
-        f"  <string>{root_display_name}</string>\n"
-        "  <key>PayloadIdentifier</key>\n"
-        "  <string>com.dth206.shadow.dns.adblock</string>\n"
-        "  <key>PayloadOrganization</key>\n"
-        "  <string>dth206</string>\n"
-        "  <key>PayloadRemovalDisallowed</key>\n"
-        "  <false/>\n"
-        "  <key>PayloadType</key>\n"
-        "  <string>Configuration</string>\n"
-        "  <key>PayloadUUID</key>\n"
-        "  <string>D7A20600-1110-4D7A-9B01-000000000001</string>\n"
-        "  <key>PayloadVersion</key>\n"
-        "  <integer>1</integer>\n"
-        "</dict>\n"
-        "</plist>\n"
-    )
