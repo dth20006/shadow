@@ -1,4 +1,4 @@
-// dth206 - Locket Gold Full All-In-One (v10.6 All-in-One Max)
+// dth206 - Locket Gold Full All-In-One (v11.3 All-in-One Max)
 // Tích hợp 1,080+ cờ Firebase Remote Config + Khung Widget Hoàng Gia + 37 PhotoBooth & Color LUTs + 35 Native AI Filters + 330+ Captions VIP (100 GenZ) + Video 60s
 // Bản quyền thuộc về dth206 | https://github.com/dth20006/shadow
 
@@ -68,10 +68,24 @@ var DTH_AI_CREDITS = "999999";
     "remote_filters": REMOTE_FILTERS
   };
   var CFC_STR = JSON.stringify(CAMERA_FILTER_CANONICAL);
+  var CELEB_CFC_COMPACT = {
+    "showFilterButton": true,
+    "show_filter_button": true,
+    "allowsCustomFilters": true,
+    "allows_custom_filters": true,
+    "sheetEnabled": true,
+    "sheet_enabled": true,
+    "openSheetImmediately": false,
+    "open_sheet_immediately": false,
+    "pickerFilters": PICKER_IDS,
+    "picker_filters": PICKER_IDS,
+    "sheet_filters": SHEET_GROUPS_SNAKE,
+    "filter_groups": SHEET_GROUPS_SNAKE
+  };
   var CELEB_CFC_OBJ = {
     "celebrityUid": "locket_admin_custom",
-    "cameraFilterConfig": CAMERA_FILTER_CANONICAL,
-    "camera_filter_config": CAMERA_FILTER_CANONICAL
+    "cameraFilterConfig": CELEB_CFC_COMPACT,
+    "camera_filter_config": CELEB_CFC_COMPACT
   };
   var CELEB_CFC_STR = JSON.stringify(CELEB_CFC_OBJ);
   var STICKERS_ARR = [];
@@ -431,8 +445,15 @@ var DTH_AI_CREDITS = "999999";
     "profile_menu_v2_enabled": "true",
     "overlay_navigator_enabled": "true",
     "overlays_v2_config": {
+      "fetch_from_server": false,
       "suggestions_enabled": true
     },
+    "overlays_config": {
+      "legacy_captions_enabled": true,
+      "send_enabled": true,
+      "view_enabled": true
+    },
+    "overlay_holiday_captions": V1,
     "captions_enabled": "true",
     "music_caption_enabled": "true",
     "music_caption_song_preview_enabled": "true",
@@ -475,7 +496,7 @@ var DTH_AI_CREDITS = "999999";
     "holiday_widget_frames", "widget_frame_events", "widget_frames_map",
     "custom_widget_frames_map", "friends_sheet_locket_count_config",
     "friend_locket_count_config", "streak_config", "journal_settings",
-    "qr_code_config", "overlays_v2_config", "overlay_dynamic_captions",
+    "qr_code_config", "overlays_config", "overlays_v2_config", "overlay_dynamic_captions",
     "overlay_items"
   ];
   var PROTECTED = /^(?:upload_|storage_|cdn_|firestore_|fetch_|get_latest_moment|get_moment_views|moment_views_|record_moment_views|notify_moment_views|widget_sync_token_reload_mode$|register_live_activity_push_to_start_token$|live_activity_remove_stale_start_token$)/;
@@ -564,35 +585,46 @@ var DTH_AI_CREDITS = "999999";
     return patch;
   }
   function overlaySections(current, preset) {
-    if (!isArr(current)) return null;
+    if (!isArr(preset)) return isArr(current) ? current : null;
     var output = [];
     var ids = {};
-    for (var i = 0; i < current.length; i++) {
-      var section = current[i];
-      if (!record(section) || !isArr(section.items)) return null;
-      for (var j = 0; j < section.items.length; j++) {
-        if (!record(section.items[j]) || typeof section.items[j].overlay_id !== "string") return null;
-        ids[section.items[j].overlay_id] = true;
-      }
-      output.push(assignObj(section, {items: section.items.slice()}));
-    }
     for (var sIdx = 0; sIdx < preset.length; sIdx++) {
       var pSec = preset[sIdx];
-      var additions = [];
+      if (!record(pSec) || !isArr(pSec.items)) continue;
+      var pItems = [];
       for (var m = 0; m < pSec.items.length; m++) {
         var it = pSec.items[m];
+        if (!record(it) || typeof it.overlay_id !== "string" || !it.overlay_id) continue;
         if (!ids[it.overlay_id]) {
           ids[it.overlay_id] = true;
-          additions.push(it);
+          pItems.push(it);
         }
       }
-      if (!additions.length) continue;
-      var target = -1;
-      for (var k = 0; k < output.length; k++) {
-        if (output[k].section === pSec.section) { target = k; break; }
+      if (pItems.length) {
+        output.push(assignObj(pSec, {items: pItems}));
       }
-      if (target >= 0) output[target].items = output[target].items.concat(additions);
-      else output.push(assignObj(pSec, {items: additions}));
+    }
+    if (isArr(current)) {
+      for (var i = 0; i < current.length; i++) {
+        var section = current[i];
+        if (!record(section) || !isArr(section.items)) continue;
+        var additions = [];
+        for (var j = 0; j < section.items.length; j++) {
+          var sItem = section.items[j];
+          if (!record(sItem) || typeof sItem.overlay_id !== "string" || !sItem.overlay_id) continue;
+          if (!ids[sItem.overlay_id]) {
+            ids[sItem.overlay_id] = true;
+            additions.push(sItem);
+          }
+        }
+        if (!additions.length) continue;
+        var target = -1;
+        for (var k = 0; k < output.length; k++) {
+          if (output[k].section === section.section) { target = k; break; }
+        }
+        if (target >= 0) output[target].items = output[target].items.concat(additions);
+        else output.push(assignObj(section, {items: additions}));
+      }
     }
     var vipIndex = -1;
     for (var v = 0; v < output.length; v++) {
@@ -749,8 +781,8 @@ var DTH_AI_CREDITS = "999999";
       payload.entries[aiKeys[ai]] = AI_CONFIGS[aiKeys[ai]];
     }
 
-    // 3.1. Kích hoạt Video 60s, Photobooth & Top-level flags chuẩn String ("enabled"/"true"/"false"/"US")
-    var TOP_LEVEL_FLAGS = {"video_60s":"enabled","longer_video":"enabled","longer_video_30s":"enabled","longer_video_upload":"enabled","allow_longer_video_upload":"enabled","camera_roll_longer_video":"enabled","camera_roll_longer_video_30s":"enabled","camera_roll_video_upload":"enabled","extended_video_30s":"enabled","gallery_video":"enabled","photo_library_video":"enabled","streakRecovery":"enabled","streaks":"enabled","streak":"enabled","streak_visualizations":"enabled","streak_badge":"enabled","widget_themes":"enabled","widget_theme":"enabled","camera_theme":"enabled","gold_camera_themes":"enabled","gold_camera_themes_profile_menu":"enabled","groups":"enabled","private_mode":"enabled","viewer_mode":"enabled","close_friends":"enabled","ai_filters":"enabled","ar_filters":"enabled","face_filters":"enabled","photo_filters":"enabled","holiday_effects":"enabled","holiday_filters":"enabled","photobooth_enabled":"true","camera_photobooth_enabled":"true","photo_booth_enabled":"true","camera_filters_enabled":"true","camera_filter_enabled":"true","holiday_filters_enabled":"true","ai_filters_enabled":"true","all_filters_free":"true","free_filters_enabled":"true","unlocked_filters":"true","filter_selection_enabled":"true","camera_filter_sheet_selection_enabled":"true","sheet_filters_selectable":"true","dismiss_filter_sheet_on_select":"true","camera_filter_fetch_cache_max_age_seconds":"0","camera_filter_max_count":"100","max_camera_filters":"100","country_code":"US","region_code":"US","is_us_user":"true","video_quality_mbps":"0.9","widget_themes_enabled":"true","widget_theme_enabled":"true","camera_theme_enabled":"true","camera_themes_enabled":"true","all_widget_themes_enabled":"true","groups_onboarding_accept_invite_preview_enabled":"true","cache_ttl_seconds":"0","client_cache_ttl_sec":"0","calendar_rewind_enabled":"true","time_travel_rewind_v2_enabled":"true","ai_filter_gold_only":"false","ai_filters_gold_only":"false","camera_filter_gold_only":"false","camera_filters_gold_only":"false","holiday_filters_gold_only":"false","filter_gold_only":"false","filters_gold_only":"false","filtered_image_gold_only":"false","filtered_images_gold_only":"false","camera_filter_paywall_enabled":"false","filter_paywall_enabled":"false","filter_upsell_enabled":"false","require_gold_for_filters":"false","require_gold_for_filter":"false","requires_gold_for_filters":"false","requires_gold_for_filter":"false","requires_gold_for_camera_filters":"false","camera_filter_requires_gold":"false","camera_filters_require_gold":"false","ai_filter_requires_gold":"false","ai_filters_require_gold":"false","filter_requires_gold":"false","filters_require_gold":"false","filtered_image_requires_gold":"false","filtered_images_require_gold":"false","is_gold":"true","has_gold":"true","is_gold_user":"true","user_is_gold":"true","gold_user":"true","gold_active":"true"};
+    // 3.1. Kích hoạt Video 60s, Caption/Overlay, Photobooth & Top-level flags chuẩn String ("enabled"/"true"/"false"/"US")
+    var TOP_LEVEL_FLAGS = {"video_60s":"enabled","longer_video":"enabled","longer_video_30s":"enabled","longer_video_upload":"enabled","allow_longer_video_upload":"enabled","camera_roll_longer_video":"enabled","camera_roll_longer_video_30s":"enabled","camera_roll_video_upload":"enabled","extended_video_30s":"enabled","gallery_video":"enabled","photo_library_video":"enabled","streakRecovery":"enabled","streaks":"enabled","streak":"enabled","streak_visualizations":"enabled","streak_badge":"enabled","widget_themes":"enabled","widget_theme":"enabled","camera_theme":"enabled","gold_camera_themes":"enabled","gold_camera_themes_profile_menu":"enabled","groups":"enabled","private_mode":"enabled","viewer_mode":"enabled","close_friends":"enabled","ai_filters":"enabled","ar_filters":"enabled","face_filters":"enabled","photo_filters":"enabled","holiday_effects":"enabled","holiday_filters":"enabled","long_captions":"enabled","captions_enabled":"true","caption_enabled":"true","extended_captions_enabled":"true","legacy_captions_enabled":"true","caption_is_multiline":"true","caption_length":"1000","overlay_navigator_enabled":"true","overlay_picker_enabled":"true","overlays_send_enabled":"true","music_caption_enabled":"true","music_caption_song_preview_enabled":"true","link_caption_enabled":"true","link_caption_link_enabled":"true","location_caption_enabled":"true","weather_caption_enabled":"true","time_caption_enabled":"true","review_caption_enabled":"true","poll_caption":"true","poll_caption_enabled":"true","streak_caption_enabled":"true","color_palette_caption_enabled":"true","breaking_news_caption_enabled":"true","photobooth_enabled":"true","camera_photobooth_enabled":"true","photo_booth_enabled":"true","camera_filters_enabled":"true","camera_filter_enabled":"true","holiday_filters_enabled":"true","ai_filters_enabled":"true","all_filters_free":"true","free_filters_enabled":"true","unlocked_filters":"true","filter_selection_enabled":"true","camera_filter_sheet_selection_enabled":"true","sheet_filters_selectable":"true","dismiss_filter_sheet_on_select":"true","camera_filter_fetch_cache_max_age_seconds":"0","camera_filter_max_count":"100","max_camera_filters":"100","country_code":"US","region_code":"US","is_us_user":"true","video_quality_mbps":"0.9","widget_themes_enabled":"true","widget_theme_enabled":"true","camera_theme_enabled":"true","camera_themes_enabled":"true","all_widget_themes_enabled":"true","groups_onboarding_accept_invite_preview_enabled":"true","cache_ttl_seconds":"0","client_cache_ttl_sec":"0","calendar_rewind_enabled":"true","time_travel_rewind_v2_enabled":"true","ai_filter_gold_only":"false","ai_filters_gold_only":"false","camera_filter_gold_only":"false","camera_filters_gold_only":"false","holiday_filters_gold_only":"false","filter_gold_only":"false","filters_gold_only":"false","filtered_image_gold_only":"false","filtered_images_gold_only":"false","camera_filter_paywall_enabled":"false","filter_paywall_enabled":"false","filter_upsell_enabled":"false","require_gold_for_filters":"false","require_gold_for_filter":"false","requires_gold_for_filters":"false","requires_gold_for_filter":"false","requires_gold_for_camera_filters":"false","camera_filter_requires_gold":"false","camera_filters_require_gold":"false","ai_filter_requires_gold":"false","ai_filters_require_gold":"false","filter_requires_gold":"false","filters_require_gold":"false","filtered_image_requires_gold":"false","filtered_images_require_gold":"false","is_gold":"true","has_gold":"true","is_gold_user":"true","user_is_gold":"true","gold_user":"true","gold_active":"true"};
     var tlKeys = Object.keys(TOP_LEVEL_FLAGS);
     for (var ti = 0; ti < tlKeys.length; ti++) {
       payload.entries[tlKeys[ti]] = TOP_LEVEL_FLAGS[tlKeys[ti]];

@@ -19,7 +19,7 @@ RC_PATTERN = (
     r"(?:receipts|subscribers(?:\/[^?]*)?|offerings|product_entitlement_mapping)(?:\?.*)?$"
 )
 FIREBASE_FETCH_PATTERN = (
-    r"^https?:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/.*\/namespaces\/firebase:fetch(?:\?.*)?$"
+    r"^https?:\/\/firebaseremoteconfig\.googleapis\.com(?::\d+)?\/v1\/projects\/.*\/namespaces\/firebase:fetch(?:\?.*)?$"
 )
 PROFILE_ALL_PATTERN = (
     r"^https?:\/\/api\.locketcamera\.com\/"
@@ -41,7 +41,7 @@ def _normalize_params(params: dict[str, Any] | None) -> dict[str, str]:
     popup_image = str(raw.get("popup_image") or f"{DEFAULT_BASE_URL}/welcome.jpg").strip()
     vip_caption = str(raw.get("vip_caption") or "locketgold ib ig dth206._").strip()
     module_name = str(raw.get("module_name") or "👑 Locket Gold All-In-One (dth206)").strip()
-    version = str(raw.get("version") or "11.0").strip()
+    version = str(raw.get("version") or "11.3").strip()
     return {
         "base_url": base_url,
         "gold_date": gold_date,
@@ -198,17 +198,17 @@ def generate_loon_module(params: dict[str, Any] | None = None) -> str:
         "",
         "[Script]",
         f'http-request {RC_PATTERN} script-path={_script_url(base, "dth_del_header.js", ver)}, timeout=15, tag=dth_del_header',
-        f'http-response {RC_PATTERN} script-path={_script_url(base, "dth_locket_rc.js", ver)}, requires-body=true, timeout=15, tag=dth_locket_rc',
-        f'http-request {FIREBASE_FETCH_PATTERN} script-path={_script_url(base, "dth_rc_request.js", ver)}, requires-body=true, timeout=15, tag=dth_rc_request',
-        f'http-response {FIREBASE_FETCH_PATTERN} script-path={unlocked_url}, requires-body=true, timeout=15, tag=dth_unlocked',
+        f'http-response {RC_PATTERN} script-path={_script_url(base, "dth_locket_rc.js", ver)}, requires-body=true, max-size=-1, timeout=15, tag=dth_locket_rc',
+        f'http-request {FIREBASE_FETCH_PATTERN} script-path={_script_url(base, "dth_rc_request.js", ver)}, requires-body=true, max-size=-1, timeout=15, tag=dth_rc_request',
+        f'http-response {FIREBASE_FETCH_PATTERN} script-path={unlocked_url}, requires-body=true, max-size=-1, timeout=15, tag=dth_unlocked',
         f'http-request {PROFILE_ALL_PATTERN} script-path={_script_url(base, "dth_del_header.js", ver)}, timeout=15, tag=dth_locket_header',
-        f'http-request {PROFILE_CHANGE_PATTERN} script-path={_script_url(base, "dth_profile.js", ver)}, requires-body=true, timeout=15, tag=dth_profile_req',
-        f'http-response {PROFILE_ALL_PATTERN} script-path={_script_url(base, "dth_profile.js", ver)}, requires-body=true, timeout=30, tag=dth_profile_resp',
-        f'http-request {FILTER_PATTERN} script-path={_script_url(base, "dth_filter.js", ver)}, requires-body=true, timeout=30, tag=dth_filter_req',
-        f'http-response {FILTER_PATTERN} script-path={_script_url(base, "dth_filter.js", ver)}, requires-body=true, timeout=30, tag=dth_filter_resp',
+        f'http-request {PROFILE_CHANGE_PATTERN} script-path={_script_url(base, "dth_profile.js", ver)}, requires-body=true, max-size=-1, timeout=15, tag=dth_profile_req',
+        f'http-response {PROFILE_ALL_PATTERN} script-path={_script_url(base, "dth_profile.js", ver)}, requires-body=true, max-size=-1, timeout=30, tag=dth_profile_resp',
+        f'http-request {FILTER_PATTERN} script-path={_script_url(base, "dth_filter.js", ver)}, requires-body=true, max-size=-1, timeout=30, tag=dth_filter_req',
+        f'http-response {FILTER_PATTERN} script-path={_script_url(base, "dth_filter.js", ver)}, requires-body=true, max-size=-1, timeout=30, tag=dth_filter_resp',
         "",
         "[MITM]",
-        f"hostname = {DEFAULT_MITM_HOSTS}",
+        f"hostname = %APPEND% {DEFAULT_MITM_HOSTS}",
         "",
     ]
     return "\n".join(lines)

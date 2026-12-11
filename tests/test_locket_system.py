@@ -151,6 +151,9 @@ class TestConfigBuilder(unittest.TestCase):
                     "const filters = JSON.parse(parsed.entries.camera_filter_config);\n"
                     "const frames = JSON.parse(parsed.entries.widget_frames);\n"
                     "const popup = JSON.parse(parsed.entries.feature_discovery_popup_config);\n"
+                    "const v2 = JSON.parse(parsed.entries.overlays_v2_config);\n"
+                    "if (v2.fetch_from_server !== false) throw new Error('Expected fetch_from_server=false');\n"
+                    "if (parsed.entries.overlay_navigator_enabled !== 'true') throw new Error('Expected overlay_navigator_enabled=true');\n"
                     "console.log(JSON.stringify({ overlaySections: overlays.length, pickerCount: filters.picker_filters.length, frameCount: frames.length, slides: popup.feature_set.length }));\n"
                 )
                 with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as tmp:
@@ -172,6 +175,80 @@ class TestConfigBuilder(unittest.TestCase):
                 finally:
                     js_file.unlink(missing_ok=True)
                     runner_file.unlink(missing_ok=True)
+
+    def test_dth_unlocked_restores_captions_when_server_forces_fetch_from_server(self) -> None:
+        node_exe = shutil.which("node")
+        if not node_exe:
+            self.skipTest("node executable not found")
+        script_path = Path(__file__).resolve().parent.parent / "dth_unlocked.js"
+        script = script_path.read_text(encoding="utf-8")
+        server_payload = {
+            "state": "UPDATE",
+            "entries": {
+                "overlays_v2_config": json.dumps({"fetch_from_server": True, "suggestions_enabled": False}),
+                "overlays_config": json.dumps({"legacy_captions_enabled": False, "send_enabled": False, "view_enabled": False}),
+                "overlay_holiday_captions": "[]",
+                "overlay_items": json.dumps(
+                    [
+                        {
+                            "section": "Featured",
+                            "items": [
+                                {"overlay_id": "caption:standard", "source": "local", "caption": {"type": "standard"}},
+                                {
+                                    "overlay_id": "caption:server_only_new",
+                                    "source": "remote",
+                                    "caption": {"type": "static_content", "text": "Server New", "text_color": "#FFFFFF"},
+                                },
+                            ],
+                        }
+                    ]
+                ),
+            },
+        }
+        runner = (
+            "let output = null;\n"
+            "globalThis.$request = { url: 'https://firebaseremoteconfig.googleapis.com/v1/projects/locket-4252a/namespaces/firebase:fetch', headers: { 'User-Agent': 'Locket/2.1.0' } };\n"
+            f"globalThis.$response = {{ status: 200, headers: {{}}, body: {json.dumps(json.dumps(server_payload))} }};\n"
+            "globalThis.$done = (val) => { output = val; };\n"
+            + script
+            + "\nconsole.log(output.body);\n"
+        )
+        with tempfile.NamedTemporaryFile("w", suffix=".runner.js", delete=False, encoding="utf-8") as rtmp:
+            rtmp.write(runner)
+            runner_file = Path(rtmp.name)
+        try:
+            run = subprocess.run([node_exe, str(runner_file)], capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(run.returncode, 0, run.stderr)
+            body_bytes = len(run.stdout.strip().encode("utf-8"))
+            self.assertLess(body_bytes, 450000)
+
+            parsed = json.loads(run.stdout.strip())
+            entries = parsed["entries"]
+
+            v2 = json.loads(entries["overlays_v2_config"])
+            self.assertIs(v2["fetch_from_server"], False)
+            self.assertIs(v2["suggestions_enabled"], True)
+
+            oc = json.loads(entries["overlays_config"])
+            self.assertIs(oc["legacy_captions_enabled"], True)
+            self.assertIs(oc["send_enabled"], True)
+            self.assertIs(oc["view_enabled"], True)
+
+            sections = json.loads(entries["overlay_items"])
+            self.assertIn("DTH206", sections[0]["section"])
+            self.assertIn("VIP", sections[0]["section"])
+            self.assertEqual(sections[1]["section"], "🌸 General")
+            self.assertEqual(len(sections[1]["items"]), 10)
+            total_items = sum(len(s.get("items", [])) for s in sections)
+            self.assertGreaterEqual(total_items, 354)
+            self.assertEqual(sections[-1]["section"], "Featured")
+            self.assertEqual(sections[-1]["items"][0]["overlay_id"], "caption:server_only_new")
+
+            holiday = json.loads(entries["overlay_holiday_captions"])
+            self.assertEqual(len(holiday), 8)
+            self.assertEqual(sum(len(s.get("items", [])) for s in holiday), 52)
+        finally:
+            runner_file.unlink(missing_ok=True)
 
 
 class TestFilterManager(unittest.TestCase):
@@ -262,13 +339,16 @@ class TestModuleExporter(unittest.TestCase):
         self.assertIn("requires-body=true, max-size=-1, timeout=15", sg)
         self.assertIn("[MITM]", sg)
         self.assertIn("hostname = %APPEND%", sg)
+        self.assertIn("(?::\\d+)?", sg)
         self.assertNotIn("DOMAIN,api.locketcamera.com,REJECT", sg)
         self.assertIn("/api/rewrite-script?download=1", sg)
 
         loon = generate_loon_module(params)
         self.assertIn("[Script]", loon)
         self.assertIn("http-response", loon)
+        self.assertIn("max-size=-1", loon)
         self.assertIn("[MITM]", loon)
+        self.assertIn("hostname = %APPEND%", loon)
 
         conf = generate_conf(params)
         self.assertIn("[General]", conf)
