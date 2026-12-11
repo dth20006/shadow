@@ -15,7 +15,7 @@ from urllib.parse import urlparse
 from routes import Router, create_router
 from services.config_builder import build_remote_config_script, extract_base_config_from_js
 from services.filter_manager import create_caption, create_filter, get_stats
-from services import generate_conf, generate_loon_module, generate_sgmodule
+from services.module_exporter import generate_conf, generate_loon_module, generate_sgmodule
 
 ROOT_DIR = Path(__file__).resolve().parent
 STATIC_DIR = ROOT_DIR / "static"
@@ -146,25 +146,18 @@ def run_cli(args: argparse.Namespace) -> int:
         print(json.dumps(payload, ensure_ascii=False, indent=2))
         return 0
 
-    opts: dict[str, Any] = {
+    opts = {
         "base_url": args.base_url,
         "gold_date": args.gold_date,
         "popup_image": args.popup_image,
         "vip_caption": args.vip_caption,
-        "doh_url": getattr(args, "doh_url", ""),
     }
     opts = {k: v for k, v in opts.items() if v}
-    if getattr(args, "no_adblock", False):
-        opts["adblock"] = False
-    if getattr(args, "no_youtube", False):
-        opts["youtube_adblock"] = False
-    if getattr(args, "no_spotify", False):
-        opts["spotify_adblock"] = False
 
     if cmd == "build-script":
         res = build_remote_config_script(opts)
         if args.out:
-            Path(args.out).write_text(res["script"], encoding="utf-8", newline="\n")
+            Path(args.out).write_text(res["script"], encoding="utf-8")
             print(json.dumps({"ok": True, "dom_free": res["dom_free"], "out": args.out, "stats": res["stats"]}, ensure_ascii=False))
         else:
             print(res["script"])
@@ -178,7 +171,7 @@ def run_cli(args: argparse.Namespace) -> int:
         }
         output = generators[cmd](opts)
         if args.out:
-            Path(args.out).write_text(output, encoding="utf-8", newline="\n")
+            Path(args.out).write_text(output, encoding="utf-8")
             print(json.dumps({"ok": True, "out": args.out}, ensure_ascii=False))
         else:
             print(output)
@@ -219,25 +212,13 @@ def main() -> int:
     parser.add_argument("--port", type=int, default=8080, help="HTTP port (default: 8080)")
     parser.add_argument(
         "--cli",
-        choices=[
-            "status",
-            "build-script",
-            "export-sgmodule",
-            "export-loon",
-            "export-conf",
-            "add-caption",
-            "add-filter",
-        ],
+        choices=["status", "build-script", "export-sgmodule", "export-loon", "export-conf", "add-caption", "add-filter"],
         help="Run a one-shot CLI command instead of starting HTTP server",
     )
     parser.add_argument("--base-url", default="", help="Base URL for modules")
     parser.add_argument("--gold-date", default="", help="Gold since date (e.g. 2006-01-26)")
     parser.add_argument("--popup-image", default="", help="Popup image URL")
     parser.add_argument("--vip-caption", default="", help="VIP caption text")
-    parser.add_argument("--doh-url", default="", help="DoH server URL for .sgmodule and .conf")
-    parser.add_argument("--no-adblock", action="store_true", help="Disable extra adblock rules in proxy exports")
-    parser.add_argument("--no-youtube", action="store_true", help="Disable YouTube AdBlock rules and script hooks in proxy exports")
-    parser.add_argument("--no-spotify", action="store_true", help="Disable Spotify AdBlock rules and script hooks in proxy exports")
     parser.add_argument("--out", default="", help="Optional output file path")
     parser.add_argument("--text", default="", help="Caption text for --cli add-caption")
     parser.add_argument("--text-color", default="#FFFFFF", help="Caption text HEX color")

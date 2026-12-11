@@ -1,8 +1,7 @@
 /***********************************************
- * 👑 dth206 - Locket Gold VIP RevenueCat Activator (v11.1)
+ * 👑 dth206 - Locket Gold VIP RevenueCat Activator (v10.7)
  * Author: dth206
  * Repository: https://github.com/dth20006/shadow
- * Hosts: api.revenuecat.com, rc-backup.com
  * Endpoints: /subscribers, /receipts, /product_entitlement_mapping, /offerings
  * Gold Since: 2006-01-26
  ***********************************************/
@@ -178,8 +177,7 @@
     }
 
     var url = req && req.url ? String(req.url) : "";
-    var lowerUrl = url.toLowerCase();
-    if (!lowerUrl || (lowerUrl.indexOf("revenuecat.com") === -1 && lowerUrl.indexOf("rc-backup.com") === -1)) {
+    if (!url || url.toLowerCase().indexOf("revenuecat.com") === -1) {
       return finish({});
     }
 

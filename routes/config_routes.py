@@ -16,19 +16,7 @@ DEFAULT_EXPORTS_DIR = ROOT_DIR / "exports"
 
 def _merge_options(req: HttpRequest) -> dict[str, Any]:
     opts: dict[str, Any] = {}
-    for key in (
-        "base_url",
-        "gold_date",
-        "popup_image",
-        "vip_caption",
-        "ai_credits",
-        "module_name",
-        "custom_js",
-        "doh_url",
-        "adblock",
-        "youtube_adblock",
-        "spotify_adblock",
-    ):
+    for key in ("base_url", "gold_date", "popup_image", "vip_caption", "ai_credits", "module_name", "custom_js"):
         if key in req.query and req.query[key] != "":
             opts[key] = req.query[key]
         elif key in req.body and req.body[key] != "":
@@ -106,9 +94,9 @@ def register_config_routes(
         if not syntax["ok"]:
             return json_response({"ok": False, "error": "Lỗi cú pháp JS", "syntax": syntax}, status=400)
 
-        sg_path.write_text(generate_sgmodule(opts), encoding="utf-8", newline="\n")
-        loon_path.write_text(generate_loon_module(opts), encoding="utf-8", newline="\n")
-        conf_path.write_text(generate_conf(opts), encoding="utf-8", newline="\n")
+        sg_path.write_text(generate_sgmodule(opts), encoding="utf-8")
+        loon_path.write_text(generate_loon_module(opts), encoding="utf-8")
+        conf_path.write_text(generate_conf(opts), encoding="utf-8")
 
         return json_response(
             {

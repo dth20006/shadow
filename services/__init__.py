@@ -17,11 +17,6 @@ from services.filter_manager import (
     list_filters,
 )
 from services.module_exporter import (
-    ADBLOCK_DOMAINS,
-    DEFAULT_DOH_URL,
-    SPOTIFY_AD_DOMAINS,
-    SPOTIFY_MITM_HOSTS,
-    YOUTUBE_MITM_HOSTS,
     generate_conf,
     generate_loon_module,
     generate_sgmodule,
@@ -40,11 +35,6 @@ __all__ = [
     "get_stats",
     "list_captions",
     "list_filters",
-    "ADBLOCK_DOMAINS",
-    "DEFAULT_DOH_URL",
-    "SPOTIFY_AD_DOMAINS",
-    "SPOTIFY_MITM_HOSTS",
-    "YOUTUBE_MITM_HOSTS",
     "generate_conf",
     "generate_loon_module",
     "generate_sgmodule",
