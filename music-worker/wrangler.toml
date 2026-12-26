@@ -1,0 +1,7 @@
+name = "locket-music-library"
+main = "src/index.js"
+compatibility_date = "2024-09-23"
+
+kv_namespaces = [
+  { binding = "CAPTURE", id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID" }
+]
