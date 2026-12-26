@@ -17,6 +17,15 @@
 
     var CONTEXT_KEY = "locket.filter.context";
 
+    // Fill in your own deployed render-server URL (see render-server/README.md).
+    var PHOTOBOOTH_RENDER_SERVER = "https://your-photobooth-server.example.com";
+    var PHOTOBOOTH_FRAME_IDS = [
+        "hpu2_red", "hpu2_pink", "hpu2_single",
+        "tet_an_khang", "tet_ao_dai", "tet_meo_dao", "tet_meo_lixi", "tet_mua_lan",
+        "vang_trang_ngot_ngao", "noel_santa", "noel_cay_thong", "noel_candy", "noel_gui_santa", "noel_doodle",
+        "day_to_hong", "khen_che", "melody_pink"
+    ];
+
     var URL_KEYS = [
         "output_image_url", "outputImageUrl", "output_url", "outputUrl",
         "filtered_image_url", "filteredImageUrl", "image_url", "imageUrl",
@@ -124,6 +133,15 @@
         return "";
     }
 
+    function isPhotoboothFrameFilter(filterId) {
+        var id = trimStr(filterId).toLowerCase();
+        if (!id) return false;
+        for (var i = 0; i < PHOTOBOOTH_FRAME_IDS.length; i++) {
+            if (PHOTOBOOTH_FRAME_IDS[i] === id) return true;
+        }
+        return false;
+    }
+
     function isFrameOverlayFilter(filterId) {
         var id = trimStr(filterId).toLowerCase();
         if (!id) return false;
@@ -191,6 +209,32 @@
         };
     }
 
+    function callPhotoboothCompose(cleanUrl, filterId) {
+        if (typeof $httpClient === "undefined" || !$httpClient || typeof $httpClient.post !== "function") {
+            notifyDiagnostic("photobooth-fallback", "Không có $httpClient khả dụng; trả ảnh gốc không ghép khung.");
+            return { response: buildMock200Response(cleanUrl, filterId) };
+        }
+        $httpClient.post({
+            url: PHOTOBOOTH_RENDER_SERVER + "/compose",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ frameId: filterId, photos: [cleanUrl] }),
+            timeout: 20
+        }, function (err, resp, body) {
+            var code = resp ? Number(resp.status || resp.statusCode || 0) : 0;
+            var parsed = (!err && code === 200) ? parseJsonSafe(body) : null;
+            var resultUrl = (parsed && parsed.ok && typeof parsed.url === "string") ? parsed.url : "";
+            if (resultUrl) {
+                saveFilterContext(resultUrl, filterId);
+                notifyDiagnostic("photobooth-rendered", "Đã ghép ảnh thật qua render-server.");
+                $done({ response: buildMock200Response(resultUrl, filterId) });
+            } else {
+                notifyDiagnostic("photobooth-error", "Render-server lỗi hoặc không khả dụng; trả ảnh gốc không ghép khung.");
+                $done({ response: buildMock200Response(cleanUrl, filterId) });
+            }
+        });
+        return undefined;
+    }
+
     function rewriteFilterRequest() {
         if (!$request || !TARGET_HOST_RE.test($request.url || "") || !FILTER_ENDPOINT_RE.test($request.url || "")) {
             return {};
@@ -206,6 +250,10 @@
         var filterId = extractFilterId(bodyObj);
 
         if (cleanUrl) saveFilterContext(cleanUrl, filterId);
+
+        if (isPhotoboothFrameFilter(filterId) && cleanUrl && isHttpUrl(cleanUrl)) {
+            return callPhotoboothCompose(cleanUrl, filterId);
+        }
 
         if (isFrameOverlayFilter(filterId) && cleanUrl && isHttpUrl(cleanUrl)) {
             notifyDiagnostic("mocked", "Khung overlay: trả 200 tức thì, không gọi máy chủ.");

@@ -1045,5 +1045,29 @@ test('Remote Config includes Locket 2.76.0 privacy mode flags under social group
   assert.equal(entries.privacy_modes_enabled, 'true');
 });
 
+test('Locket_Filter_Request.js falls back to the original image when a photobooth frame is requested without $httpClient', () => {
+  const filterUrl = 'https://api.locketcamera.com/v1/generateFilteredImage';
+  const result = execute('Locket_Filter_Request.js', {
+    argument: 'enabled=true',
+    url: filterUrl,
+    requestBody: '{"image_url":"https://cdn.locketcamera.com/in.jpg","filter_id":"noel_doodle"}',
+  });
+  assert.equal(result.response.status, 200);
+  const payload = JSON.parse(result.response.body);
+  assert.equal(payload.result.output_url, 'https://cdn.locketcamera.com/in.jpg');
+  assert.equal(payload.result.is_blurred, false);
+  assert.equal(payload.result.requires_gold, false);
+});
+
+test('Locket_Filter_Request.js leaves non-photobooth, non-LUT, non-overlay filter_id untouched', () => {
+  const filterUrl = 'https://api.locketcamera.com/v1/generateFilteredImage';
+  const result = execute('Locket_Filter_Request.js', {
+    argument: 'enabled=true',
+    url: filterUrl,
+    requestBody: '{"image_url":"https://cdn.locketcamera.com/in.jpg","filter_id":"some_unknown_filter"}',
+  });
+  assert.deepEqual(result, {});
+});
+
 
 
