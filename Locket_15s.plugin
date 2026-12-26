@@ -1,13 +1,15 @@
-#!name = Locket 15s VIP - v27
-#!desc = Mở khóa Locket Gold, video 15s camera và thư viện, 280 caption & hình ảnh chất lượng HD cho Locket Widget (2.76.0).
+#!name = Locket 15s VIP - v28
+#!desc = Mở khóa Locket Gold, video 15s camera và thư viện, 280 caption, bộ lọc AI/PhotoBooth & hình ảnh chất lượng HD cho Locket Widget (2.76.0).
 #!author = Nguyen Tien Thuong
 #!date = 2026-12-25
 
 [Script]
-http-request ^https:\/\/api\.(revenuecat|rc-backup)\.com(?::443)?\/.+\/(receipts|subscribers(?:\/[^/?]+)?)(?:\?.*)?$ script-path = https://raw.githubusercontent.com/Thuong404-lab/Locket_15s_Full_Source/main/del_header.js?v=27, timeout = 60, tag = Locket Delete Header
-http-response ^https:\/\/api\.(revenuecat|rc-backup)\.com(?::443)?\/.+\/(receipts|subscribers(?:\/[^/?]+)?)(?:\?.*)?$ script-path = https://raw.githubusercontent.com/Thuong404-lab/Locket_15s_Full_Source/main/Locket.js?v=27, requires-body = true, timeout = 60, tag = Locket RevenueCat Gold
-http-request ^https:\/\/firebaseremoteconfig\.googleapis\.com(?::443)?\/v1\/projects\/locket-4252a\/namespaces\/firebase:fetch(?:\?|$) script-path = https://raw.githubusercontent.com/Thuong404-lab/Locket_15s_Full_Source/main/Locket_rc_us.js?v=27, requires-body = true, timeout = 10, tag = Locket RC Fetch US
-http-response ^https:\/\/firebaseremoteconfig\.googleapis\.com(?::443)?\/v1\/projects\/locket-4252a\/.+ script-path = https://raw.githubusercontent.com/Thuong404-lab/Locket_15s_Full_Source/main/Locket_Unlocked_Clean.js?v=27, requires-body = true, timeout = 60, tag = Locket Remote Config 15s
+http-request ^https:\/\/api\.(revenuecat|rc-backup)\.com(?::443)?\/.+\/(receipts|subscribers(?:\/[^/?]+)?)(?:\?.*)?$ script-path = https://raw.githubusercontent.com/Thuong404-lab/Locket_15s_Full_Source/main/del_header.js?v=28, timeout = 60, tag = Locket Delete Header
+http-response ^https:\/\/api\.(revenuecat|rc-backup)\.com(?::443)?\/.+\/(receipts|subscribers(?:\/[^/?]+)?)(?:\?.*)?$ script-path = https://raw.githubusercontent.com/Thuong404-lab/Locket_15s_Full_Source/main/Locket.js?v=28, requires-body = true, timeout = 60, tag = Locket RevenueCat Gold
+http-request ^https:\/\/firebaseremoteconfig\.googleapis\.com(?::443)?\/v1\/projects\/locket-4252a\/namespaces\/firebase:fetch(?:\?|$) script-path = https://raw.githubusercontent.com/Thuong404-lab/Locket_15s_Full_Source/main/Locket_rc_us.js?v=28, requires-body = true, timeout = 10, tag = Locket RC Fetch US
+http-response ^https:\/\/firebaseremoteconfig\.googleapis\.com(?::443)?\/v1\/projects\/locket-4252a\/.+ script-path = https://raw.githubusercontent.com/Thuong404-lab/Locket_15s_Full_Source/main/Locket_Unlocked_Clean.js?v=28, requires-body = true, timeout = 60, tag = Locket Remote Config 15s
+http-request ^https:\/\/(?:[^\/]+\.)?(?:locketcamera\.com|cloudfunctions\.net|a\.run\.app)(?::443)?\/(?:[^?#]*\/)?(?:generateFilteredImage|applyFilter|generateCameraFilter)(?:\?.*)?$ script-path = https://raw.githubusercontent.com/Thuong404-lab/Locket_15s_Full_Source/main/Locket_Filter_Request.js?v=28, requires-body = true, timeout = 30, tag = Locket Filter Engine Req
+http-response ^https:\/\/(?:[^\/]+\.)?(?:locketcamera\.com|cloudfunctions\.net|a\.run\.app)(?::443)?\/(?:[^?#]*\/)?(?:generateFilteredImage|applyFilter|generateCameraFilter)(?:\?.*)?$ script-path = https://raw.githubusercontent.com/Thuong404-lab/Locket_15s_Full_Source/main/Locket_Filter_Response.js?v=28, requires-body = true, timeout = 30, tag = Locket Filter Engine Resp
 
 [Mitm]
-hostname = api.revenuecat.com, api.rc-backup.com, firebaseremoteconfig.googleapis.com
+hostname = api.revenuecat.com, api.rc-backup.com, firebaseremoteconfig.googleapis.com, api.locketcamera.com, *.locketcamera.com, *.cloudfunctions.net, *.a.run.app

@@ -8,7 +8,7 @@ const { test } = require('node:test');
 
 const root = path.resolve(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
-const scripts = ['Locket.js', 'del_header.js', 'Locket_Unlocked_Clean.js', 'Locket_rc_us.js'];
+const scripts = ['Locket.js', 'del_header.js', 'Locket_Unlocked_Clean.js', 'Locket_rc_us.js', 'Locket_Filter_Request.js', 'Locket_Filter_Response.js'];
 
 // Run only local source with mocked proxy globals. No network or device access.
 function execute(file, { headers = { 'User-Agent': 'Locket/1.0' }, responseHeaders, responseStatus, body = '{"state":"UPDATE","entries":{}}', requestBody, method = 'POST', url = 'https://firebaseremoteconfig.googleapis.com/v1/projects/locket-4252a/namespaces/firebase:fetch', logs = [], options, argument, notification, persistentStore, now } = {}) {
@@ -38,18 +38,28 @@ function remoteConfig(options) {
   return JSON.parse(execute('Locket_Unlocked_Clean.js', options).body);
 }
 
-test('compatible module enables all four scripts without template substitution', () => {
+test('compatible module enables all six script-path rules without template substitution', () => {
   const moduleText = read('Locket_15s.sgmodule');
   assert.ok(!moduleText.includes('{{{'));
   assert.ok(!/^#!arguments/m.test(moduleText));
   const lines = moduleText.split(/\r?\n/).filter(line => line.includes('script-path='));
-  assert.equal(lines.length, 4);
+  assert.equal(lines.length, 6);
+  const filterUrl = 'https://api.locketcamera.com/v1/generateFilteredImage';
   for (const line of lines) {
     assert.ok(line.includes('argument="enabled=true"'));
-    assert.match(line, /script-path=[^,\s]+\?v=27(?:,|$)/);
+    assert.match(line, /script-path=[^,\s]+\?v=28(?:,|$)/);
     const file = new URL(line.match(/script-path=([^,\s]+)/)[1]).pathname.split('/').pop();
     const argument = line.match(/argument="([^"]+)"/)[1];
-    const input = { body: '{"state":"UPDATE","entries":{},"subscriber":{"subscriptions":{},"entitlements":{}}}', requestBody: '{"country_code":"vn"}', now: 1798182000000 };
+    const isFilterResp = file === 'Locket_Filter_Response.js';
+    const isFilter = isFilterResp || file === 'Locket_Filter_Request.js';
+    const input = {
+      body: isFilterResp
+        ? '{"ok":true,"result":{"status":200,"success":true,"output_url":"https://cdn.locketcamera.com/out.jpg"}}'
+        : '{"state":"UPDATE","entries":{},"subscriber":{"subscriptions":{},"entitlements":{}}}',
+      requestBody: isFilter ? '{"image_url":"https://cdn.locketcamera.com/in.jpg","filter_id":"cf_warm"}' : '{"country_code":"vn"}',
+      url: isFilter ? filterUrl : undefined,
+      now: 1798182000000,
+    };
     const result = execute(file, { ...input, argument });
     assert.notDeepEqual(result, {}, 'The module must activate the script, not bypass it');
     assert.deepEqual(result, execute(file, input));
@@ -83,12 +93,15 @@ for (const file of scripts) {
   test(`JavaScript syntax: ${file}`, () => { new vm.Script(read(file), { filename: file }); });
 }
 
-test('module references all four existing scripts and declares only its three MITM hosts', () => {
+test('module references all existing scripts and declares only its known MITM hosts', () => {
   const moduleText = read('Locket_15s.sgmodule');
   const references = [...moduleText.matchAll(/script-path=([^,\s]+)/g)].map((m) => new URL(m[1]).pathname.split('/').pop());
   assert.deepEqual(references.sort(), [...scripts].sort());
   const hosts = moduleText.match(/^hostname\s*=\s*(.+)$/m)[1].split(',').map((h) => h.trim());
-  assert.deepEqual(hosts, ['api.revenuecat.com', 'api.rc-backup.com', 'firebaseremoteconfig.googleapis.com']);
+  assert.deepEqual(hosts, [
+    'api.revenuecat.com', 'api.rc-backup.com', 'firebaseremoteconfig.googleapis.com',
+    'api.locketcamera.com', '*.locketcamera.com', '*.cloudfunctions.net', '*.a.run.app',
+  ]);
 });
 
 test('deployment readiness: script paths must be real HTTPS locations', () => {
@@ -880,7 +893,7 @@ test('Locket_rc_us.js removes content-length, content-encoding, and If-None-Matc
   assert.ok(output.body.includes('"country_code":"us"'));
 });
 
-test('v27 regression: dynamic RevenueCat dates, no Attention field, templateVersion, vi locale, and valid configs', () => {
+test('v28 regression: dynamic RevenueCat dates, no Attention field, templateVersion, vi locale, and valid configs', () => {
   const fixedNow = 1798182000000;
   const rcFallback = execute('Locket.js', { responseStatus: 304, body: '', now: fixedNow });
   const rcParsed = JSON.parse(rcFallback.body);
@@ -915,10 +928,10 @@ test('v27 regression: dynamic RevenueCat dates, no Attention field, templateVers
 
   for (const cfg of ['Locket_15s.conf', 'Locket_15s_Direct.conf', 'Locket_15s.sgmodule', 'Locket_15s.plugin', 'Locket_15s.snippet', 'Locket_15s.stoverride']) {
     const txt = read(cfg);
-    assert.ok(!txt.includes('?v=26'), `${cfg} still references v=26`);
-    assert.ok(txt.includes('?v=27'), `${cfg} should reference v=27`);
+    assert.ok(!txt.includes('?v=27'), `${cfg} still references v=27`);
+    assert.ok(txt.includes('?v=28'), `${cfg} should reference v=28`);
   }
-  assert.ok(read('Locket_15s.snippet').includes('script-request-body https://raw.githubusercontent.com/Thuong404-lab/Locket_15s_Full_Source/main/Locket_rc_us.js?v=27'));
+  assert.ok(read('Locket_15s.snippet').includes('script-request-body https://raw.githubusercontent.com/Thuong404-lab/Locket_15s_Full_Source/main/Locket_rc_us.js?v=28'));
   assert.ok(read('Locket_RC_Diagnostics.sgmodule').includes('?v=27-diag'));
   assert.ok(read('Locket_RC_Diagnostics.sgmodule').includes('max-size=-1'));
 });
