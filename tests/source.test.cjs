@@ -1069,5 +1069,12 @@ test('Locket_Filter_Request.js leaves non-photobooth, non-LUT, non-overlay filte
   assert.deepEqual(result, {});
 });
 
+test('Remote Config removes the group scrapbook moment cap', () => {
+  const { entries } = remoteConfig();
+  const scrapbook = JSON.parse(entries.group_scrapbook_config);
+  assert.equal(scrapbook.enabled, true);
+  assert.equal(scrapbook.moment_limit, 999999999);
+});
+
 
 

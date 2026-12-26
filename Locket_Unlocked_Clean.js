@@ -427,7 +427,7 @@
             weather_caption_enabled: "true",
             join_community_enabled: "true",
             community_requirements: JSON.stringify({ photos_sent: 0, friends_added: 0 }),
-            group_scrapbook_config: JSON.stringify({ enabled: true, locked_state_enabled: false, moment_limit: 99 }),
+            group_scrapbook_config: JSON.stringify({ enabled: true, locked_state_enabled: false, moment_limit: 999999999, photos_button_enabled: true }),
             birthday_feature_config: JSON.stringify({ profile_menu: true, prompt_interval: 1209600, show_frame: true }),
             profile_friends_button: JSON.stringify({ enabled: true }),
             capture_classification_config: JSON.stringify({ detection: true, debug_caption: false, expanded_sheet_legacy_support: true, display_reaction_suggestions: true }),
