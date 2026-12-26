@@ -47,8 +47,9 @@ test('compatible module enables all six script-path rules without template subst
   const filterUrl = 'https://api.locketcamera.com/v1/generateFilteredImage';
   for (const line of lines) {
     assert.ok(line.includes('argument="enabled=true"'));
-    assert.match(line, /script-path=[^,\s]+\?v=28(?:,|$)/);
     const file = new URL(line.match(/script-path=([^,\s]+)/)[1]).pathname.split('/').pop();
+    const expectedVersion = file === 'Locket_Filter_Request.js' ? 29 : 28;
+    assert.match(line, new RegExp(`script-path=[^,\\s]+\\?v=${expectedVersion}(?:,|$)`));
     const argument = line.match(/argument="([^"]+)"/)[1];
     const isFilterResp = file === 'Locket_Filter_Response.js';
     const isFilter = isFilterResp || file === 'Locket_Filter_Request.js';

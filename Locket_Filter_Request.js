@@ -18,7 +18,7 @@
     var CONTEXT_KEY = "locket.filter.context";
 
     // Fill in your own deployed render-server URL (see render-server/README.md).
-    var PHOTOBOOTH_RENDER_SERVER = "https://your-photobooth-server.example.com";
+    var PHOTOBOOTH_RENDER_SERVER = "https://locket-photobooth-server-qdub.onrender.com";
     var PHOTOBOOTH_FRAME_IDS = [
         "hpu2_red", "hpu2_pink", "hpu2_single",
         "tet_an_khang", "tet_ao_dai", "tet_meo_dao", "tet_meo_lixi", "tet_mua_lan",

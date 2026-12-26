@@ -46,7 +46,7 @@ http:
       type: request
       require-body: true
       timeout: 30
-      script-path: https://raw.githubusercontent.com/Thuong404-lab/Locket_15s_Full_Source/main/Locket_Filter_Request.js?v=28
+      script-path: https://raw.githubusercontent.com/Thuong404-lab/Locket_15s_Full_Source/main/Locket_Filter_Request.js?v=29
 
     - match: ^https:\/\/(?:[^\/]+\.)?(?:locketcamera\.com|cloudfunctions\.net|a\.run\.app)(?::443)?\/(?:[^?#]*\/)?(?:generateFilteredImage|applyFilter|generateCameraFilter)(?:\?.*)?$
       name: locket_filter_resp
