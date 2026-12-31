@@ -1,0 +1,63 @@
+👑 LOCKET GOLD dth206 — BỘ PHOTOBOOTH AI (v11.4)
+====================================================
+
+Bộ này thêm 14 filter AI mới vào sheet chọn filter của Locket
+(nhóm "PhotoBooth AI 🤖"), xử lý hoàn toàn phía máy (qua wsrv.nl),
+không gọi server AI của Locket, không bị chặn, không tốn credit.
+
+────────────────────────────────────────
+1. TRONG BỘ CÓ GÌ
+────────────────────────────────────────
+- dth_unlocked.js   : bản vá v11.4 (thêm nhóm PhotoBooth AI + 14 filter)
+- dth_filter.js     : bản vá v11.4 (bộ xử lý riêng cho prefix pbf_)
+- dth.sgmodule      : module đã nâng lên ?v=11.4 để Shadowrocket tải bản mới
+- HUONG_DAN_PHOTOBOOTH_AI.txt (file này)
+
+14 filter mới:
+  1.  pbf_ai_cyber    - Cyber Neon 🤖
+  2.  pbf_ai_anime    - Anime Mộng Mơ 🤖
+  3.  pbf_ai_3d       - 3D Hoạt Hình 🤖
+  4.  pbf_ai_oil      - Tranh Sơn Dầu 🤖
+  5.  pbf_ai_comic    - Truyện Tranh 🤖
+  6.  pbf_ai_film     - Phim Cổ 🤖
+  7.  pbf_ai_bw       - Đen Trắng 🤖
+  8.  pbf_ai_dream    - Mơ Màng 🤖
+  9.  pbf_ai_sunset   - Hoàng Hôn 🤖
+  10. pbf_ai_pink     - Hồng Neon 🤖
+  11. pbf_ai_noir     - Noir Điện Ảnh 🤖
+  12. pbf_ai_holo     - Holo Tương Lai 🤖
+  13. pbf_ai_pastel   - Pastel Ngọt 🤖
+  14. pbf_ai_fantasy  - Kỳ Ảo 🤖
+
+────────────────────────────────────────
+2. CẬP NHẬT LÊN REPO (1 lần)
+────────────────────────────────────────
+Vào repo github.com/dth20006/shadow nhánh main, thay 2 file:
+  - dth_unlocked.js  ← ghi đè bằng file trong bộ này
+  - dth_filter.js    ← ghi đè bằng file trong bộ này
+(dth.sgmodule cũng thay luôn — nhưng nếu cậu cài module qua URL
+ raw.githubusercontent.../main/dth.sgmodule thì chỉ cần thay file trên repo.)
+
+────────────────────────────────────────
+3. TẢI LẠI MODULE TRONG SHADOWROCKET
+────────────────────────────────────────
+- Xoá module cũ (nếu cài qua file local) → import lại dth.sgmodule mới
+- Hoặc nếu cài qua URL: bấm cập nhật / xoá rồi thêm lại:
+  https://raw.githubusercontent.com/dth20006/shadow/main/dth.sgmodule
+- Bật MITM (đã có sẵn trong module), tắt hẳn Locket rồi mở lại.
+
+────────────────────────────────────────
+4. DÙNG
+────────────────────────────────────────
+Mở Locket → chụp camera → mở sheet filter → vuốt tìm nhóm
+"PhotoBooth AI 🤖" → chọn 1 filter → chụp.
+
+────────────────────────────────────────
+5. GHI CHÚ
+────────────────────────────────────────
+- Đây là hiệu ứng xử lý ảnh offline (đổi màu/tương phản/nét/mờ...)
+  chứ không phải model AI sinh ảnh, nên nhanh và không lỗi.
+- Chế độ PhotoBooth 4 khung (chụp nhiều tấm ghép 1 khung) cần biết
+  app gọi endpoint nào khi bấm PhotoBooth — hiện chưa bắt được.
+  Muốn làm nốt phần đó thì gửi log/ghi màn hình lúc bấm PhotoBooth.
+- Copyright: dth206 | https://github.com/dth20006/shadow
