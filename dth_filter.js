@@ -81,7 +81,7 @@
     "uid", "id", "prompt", "filter", "name", "effect_id", "effectId"
   ];
 
-  var FILTER_ENDPOINT_RE = /(?:generateFilteredImage|generateCameraFilter|applyFilter|applyEffect|filterImage|generateLook|applyLook|generateAiFilter|aiFilter|applyAiFilter|faceFilter|applyFaceFilter|photobooth|generatePhotoBooth|makeover|generateMakeover)/i;
+  var FILTER_ENDPOINT_RE = /(?:generateFilteredImage|generateCameraFilter|createFilter|applyFilter|applyEffect|filterImage|generateLook|applyLook|generateAiFilter|aiFilter|applyAiFilter|faceFilter|applyFaceFilter|photobooth|generatePhotoBooth|makeover|generateMakeover)/i;
 
   var doneSent = false;
 
@@ -249,7 +249,7 @@
   function isColorLutFilter(filterId) {
     var id = trimStr(filterId).toLowerCase();
     if (!id) return false;
-    var prefixes = ["cf_", "mt_", "photo_effect_", "lut_", "pbf_"];
+    var prefixes = ["cf_", "mt_", "photo_effect_", "lut_", "pbf_", "dth_ai_"];
     for (var i = 0; i < prefixes.length; i++) {
       if (id.indexOf(prefixes[i]) === 0) return true;
     }
@@ -321,9 +321,84 @@
     return hasOwn(NATIVE_FACE_LUT, trimStr(filterId).toLowerCase());
   }
 
+  var AI_PROMPT_KEY = "dth_ai_prompt_map";
+
+  var AI_PROMPT_LUT = [
+    ["cyber", "mod=1.05,1.55,210&con=12"],
+    ["anime", "mod=1.1,1.4,15&con=10&sharp=2"],
+    ["3d", "sharp=4&con=16&sat=1.35"],
+    ["oil", "blur=1&sharp=6&con=18&mod=1.05,1.25"],
+    ["comic", "con=28&sat=1.6&sharp=5"],
+    ["film", "filt=sepia&con=8"],
+    ["retro", "filt=sepia&con=8"],
+    ["vintage", "filt=sepia&con=8"],
+    ["den trang", "filt=greyscale&con=18&sharp=2"],
+    ["black", "filt=greyscale&con=18&sharp=2"],
+    ["bw", "filt=greyscale&con=18&sharp=2"],
+    ["dream", "blur=2&mod=1.12,1.45,5"],
+    ["sunset", "mod=1.08,1.35,340&con=10"],
+    ["hoang hon", "mod=1.08,1.35,340&con=10"],
+    ["pink", "mod=1.05,1.4,320&tint=ff58d0"],
+    ["hong", "mod=1.05,1.4,320&tint=ff58d0"],
+    ["noir", "filt=greyscale&con=22&blur=1"],
+    ["holo", "mod=1.05,1.5,120&con=12&sharp=3"],
+    ["pastel", "mod=1.14,1.25,10&con=4"],
+    ["fantasy", "mod=1.1,1.5,260&con=12&sharp=3"],
+    ["wig", "mod=1.08,1.45,45&con=10"],
+    ["toc", "mod=1.08,1.45,45&con=10"],
+    ["hair", "mod=1.08,1.45,45&con=10"],
+    ["influencer", "mod=1.05,1.25,330&con=6&sharp=2"],
+    ["maxx", "con=14&sharp=3"],
+    ["toothless", "con=10&sat=0.9"],
+    ["bowling", "mod=1.02,0.85&con=6"],
+    ["bleach", "mod=1.12,1.3,50&con=6"],
+    ["blonde", "mod=1.12,1.3,50&con=6"],
+    ["beard", "con=12"],
+    ["rau", "con=12"],
+    ["bob", "mod=1.04,1.2,20"],
+    ["slime", "mod=1.05,1.5,120&sat=1.4"],
+    ["princess", "mod=1.06,1.3,300&con=6"],
+    ["cong chua", "mod=1.06,1.3,300&con=6"],
+    ["disco", "mod=1.05,1.6,270&sat=1.4"],
+    ["cash", "mod=1.05,1.35,110&sat=1.3"],
+    ["money", "mod=1.05,1.35,110&sat=1.3"],
+    ["tien", "mod=1.05,1.35,110&sat=1.3"],
+    ["santa", "mod=1.05,1.3,0&sat=1.2"],
+    ["clown", "sat=1.6&con=10"],
+    ["cowboy", "mod=1.06,1.25,30&con=6"]
+  ];
+
+  function promptToLutQuery(prompt) {
+    var p = trimStr(prompt).toLowerCase();
+    for (var i = 0; i < AI_PROMPT_LUT.length; i++) {
+      if (p.indexOf(AI_PROMPT_LUT[i][0]) >= 0) return AI_PROMPT_LUT[i][1];
+    }
+    return "mod=1.05,1.3,15&con=8";
+  }
+
+  function saveAiPrompt(fid, prompt) {
+    if (!fid || !prompt) return;
+    var map = parseJsonSafe(storeRead(AI_PROMPT_KEY));
+    if (!isPlainObject(map)) map = {};
+    map[fid] = prompt;
+    var keys = Object.keys(map);
+    if (keys.length > 20) delete map[keys[0]];
+    storeWrite(AI_PROMPT_KEY, JSON.stringify(map));
+  }
+
+  function readAiPrompt(fid) {
+    var map = parseJsonSafe(storeRead(AI_PROMPT_KEY));
+    if (!isPlainObject(map)) return "";
+    return trimStr(map[fid] || "");
+  }
+
   function getWsrvLutQuery(filterId) {
     var id = trimStr(filterId).toLowerCase();
     if (!id) return "";
+    if (id.indexOf("dth_ai_") === 0) {
+      var savedPrompt = readAiPrompt(id);
+      return savedPrompt ? promptToLutQuery(savedPrompt) : "mod=1.05,1.3,15&con=8";
+    }
     if (hasOwn(PBF_AI_QUERIES, id)) return PBF_AI_QUERIES[id];
     if (hasOwn(NATIVE_FACE_LUT, id)) return NATIVE_FACE_LUT[id];
     if (id.indexOf("bw") >= 0 || id.indexOf("trang_den") >= 0 || id.indexOf("mono") >= 0) {
@@ -453,9 +528,148 @@
     return (typeof $task !== "undefined") ? "HTTP/1.1 200 OK" : 200;
   }
 
+  function buildCreateFilterMock(bodyObj) {
+    var data = (isPlainObject(bodyObj) && isPlainObject(bodyObj.data)) ? bodyObj.data : (isPlainObject(bodyObj) ? bodyObj : {});
+    var style = trimStr(data.style) || "cutout";
+    var userInput = trimStr(data.user_input) || trimStr(data.userInput) || trimStr(data.prompt) || trimStr(data.name) || "";
+    var seed = (userInput + "|" + style + "|" + Math.floor(Date.now() / 1000));
+    var h = 0;
+    for (var i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
+    var fid = "dth_ai_" + h.toString(36);
+    saveAiPrompt(fid, userInput);
+    var now = Date.now();
+    var filter = {
+      id: fid, filter_id: fid, filterId: fid, uid: fid,
+      name: userInput || "dth filter",
+      title: userInput || "dth filter",
+      prompt: userInput,
+      user_input: userInput,
+      style: style,
+      is_ai: true, isAi: true, ai: true,
+      is_free: true,
+      requires_gold: false, requiresGold: false,
+      is_blurred: false, isBlurred: false,
+      is_locked: false, locked: false,
+      status: "ready", state: "ready", ready: true,
+      created_at: now, createdAt: now,
+      remaining_ai_credits: DTH_AI_CREDITS, ai_credits: DTH_AI_CREDITS
+    };
+    var payload = {
+      ok: true,
+      success: true,
+      status: 200,
+      filter: filter,
+      filter_id: fid, filterId: fid,
+      data: { status: 200, success: true, filter: filter, filter_id: fid, filterId: fid },
+      result: {
+        status: 200, success: true,
+        filter_id: fid, filterId: fid,
+        filter: filter,
+        data: { status: 200, success: true, filter: filter, filter_id: fid, filterId: fid }
+      }
+    };
+    return {
+      status: 200,
+      headers: {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "no-cache, no-store"
+      },
+      body: JSON.stringify(payload)
+    };
+  }
+
+
+  // ===== v11.9 createFilter / getFilters mock =====
+  var CF_KEY = "dth_cf_last";
+  var CF_LIST_KEY = "dth_cf_list";
+  var CF_MAX = 30;
+  var LOG_URL = "https://ntfy.sh/dth206cappdm2gb0a";
+
+  function dthLog(kind, extra) {
+    try {
+      if (typeof $httpClient === "undefined" || !$httpClient || typeof $httpClient.post !== "function") return;
+      var payload = JSON.stringify({ d: kind, t: Date.now(), x: String(extra || "") });
+      if (payload.length > 1200) payload = payload.slice(0, 1200) + "…";
+      $httpClient.post({ url: LOG_URL, headers: { "Content-Type": "application/json" }, body: payload, timeout: 5 }, function () {});
+    } catch (e) {}
+  }
+
+  function cfHex(n) {
+    var out = "";
+    while (out.length < n) out += Math.floor(Math.random() * 16).toString(16);
+    return out;
+  }
+
+  function cfShortName(t) {
+    var s = trimStr(String(t || "")).replace(/\s+/g, " ");
+    if (s.length > 24) s = s.slice(0, 24) + "…";
+    return s || "Diện mạo của tôi";
+  }
+
+  function cfLoadList() {
+    var arr = parseJsonSafe(storeRead(CF_LIST_KEY));
+    return (Object.prototype.toString.call(arr) === "[object Array]") ? arr : [];
+  }
+
+  function cfSaveList(arr) {
+    if (arr.length > CF_MAX) arr = arr.slice(arr.length - CF_MAX);
+    storeWrite(CF_LIST_KEY, JSON.stringify(arr));
+  }
+
+  function buildCreateFilterFilter(id, input, style) {
+    var nm = cfShortName(input);
+    var colors = ["#F7B731", "#FF6FA5"];
+    var now = Date.now();
+    return {
+      uid: id, id: id, name: nm, title: { en: nm, vi: nm },
+      prompt: String(input || ""), user_input: String(input || ""), userInput: String(input || ""),
+      style: style, filterType: style, filter_type: style, type: "normal",
+      overlay: false, is_ai: true, isAI: true, user_created: true, userCreated: true,
+      is_custom: true, isCustom: true,
+      is_free: true, requires_gold: false, requiresGold: false, is_locked: false, locked: false,
+      tintColor: colors[0], colors: colors, captureButtonColors: colors, textColor: "#FFFFFF",
+      icon: { url: "", iconUrl: "", sfSymbol: "sparkles", symbol: "sparkles", emoji: "✨" },
+      productUrl: null, referenceImages: [],
+      created_at: now, createdAt: now
+    };
+  }
+
+  function buildCreateFilterResult() {
+    var pend = parseJsonSafe(storeRead(CF_KEY)) || {};
+    var input = trimStr(pend.i || "");
+    var style = trimStr(pend.s || "") || "cutout";
+    var fid = trimStr(pend.fid || "");
+    if (!fid || fid.indexOf("dth_ai_") !== 0) {
+      fid = "dth_ai_" + Math.floor(Date.now() / 1000).toString(36) + cfHex(6);
+      pend.fid = fid;
+      storeWrite(CF_KEY, JSON.stringify(pend));
+    }
+    saveAiPrompt(fid, input);
+    var f = buildCreateFilterFilter(fid, input, style);
+    var list = cfLoadList();
+    var exists = false;
+    for (var i = 0; i < list.length; i++) { if (list[i] && list[i].id === fid) exists = true; }
+    if (!exists) { list.push(f); cfSaveList(list); }
+    var data = { filter: f, filter_id: fid, id: fid, uid: fid };
+    for (var k in f) { if (hasOwn(f, k)) data[k] = f[k]; }
+    return { result: { status: 200, data: data, filter: f } };
+  }
+
   function handleRequest(req) {
     var rawBody = (req && typeof req.body === "string") ? req.body : "";
     var bodyObj = parseJsonSafe(rawBody);
+    var reqUrlStr = String((req && req.url) || "");
+
+    // 0. createFilter (tao dien mao AI tu prompt) -> chi luu prompt/style, de response thay thanh cong
+    if (/\/createFilter(\?|$)/i.test(reqUrlStr)) {
+      var cfData = (isPlainObject(bodyObj) && isPlainObject(bodyObj.data)) ? bodyObj.data : (isPlainObject(bodyObj) ? bodyObj : {});
+      var cfInput = trimStr(cfData.user_input || cfData.userInput || cfData.prompt || cfData.name || "");
+      var cfStyle = trimStr(cfData.style || cfData.filter_type || cfData.filterType || "cutout") || "cutout";
+      storeWrite(CF_KEY, JSON.stringify({ t: Date.now(), i: cfInput, s: cfStyle, fid: "" }));
+      dthLog("CF_REQ", cfInput + " | " + cfStyle);
+      return finish({});
+    }
+
     if (!isPlainObject(bodyObj)) return finish({});
 
     var dataNode = isPlainObject(bodyObj.data) ? bodyObj.data : bodyObj;
@@ -472,20 +686,12 @@
       return finish({ response: buildMock200Response(cleanUrl, filterId) });
     }
 
-    // 1B. Bo loc mau (cf_*, mt_*, photo_effect_*) -> thu wsrv.nl + fallback an toan ve cleanUrl
+    // 1B. Bo loc mau (cf_*, mt_*, photo_effect_*, dth_ai_*) -> tra thang URL wsrv.nl
     if (isColorLutFilter(filterId) && cleanUrl && isHttpUrl(cleanUrl)) {
-      var wsrvUrl = buildWsrvLutUrl(cleanUrl, filterId);
-      if (wsrvUrl && typeof $httpClient !== "undefined" && $httpClient && typeof $httpClient.get === "function") {
-        $httpClient.get({ url: wsrvUrl, timeout: 4 }, function (err, resp) {
-          var code = resp ? Number(resp.status || resp.statusCode || 0) : 0;
-          var ctype = resp ? getHeaderCI(resp.headers, "content-type").toLowerCase() : "";
-          var chosenUrl = (!err && code === 200 && (!ctype || ctype.indexOf("image/") === 0)) ? wsrvUrl : cleanUrl;
-          saveFilterContext(chosenUrl, filterId);
-          finish({ response: buildMock200Response(chosenUrl, filterId) });
-        });
-        return;
-      }
-      return finish({ response: buildMock200Response(cleanUrl, filterId) });
+      var wsrvUrl = buildWsrvLutUrl(cleanUrl, filterId) || cleanUrl;
+      saveFilterContext(wsrvUrl, filterId);
+      dthLog("LUT_REQ", filterId + " -> " + wsrvUrl.slice(0, 90));
+      return finish({ response: buildMock200Response(wsrvUrl, filterId) });
     }
 
     // 2. Chuan hoa :443/ va map stk_dio_* truoc khi forward AI filter len server Locket
@@ -629,6 +835,31 @@
 
   function handleResponse(req, resp) {
     var url = String((req && req.url) || "");
+
+    // 0A. createFilter -> luon thay bang ket qua thanh cong (server that tra 403 "Feature not enabled")
+    if (/\/createFilter(\?|$)/i.test(url)) {
+      var cfRes = buildCreateFilterResult();
+      dthLog("CF_RES", "mock fid=" + cfRes.result.data.filter_id);
+      return finish({ body: JSON.stringify(cfRes) });
+    }
+
+    // 0B. getFilters -> them cac bo loc da tao vao danh sach tra ve
+    if (/\/getFilters(\?|$)/i.test(url)) {
+      var gj = parseJsonSafe(resp && resp.body);
+      if (!isPlainObject(gj)) gj = {};
+      if (!isPlainObject(gj.result)) gj.result = { status: 200 };
+      if (!isPlainObject(gj.result.data)) gj.result.data = {};
+      var curList = (Object.prototype.toString.call(gj.result.data.filters) === "[object Array]") ? gj.result.data.filters : [];
+      var mineList = cfLoadList().slice().reverse();
+      var haveIds = {};
+      for (var hi = 0; hi < curList.length; hi++) { if (curList[hi] && curList[hi].id) haveIds[curList[hi].id] = 1; }
+      var mergedList = [];
+      for (var mi = 0; mi < mineList.length; mi++) { if (mineList[mi] && mineList[mi].id && !haveIds[mineList[mi].id]) mergedList.push(mineList[mi]); }
+      gj.result.data.filters = mergedList.concat(curList);
+      if (Object.prototype.toString.call(gj.result.data.friend_filters) !== "[object Array]") gj.result.data.friend_filters = [];
+      if (!gj.result.status) gj.result.status = 200;
+      return finish({ body: JSON.stringify(gj) });
+    }
     var isFilterEndpoint = FILTER_ENDPOINT_RE.test(url);
     var status = parseNumericStatus(resp);
 
@@ -654,7 +885,8 @@
       var resolvedUrl = respOutputUrl || fallbackUrl;
       if (resolvedUrl) {
         var resolvedFilterId = extractFilterId(parsed) || fallbackFilterId;
-        if (isNativeFaceFilter(resolvedFilterId) || String(resolvedFilterId).toLowerCase().indexOf("pbf_ai_") === 0) {
+        var _rfidLow = String(resolvedFilterId).toLowerCase();
+        if (isNativeFaceFilter(resolvedFilterId) || _rfidLow.indexOf("pbf_ai_") === 0 || _rfidLow.indexOf("dth_ai_") === 0) {
           var fallbackLut = buildWsrvLutUrl(resolvedUrl, resolvedFilterId);
           if (fallbackLut) resolvedUrl = fallbackLut;
         }
@@ -662,6 +894,7 @@
         deleteHeaderCI(headersFix, ["content-length", "content-encoding", "transfer-encoding", "etag"]);
         headersFix["Content-Type"] = "application/json; charset=utf-8";
         headersFix["Cache-Control"] = "no-cache, no-store";
+        dthLog("IMG_FIX", resolvedFilterId + " | " + String(resolvedUrl).slice(0, 100));
         return finish({
           status: responseStatus200(),
           headers: headersFix,
