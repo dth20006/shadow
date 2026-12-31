@@ -1,4 +1,4 @@
-// dth206 - Locket AI Filter, PhotoBooth & Unblur Engine (v10.9)
+// dth206 - Locket AI Filter, PhotoBooth & Unblur Engine (v11.4)
 // Xu ly /generateFilteredImage, /applyFilter, /generateCameraFilter (http-request & http-response)
 // Bao ve 2 tang Shadowrocket ($persistentStore fallback), xu ly mau thuc qua wsrv.nl, chong 400/402/403/404/422/429/500 & unblur feed
 // Ban quyen thuoc ve dth206 | https://github.com/dth20006/shadow
@@ -249,7 +249,7 @@
   function isColorLutFilter(filterId) {
     var id = trimStr(filterId).toLowerCase();
     if (!id) return false;
-    var prefixes = ["cf_", "mt_", "photo_effect_", "lut_"];
+    var prefixes = ["cf_", "mt_", "photo_effect_", "lut_", "pbf_"];
     for (var i = 0; i < prefixes.length; i++) {
       if (id.indexOf(prefixes[i]) === 0) return true;
     }
@@ -260,9 +260,27 @@
     return isFrameOverlayFilter(filterId) || isColorLutFilter(filterId);
   }
 
+  var PBF_AI_QUERIES = {
+    "pbf_ai_cyber": "mod=1.05,1.55,210&con=12",
+    "pbf_ai_anime": "mod=1.1,1.4,15&con=10&sharp=2",
+    "pbf_ai_3d": "sharp=4&con=16&sat=1.35",
+    "pbf_ai_oil": "blur=1&sharp=6&con=18&mod=1.05,1.25",
+    "pbf_ai_comic": "con=28&sat=1.6&sharp=5",
+    "pbf_ai_film": "filt=sepia&con=8",
+    "pbf_ai_bw": "filt=greyscale&con=18&sharp=2",
+    "pbf_ai_dream": "blur=2&mod=1.12,1.45,5",
+    "pbf_ai_sunset": "mod=1.08,1.35,340&con=10",
+    "pbf_ai_pink": "mod=1.05,1.4,320&tint=ff58d0",
+    "pbf_ai_noir": "filt=greyscale&con=22&blur=1",
+    "pbf_ai_holo": "mod=1.05,1.5,120&con=12&sharp=3",
+    "pbf_ai_pastel": "mod=1.14,1.25,10&con=4",
+    "pbf_ai_fantasy": "mod=1.1,1.5,260&con=12&sharp=3"
+  };
+
   function getWsrvLutQuery(filterId) {
     var id = trimStr(filterId).toLowerCase();
     if (!id) return "";
+    if (hasOwn(PBF_AI_QUERIES, id)) return PBF_AI_QUERIES[id];
     if (id.indexOf("bw") >= 0 || id.indexOf("trang_den") >= 0 || id.indexOf("mono") >= 0) {
       return "filt=greyscale&con=12";
     }
