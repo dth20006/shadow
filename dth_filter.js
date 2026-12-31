@@ -81,7 +81,7 @@
     "uid", "id", "prompt", "filter", "name", "effect_id", "effectId"
   ];
 
-  var FILTER_ENDPOINT_RE = /(?:generateFilteredImage|applyFilter|generateCameraFilter)/i;
+  var FILTER_ENDPOINT_RE = /(?:generateFilteredImage|generateCameraFilter|applyFilter|applyEffect|filterImage|generateLook|applyLook|generateAiFilter|aiFilter|applyAiFilter|faceFilter|applyFaceFilter|photobooth|generatePhotoBooth|makeover|generateMakeover)/i;
 
   var doneSent = false;
 
@@ -277,10 +277,55 @@
     "pbf_ai_fantasy": "mod=1.1,1.5,260&con=12&sharp=3"
   };
 
+  // Bo loc mat/AI goc cua Locket (sheet "Tao dien mao") - dung lam fallback khi server tu choi
+  var NATIVE_FACE_LUT = {
+    "okay_wig": "mod=1.08,1.45,45&con=10",
+    "influencer": "mod=1.05,1.25,330&con=6&sharp=2",
+    "looks_maxxing": "con=14&sharp=3",
+    "toothless": "con=10&sat=0.9",
+    "bye_brows": "con=8",
+    "bowling_ball": "mod=1.02,0.85&con=6",
+    "blonde_bleached": "mod=1.12,1.3,50&con=6",
+    "beard": "con=12",
+    "bob_cut": "mod=1.04,1.2,20",
+    "buns": "mod=1.03,1.15,25",
+    "tatted": "con=16&filt=greyscale",
+    "mohawk": "con=18&sat=1.3",
+    "braces": "sharp=4&con=8",
+    "slimed": "mod=1.05,1.5,120&sat=1.4",
+    "princess": "mod=1.06,1.3,300&con=6",
+    "disco_lights": "mod=1.05,1.6,270&sat=1.4",
+    "cash_money": "mod=1.05,1.35,110&sat=1.3",
+    "happy_birthday": "mod=1.08,1.3,20&sat=1.3",
+    "cutesy": "mod=1.08,1.2,340&con=4",
+    "sticker_face": "con=10&sat=1.2",
+    "flower_crown": "mod=1.05,1.3,80",
+    "love_bug": "mod=1.08,1.3,350&tint=ff5080",
+    "wedding": "mod=1.04,1.15,40&con=4",
+    "cowboy_cowgirl": "mod=1.06,1.25,30&con=6",
+    "giraffe": "mod=1.05,1.35,45&sat=1.3",
+    "clown": "sat=1.6&con=10",
+    "easter_bunney_cutout": "mod=1.05,1.25,330",
+    "easter_chick_cutout": "mod=1.06,1.3,50",
+    "bearded": "con=10",
+    "leprechaun": "mod=1.06,1.4,110&sat=1.4",
+    "lucky_face": "mod=1.05,1.4,120&sat=1.3",
+    "sweet_hearts": "mod=1.08,1.3,340&tint=ff6080",
+    "elf_cutout": "mod=1.05,1.35,120&sat=1.3",
+    "santa_cutout": "mod=1.05,1.3,0&sat=1.2",
+    "frosty": "mod=1.0,1.15,200&tint=90d0ff",
+    "rose_flower": "mod=1.06,1.25,340&tint=ff6080"
+  };
+
+  function isNativeFaceFilter(filterId) {
+    return hasOwn(NATIVE_FACE_LUT, trimStr(filterId).toLowerCase());
+  }
+
   function getWsrvLutQuery(filterId) {
     var id = trimStr(filterId).toLowerCase();
     if (!id) return "";
     if (hasOwn(PBF_AI_QUERIES, id)) return PBF_AI_QUERIES[id];
+    if (hasOwn(NATIVE_FACE_LUT, id)) return NATIVE_FACE_LUT[id];
     if (id.indexOf("bw") >= 0 || id.indexOf("trang_den") >= 0 || id.indexOf("mono") >= 0) {
       return "filt=greyscale&con=12";
     }
@@ -609,6 +654,10 @@
       var resolvedUrl = respOutputUrl || fallbackUrl;
       if (resolvedUrl) {
         var resolvedFilterId = extractFilterId(parsed) || fallbackFilterId;
+        if (isNativeFaceFilter(resolvedFilterId) || String(resolvedFilterId).toLowerCase().indexOf("pbf_ai_") === 0) {
+          var fallbackLut = buildWsrvLutUrl(resolvedUrl, resolvedFilterId);
+          if (fallbackLut) resolvedUrl = fallbackLut;
+        }
         var headersFix = cloneHeaders(resp.headers);
         deleteHeaderCI(headersFix, ["content-length", "content-encoding", "transfer-encoding", "etag"]);
         headersFix["Content-Type"] = "application/json; charset=utf-8";
