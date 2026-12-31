@@ -1,4 +1,4 @@
-👑 LOCKET GOLD dth206 — BỘ PHOTOBOOTH AI (v11.4)
+👑 LOCKET GOLD dth206 — BỘ PHOTOBOOTH AI (v11.5)
 ====================================================
 
 Bộ này thêm 14 filter AI mới vào sheet chọn filter của Locket
@@ -9,9 +9,20 @@ không gọi server AI của Locket, không bị chặn, không tốn credit.
 1. TRONG BỘ CÓ GÌ
 ────────────────────────────────────────
 - dth_unlocked.js   : bản vá v11.4 (thêm nhóm PhotoBooth AI + 14 filter)
-- dth_filter.js     : bản vá v11.4 (bộ xử lý riêng cho prefix pbf_)
-- dth.sgmodule      : module đã nâng lên ?v=11.4 để Shadowrocket tải bản mới
+- dth_filter.js     : bản vá v11.5 (bộ xử lý riêng cho prefix pbf_ + fallback cho 36 filter mặt/AI gốc của Locket)
+- dth.sgmodule      : module đã nâng lên ?v=11.5 để Shadowrocket tải bản mới
 - HUONG_DAN_PHOTOBOOTH_AI.txt (file này)
+
+Đã bật luôn toàn bộ filter trong sheet "Tạo diện mạo" (Goofy / Looks / Celebrate / Cute / Costumes / Holidays):
+Okay Wig, Influencer, Looks-Maxxing, Toothless, Bye Brows, Bowling Ball, Blonde & Bleached,
+Beard, Bob Cut, Buns, Tatted, Mohawk, Braces, Slimed, Princess, Disco, Ca$h Money,
+Happy Birthday, Cutesy, Sticker Face, Flower Crown, Love Bug, Wedding, Cowboy/Cowgirl,
+Giraffe, Clown, Easter Bunny, Easter Chick, Bearded, Leprechaun, Lucky Face, Sweet Hearts,
+Elf, Santa, Frosty, Rose Flower.
+
+Module v11.5 bắt thêm cả các endpoint AI mới (generateLook / makeover / photobooth /
+aiFilter / faceFilter...). Nếu server Locket từ chối (402/403) thì script tự fallback
+xử lý màu bằng wsrv.nl để ảnh vẫn ra hiệu ứng thay vì trả ảnh gốc.
 
 14 filter mới:
   1.  pbf_ai_cyber    - Cyber Neon 🤖
