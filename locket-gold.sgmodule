@@ -1,0 +1,51 @@
+#!name=Locket Gold Unlock · dth206 v12
+#!desc=Locket Gold: bạn bè, Lịch sử, filter/effect/sticker, huy hiệu Gold, bỏ quảng cáo, widget
+#!author=dth206
+#!version=12.0.0
+#!system=ios
+
+[General]
+bypass-system = true
+skip-proxy = 127.0.0.1, 192.168.0.0/16, 10.0.0.0/8, 172.16.0.0/12, localhost, *.local
+dns-fallback-system = true
+
+[Host]
+firebaseremoteconfigrealtime.googleapis.com = 0.0.0.0
+
+[Rule]
+# --- tắt đường QUIC/UDP để traffic đi qua HTTP/2 (MITM mới thấy được) ---
+AND,((DOMAIN,api.locketcamera.com),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
+AND,((DOMAIN,api.revenuecat.com),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
+AND,((DOMAIN,firebaseremoteconfig.googleapis.com),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
+AND,((DOMAIN,firestore.googleapis.com),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
+AND,((DOMAIN,identitytoolkit.googleapis.com),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
+AND,((DOMAIN,securetoken.googleapis.com),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
+AND,((DOMAIN-SUFFIX,cloudfunctions.net),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
+AND,((DOMAIN-SUFFIX,a.run.app),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
+# --- chặn remote config realtime push (gây ghi đè flag) + app attest ---
+DOMAIN,firebaseremoteconfigrealtime.googleapis.com,REJECT
+DOMAIN,appattest.apple.com,REJECT
+DOMAIN-SUFFIX,firebaselogging.googleapis.com,REJECT
+DOMAIN-SUFFIX,firebaselogging-pa.googleapis.com,REJECT
+
+[Header Rewrite]
+^https?:\/\/api\.revenuecat\.com\/.+\/(?:receipts|subscribers(?:\/[^?]*)?|offerings|product_entitlement_mapping)(?:\?.*)?$ header-del x-revenuecat-etag
+^https?:\/\/api\.revenuecat\.com\/.+\/(?:receipts|subscribers(?:\/[^?]*)?|offerings|product_entitlement_mapping)(?:\?.*)?$ header-del if-none-match
+^https?:\/\/api\.revenuecat\.com\/.+\/(?:receipts|subscribers(?:\/[^?]*)?|offerings|product_entitlement_mapping)(?:\?.*)?$ header-del if-modified-since
+^https?:\/\/api\.revenuecat\.com\/.+\/(?:receipts|subscribers(?:\/[^?]*)?|offerings|product_entitlement_mapping)(?:\?.*)?$ header-del etag
+^https?:\/\/firebaseremoteconfig\.googleapis\.com(?::\d+)?\/v1\/projects\/.*\/namespaces\/firebase:fetch(?:\?.*)?$ header-del if-none-match
+^https?:\/\/firebaseremoteconfig\.googleapis\.com(?::\d+)?\/v1\/projects\/.*\/namespaces\/firebase:fetch(?:\?.*)?$ header-del if-modified-since
+^https?:\/\/firebaseremoteconfig\.googleapis\.com(?::\d+)?\/v1\/projects\/.*\/namespaces\/firebase:fetch(?:\?.*)?$ header-del etag
+
+[URL Rewrite]
+^https?:\/\/firebaseremoteconfigrealtime\.googleapis\.com\/.* https://firebaseremoteconfigrealtime.googleapis.com/ 302
+
+[Script]
+# ---- 1) REQUEST: khôi phục Authorization gốc + chống cache + canh payload ghi Firestore ----
+lg_req = type=http-request, pattern=^https?:\/\/(api\.revenuecat\.com|api\.locketcamera\.com|firestore\.googleapis\.com|firebaseremoteconfig\.googleapis\.com|identitytoolkit\.googleapis\.com|securetoken\.googleapis\.com|(?:[a-z0-9-]+\.)+cloudfunctions\.net|(?:[a-z0-9-]+\.)+a\.run\.app)(\/|:|\?|$), script-path=https://locketfilter-8k3m.web.zaka1.live/locket.js?v=12.0.0, requires-body=true, max-size=-1, timeout=30
+
+# ---- 2) RESPONSE: mở khoá Gold trên mọi cửa ----
+lg_resp = type=http-response, pattern=^https?:\/\/(api\.revenuecat\.com|api\.locketcamera\.com|firestore\.googleapis\.com|firebaseremoteconfig\.googleapis\.com|identitytoolkit\.googleapis\.com|securetoken\.googleapis\.com|(?:[a-z0-9-]+\.)+cloudfunctions\.net|(?:[a-z0-9-]+\.)+a\.run\.app)(\/|:|\?|$), script-path=https://locketfilter-8k3m.web.zaka1.live/locket.js?v=12.0.0, requires-body=true, max-size=-1, timeout=30
+
+[MITM]
+hostname = %APPEND% api.revenuecat.com, api.locketcamera.com, *.locketcamera.com, firestore.googleapis.com, firebaseremoteconfig.googleapis.com, identitytoolkit.googleapis.com, securetoken.googleapis.com, *.cloudfunctions.net, *.a.run.app
