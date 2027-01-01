@@ -186,13 +186,15 @@ test("F07 204 empty body", () => {
 });
 
 // 8. HTML 502
-test("F08 HTML 502 error page", () => {
+test("F08 HTML 502 error page -> mock getFilters 200", () => {
   const r = runCase({
     url: "https://api.locketcamera.com/getFilters",
     response: { status: 502, headers: { "content-type": "text/html" }, body: "<html><body>502 Bad Gateway</body></html>" }
   });
-  const ok = Object.keys(r.done).length === 0;
-  return { ok, detail: "done=" + JSON.stringify(r.done) };
+  let parsed = null;
+  try { parsed = JSON.parse(r.done.body || ""); } catch (e) {}
+  const ok = r.done.status === 200 && parsed && parsed.result && Array.isArray(parsed.result.data.filters);
+  return { ok, detail: "status=" + r.done.status + " body=" + String(r.done.body || "").slice(0, 80) };
 });
 
 // 9. Broken JSON 200
@@ -293,7 +295,7 @@ test("F14 Firebase Remote Config (entries false -> true)", () => {
 });
 
 // 15. Identity token claim
-test("F15 securetoken id_token claim revenueCatEntitlements", () => {
+test("F15 securetoken id_token claim revenueCatEntitlements (khi bật lg_patch_tok=1)", () => {
   const tok = mkToken({
     name: "ㅤ0 có thật ㅤ",
     revenueCatEntitlements: [],
@@ -307,6 +309,7 @@ test("F15 securetoken id_token claim revenueCatEntitlements", () => {
     url: "https://securetoken.googleapis.com/v1/token?key=AIzaSyCQngaaXQIfJaH0aS2l7REgIjD7nL431So",
     method: "POST",
     requestBody: "grant_type=refresh_token&refresh_token=AMf-v",
+    store: { lg_patch_tok: "1" },
     response: { status: 200, headers: {}, body }
   });
   const out = JSON.parse(r.done.body);
@@ -480,8 +483,8 @@ test("G01 createFilter request+response -> mock filter dth_ai_*", () => {
   const list = JSON.parse(resR.store.dth_cf_list || "[]");
   const ok = stored.i === "tóc xoăn vàng" && stored.s === "cutout" &&
              fid.indexOf("dth_ai_") === 0 && out.result.filter.is_free === true &&
-             list.length === 1 && list[0].id === fid;
-  return { ok, detail: "fid=" + fid + " storedPrompt=" + stored.i + " list=" + list.length };
+             list.length === 1 && list[0].id === fid && resR.done.status === 200;
+  return { ok, detail: "fid=" + fid + " status=" + resR.done.status + " storedPrompt=" + stored.i + " list=" + list.length };
 });
 
 // 27. getFilters: filter tự tạo được chèn lên đầu + item khoá được mở
@@ -661,6 +664,61 @@ test("G12 hf.space non-file request -> không thêm token", () => {
   });
   const ok = Object.keys(r.done).length === 0;
   return { ok, detail: "done=" + JSON.stringify(r.done) };
+});
+
+// 38. default: không vá id_token (tránh vỡ Firebase gRPC)
+test("G13 default KHÔNG vá id_token (lg_patch_tok off)", () => {
+  const tok = mkToken({ revenueCatEntitlements: [], user_id: "u1", exp: 1798759470 });
+  const body = JSON.stringify({ id_token: tok, user_id: "u1" });
+  const r = runCase({
+    url: "https://securetoken.googleapis.com/v1/token?key=x",
+    method: "POST",
+    response: { status: 200, headers: {}, body }
+  });
+  const unchanged = Object.keys(r.done).length === 0 || JSON.parse(r.done.body || "{}").id_token === tok;
+  return { ok: unchanged, detail: "done keys=" + JSON.stringify(Object.keys(r.done)) };
+});
+
+// 39. getGoldFriends: mở khoá item/user
+test("G14 getGoldFriends mở khoá item + user", () => {
+  const body = JSON.stringify({ result: { status: 200, data: { friends: [
+    { user: { uid: "a", isGold: false }, isLocked: true },
+    { id: "b", requiresGold: true }
+  ] } } });
+  const r = runCase({
+    url: "https://api.locketcamera.com/getGoldFriends",
+    method: "POST",
+    requestBody: "{}",
+    response: { status: 200, headers: {}, body }
+  });
+  const out = JSON.parse(r.done.body || "{}");
+  const f0 = out.result && out.result.data && out.result.data.friends && out.result.data.friends[0];
+  const f1 = out.result && out.result.data && out.result.data.friends && out.result.data.friends[1];
+  const ok = !!(f0 && f0.user && f0.user.isGold === true && f0.isLocked === false && f1 && f1.requiresGold === false);
+  return { ok, detail: JSON.stringify(f0) + " | " + JSON.stringify(f1) };
+});
+
+// 40. AI xoay vòng token khi token đầu hết quota
+test("G15 AI xoay vòng token (token1 lỗi -> token2 OK)", () => {
+  const sseOk = "event: complete\ndata: [{\"url\":\"https://x.hf.space/gradio_api/file=/tmp/a.webp\"}]\n";
+  const r = runCase({
+    url: "https://api.locketcamera.com/generateFilteredImage",
+    method: "POST",
+    requestBody: JSON.stringify({ data: { image_url: "https://cdn.example.com/a.jpg", filter_id: "pbf_ai_anime" } }),
+    store: { dth_hf_tokens: "hf_second", lg_test_prompt: "1" },
+    http: [
+      { err: null, resp: { status: 200 }, data: JSON.stringify({ event_id: "e1" }) },
+      { err: null, resp: { status: 200 }, data: "event: error\ndata: \"quota\"\n" },
+      { err: null, resp: { status: 200 }, data: JSON.stringify({ event_id: "e2" }) },
+      { err: null, resp: { status: 200 }, data: sseOk }
+    ]
+  });
+  const calls = (r.httpCalls || []).filter(c => String(c.url || "").indexOf("hf.space") !== -1);
+  const auths = calls.map(c => (c.headers && c.headers.Authorization) || "");
+  const resp = (r.done && r.done.response) || {};
+  const ok = calls.length === 4 && auths[0].indexOf("hf_second") !== -1 && auths[2].indexOf("hf_second") === -1 &&
+             resp.status === 200 && String(resp.body || "").indexOf("x.hf.space") !== -1;
+  return { ok, detail: "hfCalls=" + calls.length + " status=" + resp.status + " auth=" + auths.join("|").slice(0, 90) };
 });
 
 const pass = results.filter(r => r.ok).length;

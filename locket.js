@@ -1,6 +1,9 @@
 /* ============================================================
  * LG All-In-One — Locket Gold + AI Filter + PhotoBooth + Profile
- * v13.0.0 (dth206)  |  gộp từ: locket.js v12.0.0 + dth_filter.js v11.11 + dth_profile.js v10.7
+ * v14.0.0 (dth206)  |  gộp từ: locket.js v12.0.0 + dth_filter.js v11.11 + dth_profile.js v10.7
+ *   v14: createFilter/getFilters trả status 200 thật (hết lỗi "Không thể tạo bộ lọc"),
+ *        tắt vá ID token mặc định (khỏi vỡ Firebase gRPC/Storage), xoay vòng nhiều HF token,
+ *        mở thêm getGoldFriends.
  * ------------------------------------------------------------
  * Một file duy nhất cho Shadowrocket:
  *   - RevenueCat / Firebase Auth / Firestore / Remote Config: mở Gold
@@ -12,16 +15,18 @@
  * Toggles ($persistentStore):
  *   lg_on        = "1" (mặc định bật)  -> "0" tắt toàn bộ
  *   lg_log       = "1" (mặc định tắt)  -> console.log [LG] ...
- *   lg_patch_tok = "1" (mặc định bật)  -> vá claim revenueCatEntitlements trong ID token
+ *   lg_patch_tok = "1" (mặc định TẮT)  -> vá claim revenueCatEntitlements trong ID token
+ *                  (bật sẽ làm Firebase gRPC/Firestore/Storage từ chối token đã sửa)
  *   lg_add_fs    = "1" (mặc định bật)  -> thêm field gold vào doc Firestore
  *   lg_add_rc    = "1" (mặc định bật)  -> thêm key gate vào Remote Config
- * LƯU Ý (bản GitHub): AI_TOKEN không nhúng trong file này — đọc từ $persistentStore key "dth_hf_token".
- * Bản chạy thật (token đã nhúng sẵn) host tại: https://locketfilter-8k3m.web.zaka1.live/locket.js
+ *   dth_hf_token = "hf_xxx,hf_yyy"     -> token HF (nhiều token cách nhau bởi dấu phẩy, tự xoay vòng khi hết quota)
+ * LƯU Ý (bản GitHub): AI_TOKEN không nhúng — đọc từ $persistentStore key "dth_hf_token".
+ * Bản chạy thật (token nhúng sẵn) host tại: https://locketfilter-8k3m.web.zaka1.live/locket.js
  * ============================================================ */
 (function () {
   "use strict";
 
-  var VERSION = "13.0.0";
+  var VERSION = "14.0.0";
   var P = "[LG]";
   var K_ON = "lg_on";
   var K_LOG = "lg_log";
@@ -424,7 +429,7 @@
     return nt;
   }
   function patchIdentity(obj) {
-    if (!flag(K_PATCH_TOK, true)) return false;
+    if (!flag(K_PATCH_TOK, false)) return false;
     var changed = false, i;
     if (!isObj(obj)) return false;
     if (typeof obj.id_token === "string") {
@@ -628,6 +633,12 @@
     if (LOCKET_SKIP_RE.test(p)) {
       log("locket skip (chat/upload/attest)", p);
       return false;
+    }
+    if (/getGoldFriends/i.test(p)) {
+      var cg1 = deepWalk(obj, "item", 0);
+      var cg2 = deepWalk(obj, "user", 0);
+      if (cg1 || cg2) log("locket goldfriends unlocked", p);
+      return cg1 || cg2;
     }
     if (LOCKET_LIST_RE.test(p)) {
       var c1 = deepWalk(obj, "item", 0);
@@ -959,6 +970,8 @@
   // ===== v11.11 AI that: goi FLUX.1 Kontext tren Hugging Face Space =====
   var AI_ENABLED = true;
   var AI_TOKEN = (function () { var t = fStoreRead("dth_hf_token"); return t || ""; })();
+  // Bản GitHub không nhúng token. Token đọc từ $persistentStore key dth_hf_token (hoặc dùng bản host sẵn).
+  // Nhiều token (cách nhau bởi dấu phẩy) trong $persistentStore key "dth_hf_tokens" -> tự xoay vòng khi hết quota
   var AI_SPACE = "https://black-forest-labs-flux-1-kontext-dev.hf.space";
   var AI_STEPS = 20;
   var AI_CACHE_KEY = "dth_ai_out_cache";
@@ -1089,6 +1102,21 @@
     finish({ response: buildMock200Response(lutUrl, filterId) });
   }
 
+  function aiTokenList() {
+    var out = [];
+    function push(t) {
+      t = String(t || "").replace(/\s+/g, "");
+      if (t && out.indexOf(t) < 0) out.push(t);
+    }
+    var raw = fStoreRead("dth_hf_tokens");
+    if (raw) {
+      var parts = String(raw).split(",");
+      for (var i = 0; i < parts.length; i++) push(parts[i]);
+    }
+    push(AI_TOKEN);
+    return out;
+  }
+
   function runAiFilter(cleanUrl, prompt, filterId) {
     var ck = aiCacheKey(cleanUrl, prompt);
     var cached = aiCacheGet(ck);
@@ -1102,35 +1130,49 @@
         prompt, 42, true, 2.5, AI_STEPS
       ]
     });
-    dthLog("AI_REQ", filterId + " | " + prompt.slice(0, 60));
-    $httpClient.post({
-      url: AI_SPACE + "/gradio_api/call/infer",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": "Bearer " + AI_TOKEN
-      },
-      body: payload,
-      timeout: 60
-    }, function (err, resp, data) {
-      var j = parseJsonSafe(data);
-      var evId = j && j.event_id;
-      if (err || !evId) {
-        return aiFallback(cleanUrl, filterId, "call " + (err || String(data || "").slice(0, 80)));
+    var tokens = aiTokenList();
+    var ti = 0;
+    var lastReason = "";
+
+    function tryNext() {
+      if (ti >= tokens.length) {
+        return aiFallback(cleanUrl, filterId, lastReason || "no hf token");
       }
-      $httpClient.get({
-        url: AI_SPACE + "/gradio_api/call/infer/" + evId,
-        headers: { "Authorization": "Bearer " + AI_TOKEN },
-        timeout: 200
-      }, function (err2, resp2, sse) {
-        var outUrl = extractGradioResult(sse);
-        if (err2 || !outUrl) {
-          return aiFallback(cleanUrl, filterId, "sse " + (err2 || String(sse || "").slice(-120)));
+      var tok = tokens[ti++];
+      dthLog("AI_REQ", filterId + " | " + prompt.slice(0, 60) + " | tok#" + ti);
+      $httpClient.post({
+        url: AI_SPACE + "/gradio_api/call/infer",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + tok
+        },
+        body: payload,
+        timeout: 60
+      }, function (err, resp, data) {
+        var j = parseJsonSafe(data);
+        var evId = j && j.event_id;
+        if (err || !evId) {
+          lastReason = "call " + (err || String(data || "").slice(0, 80));
+          return tryNext();
         }
-        aiCachePut(ck, outUrl);
-        dthLog("AI_OK", filterId + " | " + outUrl.slice(0, 90));
-        finish({ response: buildMock200Response(outUrl, filterId) });
+        $httpClient.get({
+          url: AI_SPACE + "/gradio_api/call/infer/" + evId,
+          headers: { "Authorization": "Bearer " + tok },
+          timeout: 200
+        }, function (err2, resp2, sse) {
+          var outUrl = extractGradioResult(sse);
+          if (err2 || !outUrl) {
+            lastReason = "sse " + (err2 || String(sse || "").slice(-120));
+            return tryNext();
+          }
+          aiCachePut(ck, outUrl);
+          dthLog("AI_OK", filterId + " | " + outUrl.slice(0, 90));
+          finish({ response: buildMock200Response(outUrl, filterId) });
+        });
       });
-    });
+    }
+
+    tryNext();
   }
 
   var STICKER_ID_MAP = {
@@ -1677,15 +1719,9 @@
   var CF_KEY = "dth_cf_last";
   var CF_LIST_KEY = "dth_cf_list";
   var CF_MAX = 30;
-  var LOG_URL = "https://ntfy.sh/dth206cappdm2gb0a";
-
   function dthLog(kind, extra) {
-    try {
-      if (typeof $httpClient === "undefined" || !$httpClient || typeof $httpClient.post !== "function") return;
-      var payload = JSON.stringify({ d: kind, t: Date.now(), x: String(extra || "") });
-      if (payload.length > 1200) payload = payload.slice(0, 1200) + "…";
-      $httpClient.post({ url: LOG_URL, headers: { "Content-Type": "application/json" }, body: payload, timeout: 5 }, function () {});
-    } catch (e) {}
+    // v14: chỉ ghi console (bật lg_log=1), không gửi dữ liệu ra server ngoài nữa
+    try { log(String(kind), String(extra || "")); } catch (e) {}
   }
 
   function cfHex(n) {
@@ -2082,11 +2118,27 @@
   }
 
   /* ---- getFilters: chèn filter người dùng tự tạo + mở khoá toàn bộ item ---- */
+  function emptyGetFiltersPayload() {
+    return {
+      result: {
+        status: 200,
+        success: true,
+        data: { filters: [], friend_filters: [] }
+      }
+    };
+  }
+
   function handleGetFiltersResponse(url, resp, status) {
-    if (status >= 400) return finish({});
-    var gj = respBodyJson(resp);
-    if (!gj || typeof gj !== "object") return finish({});
+    var gj = (status >= 400) ? null : respBodyJson(resp);
     var changed = false;
+    if (status >= 400) {
+      gj = emptyGetFiltersPayload();
+      changed = true;
+      dthLog("GF_MOCK", "status=" + status);
+    } else if (!gj || typeof gj !== "object") {
+      // body rỗng / không phải JSON -> giữ nguyên như cũ
+      return finish({});
+    }
     if (isObj(gj) && !isArr(gj.result) && gj.result !== undefined && gj.result !== null && !isObj(gj.result)) {
       gj.result = { status: 200 }; changed = true;
     }
@@ -2109,7 +2161,13 @@
     }
     if (deepWalk(gj, "item", 0)) { changed = true; log("locket list unlocked", pathOf(url)); }
     if (!changed) return finish({});
-    return finish({ headers: cleanHeaders(resp.headers), body: JSON.stringify(gj) });
+    var gfOut = { headers: cleanHeaders(resp && resp.headers), body: JSON.stringify(gj) };
+    if (status >= 400 || !resp || !resp.headers) {
+      gfOut.status = 200;
+      gfOut.headers["Content-Type"] = "application/json; charset=utf-8";
+      gfOut.headers["Cache-Control"] = "no-cache, no-store";
+    }
+    return finish(gfOut);
   }
 
   /* ---- profile: badge / widget frame / theme prefs + gold flags ---- */
@@ -2141,11 +2199,18 @@
       return finish({ status: 200, headers: { "content-type": "application/json" }, body: "{}" });
     }
 
-    // createFilter -> luôn trả về filter AI thành công
+    // createFilter -> luôn trả về filter AI thành công (kèm status 200, server thật hay trả 403)
     if (/\/createFilter(\?|$)/i.test(url)) {
       var cfRes = buildCreateFilterResult();
       dthLog("CF_RES", "mock fid=" + cfRes.result.data.filter_id);
-      return finish({ body: JSON.stringify(cfRes) });
+      return finish({
+        status: 200,
+        headers: {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "no-cache, no-store"
+        },
+        body: JSON.stringify(cfRes)
+      });
     }
 
     // getFilters -> chèn filter tự tạo + mở khoá

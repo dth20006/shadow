@@ -1,0 +1,39 @@
+👑 Locket All-In-One v14.0.0 (dth206)
+================================================================
+1 file locket.js xử lý TẤT CẢ:
+  - Gold VIP: bạn bè, Lịch sử, filter/effect/sticker, badge Gold, widget, bỏ quảng cáo
+  - PhotoBooth AI: createFilter / getFilters / generateFilteredImage -> FLUX.1 Kontext (HF Space)
+  - Lưu badge / widget frame / theme khi đổi profile (changeProfileInfo)
+  - Tự thêm Authorization khi tải ảnh kết quả từ *.hf.space
+
+CÀI ĐẶT (Shadowrocket)
+  1. Xoá / TẮT hết module cũ: dth_peek_module, locket-gold.sgmodule, dth.module
+     (để 2 module cùng chạy 1 endpoint là script chạy 2 lần -> lỗi)
+  2. Thêm module: https://raw.githubusercontent.com/dth20006/shadow/main/dth.sgmodule
+     Shadowrocket -> Cấu hình -> Module -> dấu + -> dán link -> tải về -> bật.
+  3. Vào Locket, tắt app mở lại.
+
+CÓ GÌ MỚI Ở v14
+  - createFilter trả status 200 thật (trước đây server trả 403 mà script chỉ thay body
+    -> app báo "Không thể tạo bộ lọc"). getFilters lỗi 4xx cũng được trả 200 rỗng.
+  - Không vá claim trong ID token nữa (mặc định tắt) — vá token làm Firebase
+    gRPC/Firestore/Storage từ chối token đã sửa. Muốn bật lại: lg_patch_tok=1.
+  - getGoldFriends được mở khoá.
+  - Xoay vòng nhiều token HF: đặt $persistentStore key dth_hf_tokens = "hf_aaa,hf_bbb"
+    -> hết quota token đầu tự thử token sau.
+  - Bỏ gửi log ra ntfy.sh (không còn gửi dữ liệu ra ngoài).
+
+QUOTA HUGGING FACE (quan trọng)
+  - Free account: 5 phút GPU / ngày (~8-12 ảnh). Hết quota -> filter tự quay về LUT màu.
+  - Quota reset đúng 24h sau lần dùng GPU đầu tiên (không phải 0h UTC).
+  - Hết quota: chờ qua mốc reset, hoặc thêm token tài khoản khác vào dth_hf_tokens.
+
+BẬT LOG ĐỂ SOI
+  - Đặt lg_log = 1 trong $persistentStore -> console.log [LG] hiện trong log PacketTunnel.
+  - Tắt toàn bộ script: lg_on = 0.
+
+FILE
+  - dth.sgmodule : module (script-path trỏ bản host sẵn)
+  - locket.js    : script đầy đủ (có token)
+  - locket.repo.js : bản không nhúng token (up GitHub)
+  - test/harness.js : node test/harness.js -> 40/40 PASS
