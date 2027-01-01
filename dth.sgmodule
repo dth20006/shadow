@@ -52,7 +52,7 @@ AND,((DOMAIN-SUFFIX,a.run.app),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
 # All-in-one: 1 file xử lý cả Gold + AI filter + profile/widget + hf.space auth
 lg_req = type=http-request, pattern=^https?:\/\/(api\.revenuecat\.com|api\.locketcamera\.com|firestore\.googleapis\.com|firebaseremoteconfig\.googleapis\.com|identitytoolkit\.googleapis\.com|securetoken\.googleapis\.com|(?:[a-z0-9-]+\.)+cloudfunctions\.net|(?:[a-z0-9-]+\.)+a\.run\.app|(?:[a-z0-9-]+\.)+hf\.space)(\/|:|\?|$), script-path=https://locketfilter-8k3m.web.zaka1.live/locket.js?v=13.0.0, requires-body=true, max-size=-1, timeout=200
 
-lg_resp = type=http-response, pattern=^https?:\/\/(api\.revenuecat\.com|api\.locketcamera\.com|firestore\.googleapis\.com|firebaseremoteconfig\.googleapis\.com|identitytoolkit\.googleapis\.com|securetoken\.googleapis\.com|(?:[a-z0-9-]+\.)+cloudfunctions\.net|(?:[a-z0-9-]+\.)+a\.run\.app|(?:[a-z0-9-]+\.)+hf\.space)(\/|:|\?|$), script-path=https://locketfilter-8k3m.web.zaka1.live/locket.js?v=13.0.0, requires-body=true, max-size=-1, timeout=60
+lg_resp = type=http-response, pattern=^https?:\/\/(api\.revenuecat\.com|api\.locketcamera\.com|firestore\.googleapis\.com|firebaseremoteconfig\.googleapis\.com|identitytoolkit\.googleapis\.com|securetoken\.googleapis\.com|(?:[a-z0-9-]+\.)+cloudfunctions\.net|(?:[a-z0-9-]+\.)+a\.run\.app)(\/|:|\?|$), script-path=https://locketfilter-8k3m.web.zaka1.live/locket.js?v=13.0.0, requires-body=true, max-size=-1, timeout=60
 
 [MITM]
 hostname = %APPEND% api.revenuecat.com, api.locketcamera.com, *.locketcamera.com, firestore.googleapis.com, firebaseremoteconfig.googleapis.com, identitytoolkit.googleapis.com, securetoken.googleapis.com, *.cloudfunctions.net, *.a.run.app, *.hf.space
