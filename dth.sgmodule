@@ -1,28 +1,33 @@
-#!name=👑 Locket Gold All-In-One (dth206)
-#!desc=Locket Gold VIP + Custom Captions, Widget Frame & PhotoBooth Filters v11.9 | Gold Since 2006-01-26 | VIP: locketgold ib ig dth206._
+#!name=👑 Locket All-In-One · Gold + AI Filter (dth206)
+#!desc=Locket Gold VIP (bạn bè, Lịch sử, filter/effect/sticker, badge, widget, bỏ quảng cáo) + PhotoBooth AI (FLUX.1 Kontext) + custom filter
 #!author=dth206
 #!homepage=https://raw.githubusercontent.com/dth20006/shadow/main
+#!version=13.0.0
 #!system=ios
 
 [General]
 bypass-system = true
 skip-proxy = 127.0.0.1, 192.168.0.0/16, 10.0.0.0/8, 172.16.0.0/12, localhost, *.local
+dns-fallback-system = true
 
 [Host]
 firebaseremoteconfigrealtime.googleapis.com = 0.0.0.0
 
 [Rule]
-DOMAIN,appattest.apple.com,REJECT
+# --- chặn remote config realtime push (ghi đè flag) + app attest + log ---
 DOMAIN,firebaseremoteconfigrealtime.googleapis.com,REJECT
+DOMAIN,appattest.apple.com,REJECT
 DOMAIN-SUFFIX,firebaselogging.googleapis.com,REJECT
 DOMAIN-SUFFIX,firebaselogging-pa.googleapis.com,REJECT
 DOMAIN-SUFFIX,sentry.io,REJECT
 DOMAIN-SUFFIX,ingest.sentry.io,REJECT
+# --- tắt QUIC/UDP để traffic đi qua HTTP/2 (MITM mới thấy được) ---
+AND,((DOMAIN,api.locketcamera.com),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
 AND,((DOMAIN,api.revenuecat.com),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
 AND,((DOMAIN,firebaseremoteconfig.googleapis.com),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
-AND,((DOMAIN,api.locketcamera.com),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
-AND,((DOMAIN,us-central1-locket-4252a.cloudfunctions.net),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
-AND,((DOMAIN,us-central1-locket-img.cloudfunctions.net),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
+AND,((DOMAIN,firestore.googleapis.com),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
+AND,((DOMAIN,identitytoolkit.googleapis.com),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
+AND,((DOMAIN,securetoken.googleapis.com),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
 AND,((DOMAIN-SUFFIX,cloudfunctions.net),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
 AND,((DOMAIN-SUFFIX,a.run.app),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
 
@@ -40,30 +45,14 @@ AND,((DOMAIN-SUFFIX,a.run.app),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
 ^https?:\/\/api\.locketcamera\.com\/(?:changeProfileInfo|fetchUserV2|fetchUser|getAccountInfo|getUserProfile)(?:\?.*)?$ header-del if-modified-since
 ^https?:\/\/api\.locketcamera\.com\/(?:changeProfileInfo|fetchUserV2|fetchUser|getAccountInfo|getUserProfile)(?:\?.*)?$ header-del etag
 
+[URL Rewrite]
+^https?:\/\/firebaseremoteconfigrealtime\.googleapis\.com\/.* https://firebaseremoteconfigrealtime.googleapis.com/ 302
+
 [Script]
-# 1. RevenueCat Header Cache Killer (http-request)
-dth_del_header = type=http-request, pattern=^https?:\/\/api\.revenuecat\.com\/.+\/(?:receipts|subscribers(?:\/[^?]*)?|offerings|product_entitlement_mapping)(?:\?.*)?$, script-path=https://locketfilter-8k3m.web.zaka1.live/dth_del_header.js?v=11.9, timeout=15
+# All-in-one: 1 file xử lý cả Gold + AI filter + profile/widget + hf.space auth
+lg_req = type=http-request, pattern=^https?:\/\/(api\.revenuecat\.com|api\.locketcamera\.com|firestore\.googleapis\.com|firebaseremoteconfig\.googleapis\.com|identitytoolkit\.googleapis\.com|securetoken\.googleapis\.com|(?:[a-z0-9-]+\.)+cloudfunctions\.net|(?:[a-z0-9-]+\.)+a\.run\.app|(?:[a-z0-9-]+\.)+hf\.space)(\/|:|\?|$), script-path=https://locketfilter-8k3m.web.zaka1.live/locket.js?v=13.0.0, requires-body=true, max-size=-1, timeout=200
 
-# 2. RevenueCat Gold Unlock (http-response)
-dth_locket_rc = type=http-response, pattern=^https?:\/\/api\.revenuecat\.com\/.+\/(?:receipts|subscribers(?:\/[^?]*)?|offerings|product_entitlement_mapping)(?:\?.*)?$, script-path=https://locketfilter-8k3m.web.zaka1.live/dth_locket_rc.js?v=11.9, requires-body=true, max-size=-1, timeout=15
-
-# 3. Firebase Remote Config Header Killer (http-request)
-dth_rc_request = type=http-request, pattern=^https?:\/\/firebaseremoteconfig\.googleapis\.com(?::\d+)?\/v1\/projects\/.*\/namespaces\/firebase:fetch(?:\?.*)?$, script-path=https://locketfilter-8k3m.web.zaka1.live/dth_rc_request.js?v=11.9, requires-body=true, max-size=-1, timeout=15
-
-# 4. Firebase Remote Config Rewrite (http-response)
-dth_unlocked = type=http-response, pattern=^https?:\/\/firebaseremoteconfig\.googleapis\.com(?::\d+)?\/v1\/projects\/.*\/namespaces\/firebase:fetch(?:\?.*)?$, script-path=https://locketfilter-8k3m.web.zaka1.live/dth_unlocked.js?v=11.9, requires-body=true, max-size=-1, timeout=15
-
-# 5. Profile & Widget Frame Sync (strict endpoint allowlist, no wildcard)
-dth_profile_req = type=http-request, pattern=^https?:\/\/api\.locketcamera\.com\/changeProfileInfo(?:\?.*)?$, script-path=https://locketfilter-8k3m.web.zaka1.live/dth_profile.js?v=11.9, requires-body=true, max-size=-1, timeout=15
-dth_locket_header = type=http-request, pattern=^https?:\/\/api\.locketcamera\.com\/(?:changeProfileInfo|fetchUserV2|fetchUser|getAccountInfo|getUserProfile)(?:\?.*)?$, script-path=https://locketfilter-8k3m.web.zaka1.live/dth_del_header.js?v=11.9, timeout=15
-dth_profile_resp = type=http-response, pattern=^https?:\/\/api\.locketcamera\.com\/(?:changeProfileInfo|fetchUserV2|fetchUser|getAccountInfo|getUserProfile)(?:\?.*)?$, script-path=https://locketfilter-8k3m.web.zaka1.live/dth_profile.js?v=11.9, requires-body=true, max-size=-1, timeout=30
-
-# 6. Camera Filter & PhotoBooth Engine v11.9 (mock createFilter + getFilters + generateFilteredImage)
-dth_filter_req = type=http-request, pattern=^https?:\/\/api\.locketcamera\.com\/(?:generateFilteredImage|generateCameraFilter|createFilter|getFilters|applyFilter|applyEffect|filterImage|generateLook|applyLook|generateAiFilter|aiFilter|applyAiFilter|faceFilter|applyFaceFilter|photobooth|generatePhotoBooth|makeover|generateMakeover)(?:\?.*)?$, script-path=https://locketfilter-8k3m.web.zaka1.live/dth_filter.js?v=11.9, requires-body=true, max-size=-1, timeout=30
-dth_filter_resp = type=http-response, pattern=^https?:\/\/api\.locketcamera\.com\/(?:generateFilteredImage|generateCameraFilter|createFilter|getFilters|applyFilter|applyEffect|filterImage|generateLook|applyLook|generateAiFilter|aiFilter|applyAiFilter|faceFilter|applyFaceFilter|photobooth|generatePhotoBooth|makeover|generateMakeover)(?:\?.*)?$, script-path=https://locketfilter-8k3m.web.zaka1.live/dth_filter.js?v=11.9, requires-body=true, max-size=-1, timeout=30
-
-# 7. Endpoint Sniffer
-dth_sniff = type=http-request, pattern=^https?:\/\/, script-path=https://locketfilter-8k3m.web.zaka1.live/dth_sniff.js?v=11.9, timeout=10
+lg_resp = type=http-response, pattern=^https?:\/\/(api\.revenuecat\.com|api\.locketcamera\.com|firestore\.googleapis\.com|firebaseremoteconfig\.googleapis\.com|identitytoolkit\.googleapis\.com|securetoken\.googleapis\.com|(?:[a-z0-9-]+\.)+cloudfunctions\.net|(?:[a-z0-9-]+\.)+a\.run\.app|(?:[a-z0-9-]+\.)+hf\.space)(\/|:|\?|$), script-path=https://locketfilter-8k3m.web.zaka1.live/locket.js?v=13.0.0, requires-body=true, max-size=-1, timeout=60
 
 [MITM]
-hostname = %APPEND% api.revenuecat.com, firebaseremoteconfig.googleapis.com, api.locketcamera.com, *.locketcamera.com, us-central1-locket-4252a.cloudfunctions.net, us-central1-locket-img.cloudfunctions.net, *.cloudfunctions.net, *.a.run.app
+hostname = %APPEND% api.revenuecat.com, api.locketcamera.com, *.locketcamera.com, firestore.googleapis.com, firebaseremoteconfig.googleapis.com, identitytoolkit.googleapis.com, securetoken.googleapis.com, *.cloudfunctions.net, *.a.run.app, *.hf.space

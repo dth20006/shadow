@@ -1,7 +1,8 @@
-#!name=Locket Gold Unlock · dth206 v12
-#!desc=Locket Gold: bạn bè, Lịch sử, filter/effect/sticker, huy hiệu Gold, bỏ quảng cáo, widget
+#!name=👑 Locket All-In-One · Gold + AI Filter (dth206)
+#!desc=Locket Gold VIP (bạn bè, Lịch sử, filter/effect/sticker, badge, widget, bỏ quảng cáo) + PhotoBooth AI (FLUX.1 Kontext) + custom filter
 #!author=dth206
-#!version=12.0.0
+#!homepage=https://raw.githubusercontent.com/dth20006/shadow/main
+#!version=13.0.0
 #!system=ios
 
 [General]
@@ -13,7 +14,14 @@ dns-fallback-system = true
 firebaseremoteconfigrealtime.googleapis.com = 0.0.0.0
 
 [Rule]
-# --- tắt đường QUIC/UDP để traffic đi qua HTTP/2 (MITM mới thấy được) ---
+# --- chặn remote config realtime push (ghi đè flag) + app attest + log ---
+DOMAIN,firebaseremoteconfigrealtime.googleapis.com,REJECT
+DOMAIN,appattest.apple.com,REJECT
+DOMAIN-SUFFIX,firebaselogging.googleapis.com,REJECT
+DOMAIN-SUFFIX,firebaselogging-pa.googleapis.com,REJECT
+DOMAIN-SUFFIX,sentry.io,REJECT
+DOMAIN-SUFFIX,ingest.sentry.io,REJECT
+# --- tắt QUIC/UDP để traffic đi qua HTTP/2 (MITM mới thấy được) ---
 AND,((DOMAIN,api.locketcamera.com),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
 AND,((DOMAIN,api.revenuecat.com),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
 AND,((DOMAIN,firebaseremoteconfig.googleapis.com),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
@@ -22,30 +30,29 @@ AND,((DOMAIN,identitytoolkit.googleapis.com),(PROTOCOL,UDP),(DEST-PORT,443)),REJ
 AND,((DOMAIN,securetoken.googleapis.com),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
 AND,((DOMAIN-SUFFIX,cloudfunctions.net),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
 AND,((DOMAIN-SUFFIX,a.run.app),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
-# --- chặn remote config realtime push (gây ghi đè flag) + app attest ---
-DOMAIN,firebaseremoteconfigrealtime.googleapis.com,REJECT
-DOMAIN,appattest.apple.com,REJECT
-DOMAIN-SUFFIX,firebaselogging.googleapis.com,REJECT
-DOMAIN-SUFFIX,firebaselogging-pa.googleapis.com,REJECT
 
 [Header Rewrite]
 ^https?:\/\/api\.revenuecat\.com\/.+\/(?:receipts|subscribers(?:\/[^?]*)?|offerings|product_entitlement_mapping)(?:\?.*)?$ header-del x-revenuecat-etag
 ^https?:\/\/api\.revenuecat\.com\/.+\/(?:receipts|subscribers(?:\/[^?]*)?|offerings|product_entitlement_mapping)(?:\?.*)?$ header-del if-none-match
 ^https?:\/\/api\.revenuecat\.com\/.+\/(?:receipts|subscribers(?:\/[^?]*)?|offerings|product_entitlement_mapping)(?:\?.*)?$ header-del if-modified-since
 ^https?:\/\/api\.revenuecat\.com\/.+\/(?:receipts|subscribers(?:\/[^?]*)?|offerings|product_entitlement_mapping)(?:\?.*)?$ header-del etag
+^https?:\/\/api\.revenuecat\.com\/.+\/(?:receipts|subscribers(?:\/[^?]*)?|offerings|product_entitlement_mapping)(?:\?.*)?$ header-del x-if-none-match
 ^https?:\/\/firebaseremoteconfig\.googleapis\.com(?::\d+)?\/v1\/projects\/.*\/namespaces\/firebase:fetch(?:\?.*)?$ header-del if-none-match
 ^https?:\/\/firebaseremoteconfig\.googleapis\.com(?::\d+)?\/v1\/projects\/.*\/namespaces\/firebase:fetch(?:\?.*)?$ header-del if-modified-since
+^https?:\/\/firebaseremoteconfig\.googleapis\.com(?::\d+)?\/v1\/projects\/.*\/namespaces\/firebase:fetch(?:\?.*)?$ header-del x-goog-if-none-match
 ^https?:\/\/firebaseremoteconfig\.googleapis\.com(?::\d+)?\/v1\/projects\/.*\/namespaces\/firebase:fetch(?:\?.*)?$ header-del etag
+^https?:\/\/api\.locketcamera\.com\/(?:changeProfileInfo|fetchUserV2|fetchUser|getAccountInfo|getUserProfile)(?:\?.*)?$ header-del if-none-match
+^https?:\/\/api\.locketcamera\.com\/(?:changeProfileInfo|fetchUserV2|fetchUser|getAccountInfo|getUserProfile)(?:\?.*)?$ header-del if-modified-since
+^https?:\/\/api\.locketcamera\.com\/(?:changeProfileInfo|fetchUserV2|fetchUser|getAccountInfo|getUserProfile)(?:\?.*)?$ header-del etag
 
 [URL Rewrite]
 ^https?:\/\/firebaseremoteconfigrealtime\.googleapis\.com\/.* https://firebaseremoteconfigrealtime.googleapis.com/ 302
 
 [Script]
-# ---- 1) REQUEST: khôi phục Authorization gốc + chống cache + canh payload ghi Firestore ----
-lg_req = type=http-request, pattern=^https?:\/\/(api\.revenuecat\.com|api\.locketcamera\.com|firestore\.googleapis\.com|firebaseremoteconfig\.googleapis\.com|identitytoolkit\.googleapis\.com|securetoken\.googleapis\.com|(?:[a-z0-9-]+\.)+cloudfunctions\.net|(?:[a-z0-9-]+\.)+a\.run\.app)(\/|:|\?|$), script-path=https://locketfilter-8k3m.web.zaka1.live/locket.js?v=12.0.0, requires-body=true, max-size=-1, timeout=30
+# All-in-one: 1 file xử lý cả Gold + AI filter + profile/widget + hf.space auth
+lg_req = type=http-request, pattern=^https?:\/\/(api\.revenuecat\.com|api\.locketcamera\.com|firestore\.googleapis\.com|firebaseremoteconfig\.googleapis\.com|identitytoolkit\.googleapis\.com|securetoken\.googleapis\.com|(?:[a-z0-9-]+\.)+cloudfunctions\.net|(?:[a-z0-9-]+\.)+a\.run\.app|(?:[a-z0-9-]+\.)+hf\.space)(\/|:|\?|$), script-path=https://locketfilter-8k3m.web.zaka1.live/locket.js?v=13.0.0, requires-body=true, max-size=-1, timeout=200
 
-# ---- 2) RESPONSE: mở khoá Gold trên mọi cửa ----
-lg_resp = type=http-response, pattern=^https?:\/\/(api\.revenuecat\.com|api\.locketcamera\.com|firestore\.googleapis\.com|firebaseremoteconfig\.googleapis\.com|identitytoolkit\.googleapis\.com|securetoken\.googleapis\.com|(?:[a-z0-9-]+\.)+cloudfunctions\.net|(?:[a-z0-9-]+\.)+a\.run\.app)(\/|:|\?|$), script-path=https://locketfilter-8k3m.web.zaka1.live/locket.js?v=12.0.0, requires-body=true, max-size=-1, timeout=30
+lg_resp = type=http-response, pattern=^https?:\/\/(api\.revenuecat\.com|api\.locketcamera\.com|firestore\.googleapis\.com|firebaseremoteconfig\.googleapis\.com|identitytoolkit\.googleapis\.com|securetoken\.googleapis\.com|(?:[a-z0-9-]+\.)+cloudfunctions\.net|(?:[a-z0-9-]+\.)+a\.run\.app|(?:[a-z0-9-]+\.)+hf\.space)(\/|:|\?|$), script-path=https://locketfilter-8k3m.web.zaka1.live/locket.js?v=13.0.0, requires-body=true, max-size=-1, timeout=60
 
 [MITM]
-hostname = %APPEND% api.revenuecat.com, api.locketcamera.com, *.locketcamera.com, firestore.googleapis.com, firebaseremoteconfig.googleapis.com, identitytoolkit.googleapis.com, securetoken.googleapis.com, *.cloudfunctions.net, *.a.run.app
+hostname = %APPEND% api.revenuecat.com, api.locketcamera.com, *.locketcamera.com, firestore.googleapis.com, firebaseremoteconfig.googleapis.com, identitytoolkit.googleapis.com, securetoken.googleapis.com, *.cloudfunctions.net, *.a.run.app, *.hf.space

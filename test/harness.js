@@ -20,8 +20,16 @@ function runCase(opts) {
   const store = Object.assign({}, opts.store || {});
   const logs = [];
   const state = { done: null };
+  const httpCalls = [];
+  const httpQueue = (opts.http || []).slice();
+  const nextHttp = (o) => {
+    httpCalls.push(o);
+    if (String((o && o.url) || "").indexOf("ntfy.sh") !== -1) return { err: null, resp: {}, data: "" };
+    const r = httpQueue.shift();
+    return r || { err: "no-mock", resp: {}, data: "" };
+  };
   const sandbox = {
-    $request: {
+    $request: opts.noRequest ? undefined : {
       url: opts.url,
       method: opts.method || "GET",
       headers: Object.assign({}, opts.requestHeaders || {}),
@@ -31,13 +39,17 @@ function runCase(opts) {
       read: (k) => (Object.prototype.hasOwnProperty.call(store, k) ? store[k] : null),
       write: (v, k) => { store[k] = String(v); }
     },
+    $httpClient: {
+      post: (o, cb) => { const r = nextHttp(o); if (cb) cb(r.err || null, r.resp || {}, r.data || ""); },
+      get: (o, cb) => { const r = nextHttp(o); if (cb) cb(r.err || null, r.resp || {}, r.data || ""); }
+    },
     console: { log: (...a) => logs.push(a.join(" ")) },
     $done: (v) => { state.done = v; }
   };
   if (opts.response) sandbox.$response = opts.response;
   vm.createContext(sandbox);
   vm.runInContext(SRC, sandbox, { filename: "locket.js" });
-  return { done: state.done, store, logs };
+  return { done: state.done, store, logs, httpCalls };
 }
 
 const results = [];
@@ -438,6 +450,217 @@ test("F25 Red-team 404 JSON locketcamera -> pass-through", () => {
   });
   const ok = Object.keys(r.done).length === 0;
   return { ok, detail: "done keys=" + JSON.stringify(Object.keys(r.done)) };
+});
+
+/* ================= v13: filter AI + profile + hf.space ================= */
+
+const IMG = "https://firebasestorage.googleapis.com/v0/b/locket-4252a.appspot.com/o/moments%2Fm1.jpg?alt=media&token=abc";
+const IMG2 = "https://firebasestorage.googleapis.com/v0/b/locket-4252a.appspot.com/o/moments%2Fm2.jpg?alt=media&token=def";
+const HF_SPACE = "https://black-forest-labs-flux-1-kontext-dev.hf.space";
+const HF_OUT = HF_SPACE + "/gradio_api/file=/tmp/gradio/out1/image.webp";
+
+// 26. createFilter: request lưu prompt, response trả filter AI dth_ai_*
+test("G01 createFilter request+response -> mock filter dth_ai_*", () => {
+  const reqR = runCase({
+    url: "https://api.locketcamera.com/createFilter",
+    method: "POST",
+    requestHeaders: { "content-type": "application/json" },
+    requestBody: JSON.stringify({ data: { user_input: "tóc xoăn vàng", style: "cutout" } })
+  });
+  const stored = JSON.parse(reqR.store.dth_cf_last || "{}");
+  const resR = runCase({
+    url: "https://api.locketcamera.com/createFilter",
+    method: "POST",
+    requestBody: JSON.stringify({ data: { user_input: "tóc xoăn vàng", style: "cutout" } }),
+    store: reqR.store,
+    response: { status: 403, headers: {}, body: JSON.stringify({ error: "Feature not enabled" }) }
+  });
+  const out = JSON.parse(resR.done.body);
+  const fid = out.result.data.filter_id;
+  const list = JSON.parse(resR.store.dth_cf_list || "[]");
+  const ok = stored.i === "tóc xoăn vàng" && stored.s === "cutout" &&
+             fid.indexOf("dth_ai_") === 0 && out.result.filter.is_free === true &&
+             list.length === 1 && list[0].id === fid;
+  return { ok, detail: "fid=" + fid + " storedPrompt=" + stored.i + " list=" + list.length };
+});
+
+// 27. getFilters: filter tự tạo được chèn lên đầu + item khoá được mở
+test("G02 getFilters chèn filter tự tạo + mở khoá item", () => {
+  const mine = [{ id: "dth_ai_abc", name: "tóc xoăn vàng", is_ai: true }];
+  const body = JSON.stringify({
+    result: { status: 200, data: { filters: [{ id: "frosty", isLocked: true, requiresGold: true }], friend_filters: [] } }
+  });
+  const r = runCase({
+    url: "https://api.locketcamera.com/getFilters",
+    response: { status: 200, headers: {}, body },
+    store: { dth_cf_list: JSON.stringify(mine) }
+  });
+  const out = JSON.parse(r.done.body).result.data.filters;
+  const ok = out.length === 2 && out[0].id === "dth_ai_abc" && out[1].id === "frosty" &&
+             out[1].isLocked === false && out[1].requiresGold === false;
+  return { ok, detail: "ids=" + out.map(x => x.id).join(",") + " locked=" + out[1].isLocked };
+});
+
+// 28. generateFilteredImage: khung overlay -> trả ngay không gọi server
+test("G03 generateFilteredImage frame overlay -> mock 200 ngay", () => {
+  const r = runCase({
+    url: "https://api.locketcamera.com/generateFilteredImage",
+    method: "POST",
+    requestBody: JSON.stringify({ data: { image_url: IMG, filter_id: "frame_gold_vip" } })
+  });
+  const resp = r.done.response || {};
+  const out = resp.body ? JSON.parse(resp.body) : {};
+  const ok = resp.status === 200 && JSON.stringify(out).indexOf(IMG) !== -1 && r.httpCalls.length === 0;
+  return { ok, detail: "status=" + resp.status + " httpCalls=" + r.httpCalls.length };
+});
+
+// 29. generateFilteredImage: LUT filter (cf_*) -> wsrv.nl, không gọi AI
+test("G04 generateFilteredImage LUT cf_* -> wsrv.nl", () => {
+  const r = runCase({
+    url: "https://api.locketcamera.com/generateFilteredImage",
+    method: "POST",
+    requestBody: JSON.stringify({ data: { image_url: IMG, filter_id: "cf_vintage" } })
+  });
+  const resp = r.done.response || {};
+  const out = resp.body ? JSON.parse(resp.body) : {};
+  const netCalls = r.httpCalls.filter(c => String(c.url || "").indexOf("ntfy.sh") === -1);
+  const ok = resp.status === 200 && JSON.stringify(out).indexOf("wsrv.nl") !== -1 && netCalls.length === 0;
+  return { ok, detail: "status=" + resp.status + " wsrv=" + (JSON.stringify(out).indexOf("wsrv.nl") !== -1) };
+});
+
+// 30. generateFilteredImage: filter AI (okay_wig) -> gọi HF Space có token, trả ảnh kết quả
+test("G05 generateFilteredImage AI (okay_wig) -> FLUX Kontext HF", () => {
+  const sse = 'event: complete\ndata: [{"path":"/tmp/gradio/out1/image.webp","url":"' + HF_OUT + '","size":1234,"orig_name":"out.webp"}]\n\n';
+  const r = runCase({
+    url: "https://api.locketcamera.com/generateFilteredImage",
+    method: "POST",
+    requestBody: JSON.stringify({ data: { image_url: IMG, filter_id: "okay_wig" } }),
+    store: { dth_hf_token: "hf_local_test_token_value_for_unit_test_only" },
+    http: [
+      { err: null, resp: { status: 200 }, data: JSON.stringify({ event_id: "ev123" }) },
+      { err: null, resp: { status: 200 }, data: sse }
+    ]
+  });
+  const resp = r.done.response || {};
+  const out = resp.body ? JSON.parse(resp.body) : {};
+  const hfCalls = r.httpCalls.filter(c => String(c.url || "").indexOf("hf.space") !== -1);
+  const call1 = hfCalls[0] || {};
+  const auth = (call1.headers || {})["Authorization"] || "";
+  const payload = call1.body || "";
+  const ok = resp.status === 200 && JSON.stringify(out).indexOf(HF_OUT) !== -1 &&
+             auth.indexOf("Bearer hf_") === 0 && auth.length > 40 &&
+             payload.indexOf("wig") !== -1 && payload.indexOf(IMG) !== -1 &&
+             (hfCalls[1] || {}).url && (hfCalls[1] || {}).url.indexOf("/gradio_api/call/infer/ev123") !== -1;
+  return { ok, detail: "status=" + resp.status + " hfCalls=" + hfCalls.length + " hasAuth=" + (auth.indexOf("Bearer ") === 0) + " outHasHF=" + (JSON.stringify(out).indexOf(HF_OUT) !== -1) };
+});
+
+// 31. generateFilteredImage: filter AI nhưng HF lỗi -> fallback 200 (không treo app)
+test("G06 AI fallback khi HF lỗi -> 200 fallback", () => {
+  const r = runCase({
+    url: "https://api.locketcamera.com/generateFilteredImage",
+    method: "POST",
+    requestBody: JSON.stringify({ data: { image_url: IMG, filter_id: "okay_wig" } }),
+    http: [{ err: "timeout", resp: {}, data: "" }]
+  });
+  const resp = r.done.response || {};
+  const ok = resp.status === 200 && !!resp.body && JSON.parse(resp.body) !== null;
+  return { ok, detail: "status=" + resp.status + " hasBody=" + (!!resp.body) };
+});
+
+// 32. AI cache: gọi lại cùng ảnh + prompt -> không gọi HF lần 2
+test("G07 AI cache hit -> không gọi HF lần 2", () => {
+  const sse = 'event: complete\ndata: [{"path":"/tmp/gradio/out1/image.webp","url":"' + HF_OUT + '","size":1234}]\n\n';
+  const r1 = runCase({
+    url: "https://api.locketcamera.com/generateFilteredImage",
+    method: "POST",
+    requestBody: JSON.stringify({ data: { image_url: IMG, filter_id: "okay_wig" } }),
+    http: [
+      { err: null, resp: { status: 200 }, data: JSON.stringify({ event_id: "ev1" }) },
+      { err: null, resp: { status: 200 }, data: sse }
+    ]
+  });
+  const r2 = runCase({
+    url: "https://api.locketcamera.com/generateFilteredImage",
+    method: "POST",
+    requestBody: JSON.stringify({ data: { image_url: IMG, filter_id: "okay_wig" } }),
+    store: r1.store
+  });
+  const out2 = JSON.parse((r2.done.response || {}).body || "{}");
+  const hf2 = r2.httpCalls.filter(c => String(c.url || "").indexOf("hf.space") !== -1);
+  const ok = hf2.length === 0 && JSON.stringify(out2).indexOf(HF_OUT) !== -1;
+  return { ok, detail: "2nd hfCalls=" + hf2.length + " cached=" + (JSON.stringify(out2).indexOf(HF_OUT) !== -1) };
+});
+
+// 33. hf.space file request -> thêm Authorization token
+test("G08 hf.space /gradio_api/file= -> thêm Authorization", () => {
+  const r = runCase({
+    url: HF_OUT,
+    method: "GET",
+    requestHeaders: { "User-Agent": "com.locket.Locket/2.78.0", "Authorization": "Bearer old" },
+    store: { dth_hf_token: "hf_local_test_token_value_for_unit_test_only" }
+  });
+  const h = r.done.headers || {};
+  const ok = String(h.Authorization || "").indexOf("Bearer hf_") === 0 && String(h.Authorization).length > 40 && h.Authorization !== "Bearer old" && h["User-Agent"] === "com.locket.Locket/2.78.0";
+  return { ok, detail: "auth=" + (h.Authorization || "").slice(0, 12) + "... keys=" + Object.keys(h).join(",") };
+});
+
+// 34. profile: changeProfileInfo lưu prefs, fetchUserV2 nhận lại badge + widget_frame + gold
+test("G09 profile prefs (widget_frame/badge) lưu & inject lại", () => {
+  const tok = mkToken({ user_id: "uidA", sub: "uidA", exp: 1798759470 });
+  const reqR = runCase({
+    url: "https://api.locketcamera.com/changeProfileInfo",
+    method: "POST",
+    requestHeaders: { Authorization: "Bearer " + tok, "content-type": "application/json" },
+    requestBody: JSON.stringify({ data: { badge: "locket_gold", widget_frame: "wf_12", widget_frame_id: "wf_12", theme: "dark" } })
+  });
+  const resR = runCase({
+    url: "https://api.locketcamera.com/fetchUserV2",
+    method: "POST",
+    requestHeaders: { Authorization: "Bearer " + tok },
+    requestBody: JSON.stringify({ uid: "uidA" }),
+    store: reqR.store,
+    response: { status: 200, headers: {}, body: JSON.stringify({ result: { result: { uid: "uidA", isGold: false, badge: "", widget_frame: "" } } }) }
+  });
+  const out = JSON.parse(resR.done.body).result.result;
+  const ok = out.badge === "locket_gold" && out.widget_frame === "wf_12" && out.widget_frame_id === "wf_12" &&
+             out.isGold === true && out.can_use_ai === true;
+  return { ok, detail: "badge=" + out.badge + " widget_frame=" + out.widget_frame + " isGold=" + out.isGold };
+});
+
+// 35. generateFilteredImage response lỗi 500 -> mock 200 fallback URL
+test("G10 response 500 filter -> mock 200 fallback", () => {
+  const r = runCase({
+    url: "https://api.locketcamera.com/generateFilteredImage",
+    method: "POST",
+    requestBody: JSON.stringify({ data: { image_url: IMG2, filter_id: "frosty" } }),
+    response: { status: 500, headers: {}, body: JSON.stringify({ error: "Internal" }) },
+    store: { dth_last_filter_ctx: JSON.stringify({ ts: Date.now(), imageUrl: IMG2, filterId: "frosty" }) }
+  });
+  const bodyStr = JSON.stringify(r.done);
+  const hasOut = bodyStr.indexOf("outputUrl") !== -1 && bodyStr.indexOf("wsrv.nl") !== -1;
+  const ok = (r.done.status === 200 || r.done.status === "HTTP/1.1 200 OK") && hasOut;
+  return { ok, detail: "status=" + r.done.status + " hasOutputUrl=" + hasOut };
+});
+
+// 36. getFilters vẫn pass-through khi body rỗng (không crash)
+test("G11 getFilters 204 rỗng -> pass-through", () => {
+  const r = runCase({
+    url: "https://api.locketcamera.com/getFilters",
+    response: { status: 204, headers: {}, body: "" }
+  });
+  const ok = Object.keys(r.done).length === 0;
+  return { ok, detail: "done=" + JSON.stringify(r.done) };
+});
+
+// 37. red-team: hf.space request không phải file -> không thêm token
+test("G12 hf.space non-file request -> không thêm token", () => {
+  const r = runCase({
+    url: HF_SPACE + "/gradio_api/info",
+    method: "GET",
+    requestHeaders: { "User-Agent": "x" }
+  });
+  const ok = Object.keys(r.done).length === 0;
+  return { ok, detail: "done=" + JSON.stringify(r.done) };
 });
 
 const pass = results.filter(r => r.ok).length;
